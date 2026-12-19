@@ -15,6 +15,7 @@ class AppRoutes {
   static const String bookings = '/bookings';
   static const String profile = '/profile';
   static const String notifications = '/notifications';
+  static const String specialOrders = '/special-orders';
   static const String barbershopDetail = '/barbershops/:id';
   static const String bookingCreate = '/barbershops/:id/book';
   static const String bookingDetail = '/bookings/:id';

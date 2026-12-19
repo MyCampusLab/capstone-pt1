@@ -7,54 +7,7 @@ import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
-import 'package:geges_smartbarber/features/customer/presentation/providers/customer_providers.dart';
-import 'package:geges_smartbarber/features/customer/presentation/widgets/active_ticket_banner.dart';
 import 'package:go_router/go_router.dart';
-
-class CustomerBookingsTabPlaceholder extends ConsumerWidget {
-  const CustomerBookingsTabPlaceholder({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final activeTicket = ref.watch(activeTicketProvider).valueOrNull;
-    final now = ref.watch(clockNowProvider)();
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(title: const Text('Antrean Saya')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            if (activeTicket != null) ...[
-              ActiveTicketBanner(
-                ticket: activeTicket,
-                now: now,
-                onTap: () => unawaited(
-                  context.push(
-                    AppRoutes.bookingDetailPath(
-                      activeTicket.id,
-                      focusQr: activeTicket.canShowQrCheckIn,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
-            AppEmptyState(
-              icon: Icons.receipt_long_outlined,
-              title: 'Riwayat & Tab Antrean',
-              message:
-                  'Daftar riwayat lengkap 5 tab (Belum Bayar, Terjadwal, Sedang Proses, Selesai, Dibatalkan) hadir di Tahap 2.5.',
-              actionLabel: 'Kembali ke Beranda',
-              onAction: () => context.go(AppRoutes.home),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 class CustomerProfileTabPlaceholder extends ConsumerWidget {
   const CustomerProfileTabPlaceholder({super.key});

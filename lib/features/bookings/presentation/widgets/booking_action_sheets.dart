@@ -1,0 +1,316 @@
+import 'package:flutter/material.dart';
+import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_typography.dart';
+import 'package:geges_smartbarber/core/utils/formatters.dart';
+import 'package:geges_smartbarber/core/widgets/widgets.dart';
+import 'package:geges_smartbarber/features/bookings/domain/customer_booking.dart';
+
+Future<bool> showCancelUnpaidDialog(
+  BuildContext context,
+  String ticketNumber, {
+  bool isExpired = false,
+}) async {
+  final bodyText = isExpired
+      ? 'Slot kursi akan segera dilepas. Jika Anda sudah terlanjur transfer/bayar QRIS sebelum batas waktu habis, jangan batalkan dulu dan tunggu konfirmasi kasir.'
+      : 'Slot kursi akan segera dilepas kembali untuk pelanggan lain. Tindakan ini tidak dapat dibatalkan.';
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AppModalDialog(
+      title: 'Batalkan Tiket $ticketNumber?',
+      content: Text(bodyText, style: AppTypography.body),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Kembali'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          style: ElevatedButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            backgroundColor: const Color(0xFFB91C1C),
+            foregroundColor: AppColors.textPrimary,
+          ),
+          child: const Text('Ya, Batalkan'),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
+}
+
+Future<bool> showWithdrawRefundDialog(BuildContext context) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AppModalDialog(
+      title: 'Tarik Pengajuan Refund?',
+      content: const Text(
+        'Tiket Anda akan kembali aktif sebagai antrean Terjadwal dan potongan admin tidak jadi dikenakan.',
+        style: AppTypography.body,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Batal'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          style: ElevatedButton.styleFrom(minimumSize: const Size(0, 44)),
+          child: const Text('Ya, Tarik'),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
+}
+
+Future<String?> showRefundRequestSheet(
+  BuildContext context,
+  CustomerBooking booking,
+) {
+  return showAppBottomSheet<String>(
+    context: context,
+    builder: (_) => _RefundRequestForm(booking: booking),
+  );
+}
+
+class _RefundRequestForm extends StatefulWidget {
+  const _RefundRequestForm({required this.booking});
+
+  final CustomerBooking booking;
+
+  @override
+  State<_RefundRequestForm> createState() => _RefundRequestFormState();
+}
+
+class _RefundRequestFormState extends State<_RefundRequestForm> {
+  final TextEditingController _reasonController = TextEditingController();
+  String? _validationError;
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final cleaned = sanitizeNoteText(_reasonController.text, maxChars: 500);
+    if (cleaned.runes.length < 5) {
+      setState(() {
+        _validationError = 'Tuliskan alasan refund minimal 5 karakter.';
+      });
+      return;
+    }
+    Navigator.of(context).pop(cleaned);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final preview = widget.booking.previewRefundAmounts();
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Ajukan Refund 10%', style: AppTypography.sectionTitle),
+          const SizedBox(height: 6),
+          Text(
+            'Sesuai kebijakan layanan, pengajuan refund sebelum check-in dikenakan biaya admin 10%.',
+            style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              children: [
+                _SheetRow(label: 'Total Dibayar', value: formatRupiah(preview.total)),
+                const SizedBox(height: 6),
+                _SheetRow(
+                  label: 'Potongan Admin (10%)',
+                  value: '-${formatRupiah(preview.adminFee)}',
+                  valueColor: AppColors.warning,
+                ),
+                const Divider(color: AppColors.border, height: 16),
+                _SheetRow(
+                  label: 'Dana Kembali',
+                  value: formatRupiah(preview.netRefund),
+                  valueColor: AppColors.success,
+                  bold: true,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            key: const Key('refund_reason_field'),
+            controller: _reasonController,
+            maxLines: 3,
+            maxLength: 500,
+            decoration: InputDecoration(
+              labelText: 'Alasan Pembatalan / Refund',
+              hintText: 'Contoh: Ada keperluan mendadak di kantor',
+              errorText: _validationError,
+            ),
+            onChanged: (_) {
+              if (_validationError != null) {
+                setState(() => _validationError = null);
+              }
+            },
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            key: const Key('refund_submit_btn'),
+            onPressed: _submit,
+            child: const Text('Kirim Pengajuan Refund'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<({int stars, String feedback})?> showBookingRatingSheet(
+  BuildContext context,
+  String tenantName,
+) {
+  return showAppBottomSheet<({int stars, String feedback})>(
+    context: context,
+    builder: (_) => _BookingRatingForm(tenantName: tenantName),
+  );
+}
+
+class _BookingRatingForm extends StatefulWidget {
+  const _BookingRatingForm({required this.tenantName});
+
+  final String tenantName;
+
+  @override
+  State<_BookingRatingForm> createState() => _BookingRatingFormState();
+}
+
+class _BookingRatingFormState extends State<_BookingRatingForm> {
+  int _selectedStars = 0;
+  final TextEditingController _feedbackController = TextEditingController();
+  String? _validationError;
+
+  @override
+  void dispose() {
+    _feedbackController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_selectedStars < 1 || _selectedStars > 5) {
+      setState(() {
+        _validationError = 'Pilih minimal 1 bintang terlebih dahulu.';
+      });
+      return;
+    }
+    Navigator.of(context).pop((
+      stars: _selectedStars,
+      feedback: sanitizeNoteText(_feedbackController.text, maxChars: 500),
+    ),);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Beri Rating ${widget.tenantName}', style: AppTypography.sectionTitle),
+          const SizedBox(height: 6),
+          Text(
+            'Masukan Anda membantu kapster menjaga kualitas layanan.',
+            style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var star = 1; star <= 5; star++)
+                IconButton(
+                  key: Key('rating_star_$star'),
+                  tooltip: '$star bintang',
+                  onPressed: () {
+                    setState(() {
+                      _selectedStars = star;
+                      _validationError = null;
+                    });
+                  },
+                  iconSize: 38,
+                  icon: Icon(
+                    star <= _selectedStars ? Icons.star_rounded : Icons.star_outline_rounded,
+                    color: star <= _selectedStars ? AppColors.primary : AppColors.textMuted,
+                  ),
+                ),
+            ],
+          ),
+          if (_validationError != null)
+            Text(
+              _validationError!,
+              textAlign: TextAlign.center,
+              style: AppTypography.helper.copyWith(color: const Color(0xFFFCA5A5)),
+            ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('rating_feedback_field'),
+            controller: _feedbackController,
+            maxLines: 3,
+            maxLength: 500,
+            decoration: const InputDecoration(
+              labelText: 'Ulasan (Opsional)',
+              hintText: 'Ceritakan pengalaman cukur Anda...',
+            ),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            key: const Key('rating_submit_btn'),
+            onPressed: _submit,
+            child: const Text('Kirim Rating'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SheetRow extends StatelessWidget {
+  const _SheetRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.bold = false,
+  });
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: AppTypography.helper)),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: AppTypography.body.copyWith(
+              color: valueColor ?? AppColors.textPrimary,
+              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontFeatures: AppTypography.tabular,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

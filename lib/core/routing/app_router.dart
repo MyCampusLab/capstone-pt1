@@ -17,6 +17,8 @@ import 'package:geges_smartbarber/features/auth/presentation/views/splash_screen
 import 'package:geges_smartbarber/features/auth/presentation/views/unified_auth_screen.dart';
 import 'package:geges_smartbarber/features/booking/domain/booking_models.dart';
 import 'package:geges_smartbarber/features/booking/presentation/views/appointment_screen.dart';
+import 'package:geges_smartbarber/features/bookings/presentation/views/booking_detail_screen.dart';
+import 'package:geges_smartbarber/features/bookings/presentation/views/my_bookings_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/barbershop_detail_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/customer_shell_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/customer_tab_placeholders.dart';
@@ -42,6 +44,7 @@ bool _isAllowedCustomerPath(String path) =>
     path == AppRoutes.profile ||
     _barbershopRoutePattern.hasMatch(path) ||
     path == AppRoutes.notifications ||
+    path == AppRoutes.specialOrders ||
     path == AppRoutes.changePassword;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -157,7 +160,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.bookings,
-                builder: (_, __) => const CustomerBookingsTabPlaceholder(),
+                builder: (_, __) => const MyBookingsScreen(),
               ),
             ],
           ),
@@ -203,16 +206,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.bookingDetail,
-        builder: (_, state) {
-          final focusQr = state.uri.queryParameters['focusQr'] == '1';
-          return CustomerStagePlaceholderScreen(
-            appBarTitle: focusQr ? 'QR Check-In' : 'Detail Tiket',
-            icon: focusQr ? Icons.qr_code_2_rounded : Icons.confirmation_num_outlined,
-            title: focusQr ? 'Tiket QR Check-In H-10' : 'Detail Antrean',
-            message:
-                'Kartu boarding-pass, QR check-in H-10, dan linimasa status hadir di Tahap 2.5.',
-          );
-        },
+        builder: (_, state) => BookingDetailScreen(
+          reservationId: state.pathParameters['id'] ?? '',
+          focusQr: state.uri.queryParameters['focusQr'] == '1',
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.specialOrders,
+        builder: (_, __) => const CustomerStagePlaceholderScreen(
+          appBarTitle: 'Status Kemitraan',
+          icon: Icons.storefront_outlined,
+          title: 'Pengajuan Kemitraan Barbershop',
+          message:
+              'Daftar status pengajuan dan pendaftaran mitra barbershop baru hadir di Tahap 2.6.',
+        ),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
