@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
+import 'package:geges_smartbarber/core/theme/app_typography.dart';
+
+class AppModalDialog extends StatelessWidget {
+  const AppModalDialog({
+    required this.title,
+    required this.content,
+    super.key,
+    this.actions = const [],
+  });
+
+  final String title;
+  final Widget content;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.surfaceElevated,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      title: Text(title, style: AppTypography.sectionTitle),
+      content: content,
+      actions: actions,
+    );
+  }
+}
+
+Future<T?> showAppBottomSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool isScrollControlled = true,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: isScrollControlled,
+    backgroundColor: AppColors.surfaceElevated,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.sheetRadius)),
+    ),
+    builder: (sheetContext) => SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 12,
+          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom + 20,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.border,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            const SizedBox(height: 16),
+            builder(sheetContext),
+          ],
+        ),
+      ),
+    ),
+  );
+}

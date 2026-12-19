@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Geges Smart Barber",
+  "appTitle": "Geges SmartBarber",
   "welcome": "Welcome to GEGES",
   "login": "Sign In",
   "signUp": "Sign Up",
@@ -346,5 +346,10 @@
   "reason": "Reason",
   "viewRefundProof": "View Refund Proof",
   "btnPayNow": "PAY NOW",
-  "contactSupport": "Contact Help / Complaint"
+  "contactSupport": "Contact Help / Complaint",
+  "statusRefundWaiting": "AWAITING REFUND",
+  "statusRefundCompleted": "CANCELLED & REFUNDED",
+  "btnRequestRefund": "Cancel & Request Refund",
+  "descRefundWaiting": "Your cancellation request is being reviewed by the admin. Funds will be returned per policy.",
+  "adminNote": "Admin Note"
 }

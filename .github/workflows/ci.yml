@@ -1,55 +1,78 @@
-name: CI Pipeline
+name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main, v2-supabase-clean]
   pull_request:
-    branches: [ main ]
-  workflow_dispatch: {}
+    branches: [main, v2-supabase-clean]
+
+permissions:
+  contents: read
 
 jobs:
-  backend-checks:
-    name: Backend Tests & Typecheck
+  gitleaks:
+    name: Secret Scan (gitleaks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-
-      - name: Install dependencies
-        working-directory: backend
-        run: bun install
-
-      - name: TypeScript Static Analysis
-        working-directory: backend
-        run: bun x tsc --noEmit
-
-      - name: Run Algorithmic & Concurrency Tests
-        working-directory: backend
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
         env:
-          CI: true
-        run: bun test --concurrency=1
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  flutter-checks:
-    name: Flutter Analyze & Tests
+  deno-functions:
+    name: Deno Edge Functions (test, lint, check)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+      - uses: denoland/setup-deno@v2
         with:
-          channel: 'stable'
-          cache: true
+          deno-version: v2.x
+      - name: Run Deno unit & handler tests
+        run: deno test --config supabase/functions/deno.json --allow-env supabase/functions/
+      - name: Run Deno lint
+        run: deno lint --config supabase/functions/deno.json supabase/functions/
+      - name: Type-check Edge Function entrypoints
+        run: |
+          deno check --config supabase/functions/deno.json \
+            supabase/functions/book-queue/index.ts \
+            supabase/functions/dompetku-webhook/index.ts \
+            supabase/functions/expire-unpaid/index.ts \
+            supabase/functions/send-push/index.ts
 
+  supabase-db:
+    name: Supabase DB (pgTAP + advisors)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: "3.7.0"
+      - name: Start minimal local Supabase stack
+        run: supabase start --exclude studio,mailpit,realtime,storage-api,imgproxy,postgres-meta
+      - name: Run pgTAP test suites
+        run: supabase test db
+      - name: Run DB security & performance advisors
+        run: supabase db advisors
+      - name: Stop local stack
+        if: always()
+        run: supabase stop
+
+  flutter:
+    name: Flutter V2 (l10n, analyze, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Run Flutter Analyze
+      - name: Generate localizations
+        run: flutter gen-l10n
+      - name: Analyze with very_good_analysis
         run: flutter analyze
-
-      - name: Run Stable Unit & Widget Tests
-        run: flutter test test/unit/emvco_qris_helper_test.dart test/widget/auth/login_register_ui_test.dart test/widget/payment/payment_screen_widget_test.dart test/widget/payment_screen_blocking_v2_test.dart test/widget/payment/payment_screen_tenant_snackbar_test.dart
+      - name: Run unit & widget tests
+        run: flutter test

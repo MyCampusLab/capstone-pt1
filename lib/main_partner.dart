@@ -1,11 +1,4 @@
-// lib/main_partner.dart
-// Entrypoint APK Mitra / Kasir / Kapster (SmartBarber B2B - Kasir & Operasional Kursi)
-import 'package:geges_smartbarber/main.dart';
-import 'package:geges_smartbarber/screens/admin/partner_gate.dart';
+import 'package:geges_smartbarber/app/bootstrap.dart';
+import 'package:geges_smartbarber/core/config/app_flavor.dart';
 
-void main() {
-  bootstrapApp(
-    appTitle: 'SmartBarber Partner - Kasir & Kapster',
-    home: const PartnerGate(),
-  );
-}
+Future<void> main() => bootstrap(AppFlavor.partner);

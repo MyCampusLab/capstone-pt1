@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_typography.dart';
+
+enum AppBadgeTone {
+  primary,
+  success,
+  warning,
+  danger,
+  info,
+  neutral,
+}
+
+class AppStatusBadge extends StatelessWidget {
+  const AppStatusBadge({
+    required this.label,
+    required this.tone,
+    super.key,
+    this.compact = false,
+    this.showDot = false,
+  });
+
+  final String label;
+  final AppBadgeTone tone;
+  final bool compact;
+  final bool showDot;
+
+  (Color fg, Color bg, Color border) _palette() => switch (tone) {
+        AppBadgeTone.primary => (
+            AppColors.primaryLight,
+            AppColors.primary.withValues(alpha: 0.14),
+            AppColors.primary.withValues(alpha: 0.45),
+          ),
+        AppBadgeTone.success => (
+            AppColors.success,
+            AppColors.success.withValues(alpha: 0.14),
+            AppColors.success.withValues(alpha: 0.45),
+          ),
+        AppBadgeTone.warning => (
+            AppColors.warning,
+            AppColors.warning.withValues(alpha: 0.14),
+            AppColors.warning.withValues(alpha: 0.45),
+          ),
+        AppBadgeTone.danger => (
+            const Color(0xFFF87171),
+            AppColors.danger.withValues(alpha: 0.14),
+            AppColors.danger.withValues(alpha: 0.45),
+          ),
+        AppBadgeTone.info => (
+            const Color(0xFF60A5FA),
+            AppColors.info.withValues(alpha: 0.14),
+            AppColors.info.withValues(alpha: 0.45),
+          ),
+        AppBadgeTone.neutral => (
+            AppColors.textSecondary,
+            AppColors.surfaceElevated,
+            AppColors.border,
+          ),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final (fg, bg, border) = _palette();
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 8 : 10,
+        vertical: compact ? 3 : 5,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(compact ? 8 : 20),
+        border: Border.all(color: border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showDot) ...[
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            label,
+            style: AppTypography.microBadge.copyWith(color: fg),
+          ),
+        ],
+      ),
+    );
+  }
+}

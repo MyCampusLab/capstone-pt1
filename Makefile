@@ -1,65 +1,53 @@
-.PHONY: help dev build test db-up db-down db-migrate db-seed clean status tunnel run-customer run-partner build-customer build-partner
+.PHONY: help supabase-up supabase-down supabase-test deno-test flutter-l10n flutter-analyze flutter-test run-customer run-partner build-customer build-partner
 
 help:
 	@echo "================================================================="
-	@echo "  SMARTBARBER ECOSYSTEM (12-FACTOR MULTI-TENANT CORE)"
+	@echo "  GEGES SMARTBARBER V2 (SUPABASE + FLUTTER RIVERPOD/GO_ROUTER)"
 	@echo "================================================================="
-	@echo "  make dev         - Jalankan backend TypeScript watch mode"
-	@echo "  make test        - Jalankan seluruh rangkaian unit & integration test"
-	@echo "  make build       - Kompilasi backend TypeScript ke dist/"
-	@echo "  make db-up       - Jalankan PostgreSQL & MinIO S3 via Docker Compose"
-	@echo "  make db-down     - Hentikan kontainer database"
-	@echo "  make db-migrate  - Eksekusi migrasi skema PostgreSQL multi-tenant"
-	@echo "  make db-seed     - Masukkan data awal 3 barbershop mitra (Febrian, RR, Stupid Culture)"
-	@echo "  make status      - Periksa status kontainer & proses backend"
-	@echo "  make tunnel      - Buka tunnel HTTPS publik gratis ke port 4000 via Cloudflare"
-	@echo "  make run-customer   - Jalankan APK Pelanggan (SmartBarber B2C)"
-	@echo "  make run-partner    - Jalankan APK Mitra Kasir & Barber (SmartBarber B2B)"
+	@echo "  make supabase-up    - Nyalakan Supabase lokal minimal"
+	@echo "  make supabase-down  - Hentikan Supabase lokal (hemat RAM)"
+	@echo "  make supabase-test  - Jalankan pgTAP suites + DB advisors"
+	@echo "  make deno-test      - Jalankan deno test, lint, dan typecheck"
+	@echo "  make flutter-l10n   - Regenerasi lokalisasi ID/EN"
+	@echo "  make flutter-analyze - Analisis statis very_good_analysis"
+	@echo "  make flutter-test   - Jalankan seluruh unit/widget test Flutter"
+	@echo "  make run-customer   - Jalankan APK Pelanggan (flavor customer)"
+	@echo "  make run-partner    - Jalankan APK Mitra (flavor partner)"
 	@echo "  make build-customer - Kompilasi APK rilis Pelanggan"
-	@echo "  make build-partner  - Kompilasi APK rilis Mitra Kasir & Barber"
+	@echo "  make build-partner  - Kompilasi APK rilis Mitra"
 	@echo "================================================================="
 
-dev:
-	cd backend && bun run dev
+supabase-up:
+	supabase start --exclude studio,mailpit,realtime,storage-api,imgproxy,postgres-meta
 
-build:
-	cd backend && bun run build
+supabase-down:
+	supabase stop
 
-test:
-	cd backend && bun test
+supabase-test:
+	supabase test db && supabase db advisors
 
-db-up:
-	cd backend && docker compose up -d postgres
+deno-test:
+	deno test --config supabase/functions/deno.json --allow-env supabase/functions/
+	deno lint --config supabase/functions/deno.json supabase/functions/
+	deno check --config supabase/functions/deno.json supabase/functions/*/index.ts
 
-db-down:
-	cd backend && docker compose down
+flutter-l10n:
+	flutter gen-l10n
 
-db-migrate:
-	cd backend && bun run db:migrate
+flutter-analyze:
+	flutter analyze
 
-db-seed:
-	cd backend && bun run db:seed
-
-status:
-	@echo "--- Docker Containers ---"
-	cd backend && docker compose ps
-	@echo "\n--- Node/Bun Processes ---"
-	pgrep -fl "bun|node" || true
-
-tunnel:
-	cloudflared tunnel --url http://localhost:4000
+flutter-test:
+	flutter test
 
 run-customer:
-	flutter run -t lib/main_customer.dart
+	flutter run --flavor customer -t lib/main_customer.dart
 
 run-partner:
-	flutter run -t lib/main_partner.dart
+	flutter run --flavor partner -t lib/main_partner.dart
 
 build-customer:
-	flutter build apk --release -t lib/main_customer.dart
+	flutter build apk --release --flavor customer -t lib/main_customer.dart
 
 build-partner:
-	flutter build apk --release -t lib/main_partner.dart
-
-clean:
-	rm -rf backend/dist backend/node_modules/.cache
+	flutter build apk --release --flavor partner -t lib/main_partner.dart

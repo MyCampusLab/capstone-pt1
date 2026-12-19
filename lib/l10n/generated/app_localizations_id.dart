@@ -9,7 +9,7 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
-  String get appTitle => 'Geges Smart Barber';
+  String get appTitle => 'Geges SmartBarber';
 
   @override
   String get welcome => 'Selamat Datang di GEGES';
@@ -212,7 +212,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get orSplit => 'atau';
 
   @override
-  String get termFooterPre => 'Dengan melanjutkan, Anda setuju dengan';
+  String get termFooterPre => 'Dengan melanjutkan, Anda setuju dengan ';
 
   @override
   String get termFooterService => 'Syarat Layanan';

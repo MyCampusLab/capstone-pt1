@@ -1,6 +1,6 @@
 {
   "@@locale": "id",
-  "appTitle": "Geges Smart Barber",
+  "appTitle": "Geges SmartBarber",
   "welcome": "Selamat Datang di GEGES",
   "login": "Masuk",
   "signUp": "Daftar",
@@ -72,7 +72,7 @@
   "welcomeSubtitle": "Masuk atau buat akun untuk memulai.",
   "signInTab": "Masuk",
   "orSplit": "atau",
-  "termFooterPre": "Dengan melanjutkan, Anda setuju dengan",
+  "termFooterPre": "Dengan melanjutkan, Anda setuju dengan ",
   "termFooterService": "Syarat Layanan",
   "termFooterAnd": " dan ",
   "termFooterPrivacy": "Kebijakan Privasi",

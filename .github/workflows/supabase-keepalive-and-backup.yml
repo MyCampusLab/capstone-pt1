@@ -1,0 +1,55 @@
+name: Supabase Keepalive & Daily Backup
+
+on:
+  schedule:
+    # 03:00 WIB (20:00 UTC) daily: keeps Free Tier active + expires stale QRIS reservations
+    - cron: "0 20 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  keepalive-and-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger expire-unpaid Edge Function (keepalive + TTL cleanup)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "SUPABASE_URL or CRON_SECRET repository secret not set yet; skipping keepalive call."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error -X POST \
+            -H "X-Cron-Secret: $CRON_SECRET" \
+            "$SUPABASE_URL/functions/v1/expire-unpaid"
+
+      - name: Optional daily encrypted backup (when SUPABASE_DB_URL & BACKUP_ENCRYPTION_KEY are set)
+        id: backup
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_ENCRYPTION_KEY" ]; then
+            echo "SUPABASE_DB_URL or BACKUP_ENCRYPTION_KEY not set yet; skipping encrypted backup."
+            echo "created=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client gnupg
+          mkdir -p backup
+          DUMP_FILE="backup/geges_public_$(date -u +%Y%m%d).sql.gz"
+          pg_dump "$SUPABASE_DB_URL" --no-owner --no-privileges --schema=public --exclude-table=public.tenant_payment_secrets | gzip > "$DUMP_FILE"
+          printf '%s' "$BACKUP_ENCRYPTION_KEY" | gpg --symmetric --cipher-algo AES256 --batch --yes --passphrase-fd 0 --output "${DUMP_FILE}.gpg" "$DUMP_FILE"
+          rm -f "$DUMP_FILE"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload encrypted backup artifact (7-day retention)
+        if: steps.backup.outputs.created == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-daily-backup-${{ github.run_id }}
+          path: backup/*.sql.gz.gpg
+          retention-days: 7
+          if-no-files-found: ignore

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In id, this message translates to:
-  /// **'Geges Smart Barber'**
+  /// **'Geges SmartBarber'**
   String get appTitle;
 
   /// No description provided for @welcome.
@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// No description provided for @termFooterPre.
   ///
   /// In id, this message translates to:
-  /// **'Dengan melanjutkan, Anda setuju dengan'**
+  /// **'Dengan melanjutkan, Anda setuju dengan '**
   String get termFooterPre;
 
   /// No description provided for @termFooterService.

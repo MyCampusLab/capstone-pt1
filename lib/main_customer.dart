@@ -1,11 +1,4 @@
-// lib/main_customer.dart
-// Entrypoint APK Pelanggan (SmartBarber B2C - Reservasi & Antrean Cerdas)
-import 'package:geges_smartbarber/main.dart';
-import 'package:geges_smartbarber/screens/intro/splash_screen.dart';
+import 'package:geges_smartbarber/app/bootstrap.dart';
+import 'package:geges_smartbarber/core/config/app_flavor.dart';
 
-void main() {
-  bootstrapApp(
-    appTitle: 'SmartBarber - Antrean & Reservasi',
-    home: const SplashScreen(),
-  );
-}
+Future<void> main() => bootstrap(AppFlavor.customer);

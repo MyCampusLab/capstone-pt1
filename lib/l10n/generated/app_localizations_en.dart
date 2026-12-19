@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Geges Smart Barber';
+  String get appTitle => 'Geges SmartBarber';
 
   @override
   String get welcome => 'Welcome to GEGES';
@@ -786,18 +786,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactSupport => 'Contact Help / Complaint';
 
   @override
-  String get statusRefundWaiting => 'MENUNGGU PROSES REFUND';
+  String get statusRefundWaiting => 'AWAITING REFUND';
 
   @override
-  String get statusRefundCompleted => 'DIBATALKAN & REFUND SELESAI';
+  String get statusRefundCompleted => 'CANCELLED & REFUNDED';
 
   @override
-  String get btnRequestRefund => 'Batalkan & Minta Refund';
+  String get btnRequestRefund => 'Cancel & Request Refund';
 
   @override
   String get descRefundWaiting =>
-      'Permintaan pembatalan Anda sedang ditinjau admin. Dana akan dikembalikan sesuai kebijakan.';
+      'Your cancellation request is being reviewed by the admin. Funds will be returned per policy.';
 
   @override
-  String get adminNote => 'Catatan Admin';
+  String get adminNote => 'Admin Note';
 }

@@ -1,0 +1,18 @@
+title = "Geges SmartBarber V2 gitleaks policy"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Firebase mobile client API keys are public project identifiers (restricted in GCP Console), not private credentials"
+paths = [
+  '''(^|/)lib/firebase_options\.dart$''',
+  '''(^|/)android/app/google-services\.json$''',
+]
+rules = ["gcp-api-key"]
+
+[[allowlists]]
+description = "Ignore legacy/untracked node_modules directories"
+paths = [
+  '''(^|/)node_modules/''',
+]

@@ -1,5 +1,5 @@
-import java.util.Properties
 import java.io.FileInputStream
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -7,8 +7,6 @@ plugins {
     id("com.google.gms.google-services")
     // END: FlutterFire Configuration
     id("kotlin-android")
-    // Updated to 8.11.1 to support Flutter with Gradle 8.14
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -22,11 +20,10 @@ android {
     namespace = "com.example.geges_smartbarber"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "28.2.13676358"
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-
-        // 🔧 WAJIB untuk package flutter_local_notifications
         isCoreLibraryDesugaringEnabled = true
     }
 
@@ -46,7 +43,7 @@ android {
     productFlavors {
         create("customer") {
             dimension = "app"
-            resValue("string", "app_name", "SmartBarber")
+            resValue("string", "app_name", "Geges SmartBarber")
         }
         create("partner") {
             dimension = "app"
@@ -68,6 +65,12 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfig = if (keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
@@ -78,10 +81,8 @@ android {
 }
 
 dependencies {
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
-
 
 flutter {
     source = "../.."
