@@ -112,6 +112,22 @@ void main() {
       expect(awaitingProof.isUnpaidExpiredAt(_baseNow), isFalse);
       expect(awaitingProof.canPayNowAt(_baseNow), isFalse);
       expect(awaitingProof.canCancelUnpaidAt(_baseNow), isFalse);
+
+      final rejectedWithinGrace = _makeBooking(
+        status: 'waiting',
+        paymentStatus: PaymentStatus.rejected,
+        expiresAt: _baseNow.add(const Duration(minutes: 8)),
+      );
+      expect(rejectedWithinGrace.isUnpaidExpiredAt(_baseNow), isFalse);
+      expect(rejectedWithinGrace.canPayNowAt(_baseNow), isTrue);
+
+      final rejectedPastGrace = _makeBooking(
+        status: 'waiting',
+        paymentStatus: PaymentStatus.rejected,
+        expiresAt: _baseNow.subtract(const Duration(minutes: 1)),
+      );
+      expect(rejectedPastGrace.isUnpaidExpiredAt(_baseNow), isTrue);
+      expect(rejectedPastGrace.canPayNowAt(_baseNow), isFalse);
     });
 
     test('computes all 4 H-10 check-in phases', () {

@@ -109,56 +109,14 @@ class PaymentStatusHeader extends StatelessWidget {
       );
     }
 
-    if (session.isRejected) {
-      final reason = session.rejectionReason?.trim();
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.danger.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.danger.withValues(alpha: 0.55)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 26),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AppStatusBadge(
-                    label: 'BUKTI DITOLAK',
-                    tone: AppBadgeTone.danger,
-                    compact: true,
-                    showDot: true,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Bukti Ditolak — Unggah Ulang',
-                    style: AppTypography.cardTitle,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    reason != null && reason.isNotEmpty
-                        ? 'Alasan kasir: $reason\nSegera unggah ulang foto bukti yang jelas sebelum slot antrean ditutup.'
-                        : 'Nominal atau gambar bukti belum sesuai. Segera unggah ulang foto bukti yang lebih jelas.',
-                    style: AppTypography.body.copyWith(color: AppColors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     final isExpired = session.isExpiredAt(nowUtc);
     if (isExpired) {
       final isCancelled = session.isCancelled;
       final subtitle = isCancelled
           ? (session.cancellationReason ?? 'Reservasi ini telah dibatalkan.')
-          : 'Batas waktu pembayaran 15 menit sudah berakhir. Buat reservasi baru untuk memesan kembali.';
+          : session.isRejected
+              ? 'Batas waktu unggah ulang bukti sudah berakhir. Buat reservasi baru untuk memesan kembali.'
+              : 'Batas waktu pembayaran 15 menit sudah berakhir. Buat reservasi baru untuk memesan kembali.';
       return Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -191,6 +149,64 @@ class PaymentStatusHeader extends StatelessWidget {
               subtitle,
               textAlign: TextAlign.center,
               style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (session.isRejected) {
+      final reason = session.rejectionReason?.trim();
+      final showCountdown = session.needsCountdownAt(nowUtc);
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.danger.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.danger.withValues(alpha: 0.55)),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.error_outline_rounded, color: AppColors.danger, size: 26),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      const AppStatusBadge(
+                        label: 'BUKTI DITOLAK',
+                        tone: AppBadgeTone.danger,
+                        compact: true,
+                        showDot: true,
+                      ),
+                      if (showCountdown)
+                        AppStatusBadge(
+                          label:
+                              'Batas unggah ulang: ${PaymentSession.formatCountdown(session.remainingDuration(nowUtc))}',
+                          tone: AppBadgeTone.warning,
+                          compact: true,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Bukti Ditolak — Unggah Ulang',
+                    style: AppTypography.cardTitle,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    reason != null && reason.isNotEmpty
+                        ? 'Alasan kasir: $reason\nSegera unggah ulang foto bukti yang jelas sebelum slot antrean ditutup.'
+                        : 'Nominal atau gambar bukti belum sesuai. Segera unggah ulang foto bukti yang lebih jelas.',
+                    style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

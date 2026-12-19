@@ -24,6 +24,7 @@ import 'package:geges_smartbarber/features/notifications/presentation/views/noti
 import 'package:geges_smartbarber/features/partner/presentation/views/admin_dashboard_screen.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_gate.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
+import 'package:geges_smartbarber/features/partner_payments/presentation/views/payment_verification_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/special_orders_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_order_detail_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_registration_screen.dart';
@@ -305,11 +306,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partnerPayments,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Verifikasi Bayar',
-          description:
-              'Verifikasi QRIS dinamis, uang masuk belum cocok DompetKu, dan bukti transfer manual akan aktif pada Tahap 3.2.',
-          ownerOnly: false,
+        builder: (_, state) => PaymentVerificationScreen(
+          initialTabIndex: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
         ),
       ),
       GoRoute(

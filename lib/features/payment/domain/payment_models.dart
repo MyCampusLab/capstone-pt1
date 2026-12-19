@@ -327,12 +327,12 @@ class PaymentSession {
   }
 
   bool isExpiredAt(DateTime nowUtc) {
-    if (isVerified || isAwaitingVerification || isRejected || isRefunded) return false;
+    if (isVerified || isAwaitingVerification || isRefunded) return false;
     if (paymentStatus == PaymentStatus.expired || isCancelled) {
       return true;
     }
     final target = expiresAt?.toUtc();
-    return paymentStatus == PaymentStatus.pending &&
+    return (paymentStatus == PaymentStatus.pending || paymentStatus == PaymentStatus.rejected) &&
         target != null &&
         !target.isAfter(nowUtc.toUtc());
   }
@@ -346,7 +346,7 @@ class PaymentSession {
 
   bool needsCountdownAt(DateTime nowUtc) {
     final target = expiresAt?.toUtc();
-    return paymentStatus == PaymentStatus.pending &&
+    return (paymentStatus == PaymentStatus.pending || paymentStatus == PaymentStatus.rejected) &&
         !proofLocked &&
         !isVerified &&
         !isRefunded &&

@@ -320,7 +320,7 @@ class CustomerBooking {
       status == 'waiting' && paymentStatus == PaymentStatus.rejected;
 
   bool isUnpaidExpiredAt(DateTime nowUtc) {
-    if (status != 'waiting' || isPaymentProofSubmitted || isPaymentRejected) {
+    if (status != 'waiting' || isPaymentProofSubmitted) {
       return false;
     }
     if (paymentStatus == PaymentStatus.expired) return true;

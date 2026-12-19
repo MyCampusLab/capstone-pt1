@@ -377,7 +377,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('rejected proof shows reason and unlocks re-upload past expiry', (tester) async {
+  testWidgets('rejected proof shows reason, grace countdown, and unlocks re-upload within grace',
+      (tester) async {
     final paymentRepo = _MockPaymentRepository();
     final controller = StreamController<PaymentSession?>.broadcast();
     addTearDown(controller.close);
@@ -391,12 +392,13 @@ void main() {
       _makeSession(
         paymentStatus: PaymentStatus.rejected,
         rejectionReason: 'Nominal kurang Rp 23',
-        expiresAt: _baseNowUtc.subtract(const Duration(minutes: 5)),
+        expiresAt: _baseNowUtc.add(const Duration(minutes: 10)),
       ),
     );
     await tester.pump();
 
     expect(find.text('Bukti Ditolak — Unggah Ulang'), findsOneWidget);
+    expect(find.text('Batas unggah ulang: 10:00'), findsOneWidget);
     expect(find.textContaining('Nominal kurang Rp 23'), findsOneWidget);
     expect(find.text('Pilih Foto Bukti Baru'), findsOneWidget);
     expect(tester.takeException(), isNull);

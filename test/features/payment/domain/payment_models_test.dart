@@ -160,15 +160,26 @@ void main() {
       expect(submitted.isExpiredAt(nowUtc), isFalse);
       expect(submitted.canUploadProofAt(nowUtc), isFalse);
 
-      // Rejected payment intentionally allows re-upload even past original expiresAt.
-      final rejectedPastExpiry = _makeSession(
+      // Rejected payment allows re-upload within its 15-minute grace window and expires after.
+      final rejectedWithinGrace = _makeSession(
+        paymentStatus: PaymentStatus.rejected,
+        rejectionReason: 'Nominal kurang Rp 23',
+        expiresAt: nowUtc.add(const Duration(minutes: 10)),
+      );
+      expect(rejectedWithinGrace.isRejected, isTrue);
+      expect(rejectedWithinGrace.isExpiredAt(nowUtc), isFalse);
+      expect(rejectedWithinGrace.canUploadProofAt(nowUtc), isTrue);
+      expect(rejectedWithinGrace.needsCountdownAt(nowUtc), isTrue);
+
+      final rejectedPastGrace = _makeSession(
         paymentStatus: PaymentStatus.rejected,
         rejectionReason: 'Nominal kurang Rp 23',
         expiresAt: nowUtc.subtract(const Duration(minutes: 5)),
       );
-      expect(rejectedPastExpiry.isRejected, isTrue);
-      expect(rejectedPastExpiry.isExpiredAt(nowUtc), isFalse);
-      expect(rejectedPastExpiry.canUploadProofAt(nowUtc), isTrue);
+      expect(rejectedPastGrace.isRejected, isTrue);
+      expect(rejectedPastGrace.isExpiredAt(nowUtc), isTrue);
+      expect(rejectedPastGrace.canUploadProofAt(nowUtc), isFalse);
+      expect(rejectedPastGrace.needsCountdownAt(nowUtc), isFalse);
 
       final verified = _makeSession(paymentStatus: PaymentStatus.verified);
       expect(verified.isVerified, isTrue);
