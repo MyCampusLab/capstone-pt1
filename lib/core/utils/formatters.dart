@@ -100,3 +100,21 @@ final RegExp _uuidRegex = RegExp(
 );
 
 bool isValidUuid(String value) => _uuidRegex.hasMatch(value.trim());
+
+final RegExp _controlAndBidiRegex = RegExp(
+  r'[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]',
+);
+
+final RegExp _whitespaceRunRegex = RegExp(r'[\r\n\t]+');
+
+/// Strips control/bidi characters, collapses line breaks, trims, and clamps by Unicode runes.
+String sanitizeNoteText(String? raw, {int maxChars = 250}) {
+  if (raw == null || raw.isEmpty || maxChars <= 0) return '';
+  final cleaned = raw
+      .replaceAll(_controlAndBidiRegex, '')
+      .replaceAll(_whitespaceRunRegex, ' ')
+      .trim();
+  final runes = cleaned.runes;
+  if (runes.length <= maxChars) return cleaned;
+  return String.fromCharCodes(runes.take(maxChars)).trimRight();
+}

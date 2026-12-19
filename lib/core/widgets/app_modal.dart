@@ -34,10 +34,14 @@ Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool isScrollControlled = true,
+  bool isDismissible = true,
+  bool enableDrag = true,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
+    isDismissible: isDismissible,
+    enableDrag: enableDrag,
     backgroundColor: AppColors.surfaceElevated,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.sheetRadius)),
@@ -62,7 +66,7 @@ Future<T?> showAppBottomSheet<T>({
               ),
             ),
             const SizedBox(height: 16),
-            builder(sheetContext),
+            Flexible(child: builder(sheetContext)),
           ],
         ),
       ),

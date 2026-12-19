@@ -209,11 +209,11 @@ class SupabaseCustomerDiscoveryRepository implements CustomerDiscoveryRepository
     Future<void> emitLatest() async {
       final currentSeq = ++seq;
       try {
-        // v_active_queue_board uses security_invoker = true, so RLS on
-        // queue_reservations scopes rows to the authenticated customer.
+        // Defense-in-depth filter alongside security_invoker RLS on queue_reservations.
         final rows = await _client
             .from('v_active_queue_board')
             .select(_activeBoardColumns)
+            .eq('customer_id', userId)
             .order('estimated_start_time', ascending: true);
         if (controller.isClosed || currentSeq != seq) return;
         final tickets = rows.map(ActiveTicket.fromMap).toList()

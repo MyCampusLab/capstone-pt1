@@ -15,6 +15,9 @@ import 'package:geges_smartbarber/features/auth/presentation/views/change_passwo
 import 'package:geges_smartbarber/features/auth/presentation/views/onboarding_screen.dart';
 import 'package:geges_smartbarber/features/auth/presentation/views/splash_screen.dart';
 import 'package:geges_smartbarber/features/auth/presentation/views/unified_auth_screen.dart';
+import 'package:geges_smartbarber/features/booking/domain/booking_models.dart';
+import 'package:geges_smartbarber/features/booking/presentation/views/appointment_screen.dart';
+import 'package:geges_smartbarber/features/booking/presentation/views/payment_placeholder_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/barbershop_detail_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/customer_shell_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/customer_tab_placeholders.dart';
@@ -29,11 +32,13 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 
 final RegExp _barbershopRoutePattern = RegExp(r'^/barbershops/[^/]+(/book)?$');
 final RegExp _bookingDetailRoutePattern = RegExp(r'^/bookings/[^/]+$');
+final RegExp _paymentRoutePattern = RegExp(r'^/payments/[^/]+$');
 
 bool _isAllowedCustomerPath(String path) =>
     path == AppRoutes.home ||
     path == AppRoutes.bookings ||
     _bookingDetailRoutePattern.hasMatch(path) ||
+    _paymentRoutePattern.hasMatch(path) ||
     path == AppRoutes.profile ||
     _barbershopRoutePattern.hasMatch(path) ||
     path == AppRoutes.notifications ||
@@ -176,13 +181,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.bookingCreate,
-        builder: (_, state) => const CustomerStagePlaceholderScreen(
-          appBarTitle: 'Buat Booking',
-          icon: Icons.calendar_month_outlined,
-          title: 'Wizard Booking 3 Langkah',
-          message:
-              'Pemilihan layanan, Smart Dispatch kapster, dan jadwal Fuzzy Sugeno hadir di Tahap 2.3.',
+        builder: (_, state) => AppointmentScreen(
+          tenantId: state.pathParameters['id'] ?? '',
+          initialStyleNote: state.uri.queryParameters['styleNote'],
         ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.payment,
+        builder: (_, state) {
+          final reservationId = state.pathParameters['reservationId'] ?? '';
+          final extra = state.extra;
+          final matched =
+              extra is BookingResult && extra.reservationId == reservationId ? extra : null;
+          return PaymentPlaceholderScreen(
+            reservationId: reservationId,
+            initialResult: matched,
+          );
+        },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

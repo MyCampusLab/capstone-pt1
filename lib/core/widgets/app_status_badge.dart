@@ -82,9 +82,13 @@ class AppStatusBadge extends StatelessWidget {
             ),
             const SizedBox(width: 5),
           ],
-          Text(
-            label,
-            style: AppTypography.microBadge.copyWith(color: fg),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.microBadge.copyWith(color: fg),
+            ),
           ),
         ],
       ),

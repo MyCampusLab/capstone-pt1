@@ -164,6 +164,54 @@ Deno.test("book-queue enforces auth, RBAC, date/add-on validation, QRIS error ma
     400,
   );
 
+  // 400 unpriced add-on without service_id or non-string service_id rejected
+  for (const badAddOns of [[{ name: "Free Bleaching" }], [{ service_id: 123, name: "Bad" }]]) {
+    assertEquals(
+      (await custHandler(
+        new Request("http://local/book-queue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tenant_id: TENANT_ID,
+            service_id: SERVICE_ID,
+            booking_type: "online",
+            payment_method: "qris",
+            is_smart_dispatch: true,
+            additional_services: badAddOns,
+          }),
+        }),
+      )).status,
+      400,
+    );
+  }
+
+  // 400 invalid_additional_service mapped directly from atomic RPC
+  const badAddOnRpcHandler = createBookQueueHandler(
+    makeBookQueueDeps(makeAuth("customer"), {
+      bookQueueAtomic: () =>
+        Promise.resolve({
+          data: null,
+          error: { code: "22023", message: "invalid_additional_service: not found for tenant" },
+        }),
+    }).deps,
+  );
+  const badAddOnRes = await badAddOnRpcHandler(
+    new Request("http://local/book-queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tenant_id: TENANT_ID,
+        service_id: SERVICE_ID,
+        booking_type: "online",
+        payment_method: "qris",
+        is_smart_dispatch: true,
+        additional_services: [{ service_id: SERVICE_ID, name: "Cut Only" }],
+      }),
+    }),
+  );
+  assertEquals(badAddOnRes.status, 400);
+  assertEquals((await badAddOnRes.json()).error, "invalid_additional_service");
+
   // 422 invalid_tenant_qris mapped cleanly from atomic RPC
   const badQrisHandler = createBookQueueHandler(
     makeBookQueueDeps(makeAuth("customer"), {
@@ -204,7 +252,7 @@ Deno.test("book-queue enforces auth, RBAC, date/add-on validation, QRIS error ma
         booking_type: "online",
         payment_method: "qris",
         is_smart_dispatch: true,
-        additional_services: [{ name: "Hair Tonic" }],
+        additional_services: [{ service_id: SERVICE_ID, name: "Hair Tonic" }],
       }),
     }),
   );

@@ -33,7 +33,7 @@ export interface BookQueueDeps {
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_ADDITIONAL_SERVICES = 10;
-const MAX_ADDITIONAL_SERVICES_BYTES = 2048;
+const MAX_ADDITIONAL_SERVICES_BYTES = 4096;
 
 function isStaffForTenant(user: AuthenticatedUser, tenantId: string): boolean {
   if (user.role === "super_admin") return true;
@@ -57,12 +57,12 @@ function validateAdditionalServices(raw: unknown): { ok: true; value: unknown[] 
       sanitized.push(item.trim());
     } else if (item && typeof item === "object" && !Array.isArray(item)) {
       const obj = item as Record<string, unknown>;
-      const name = typeof obj.name === "string" ? obj.name.trim().slice(0, 120) : "";
-      const serviceId = typeof obj.service_id === "string" ? obj.service_id.trim() : undefined;
-      if (!name || (serviceId !== undefined && !UUID_RE.test(serviceId))) {
+      const serviceId = typeof obj.service_id === "string" ? obj.service_id.trim() : "";
+      if (!UUID_RE.test(serviceId)) {
         return { ok: false, error: "invalid_additional_services_item" };
       }
-      sanitized.push(serviceId ? { service_id: serviceId, name } : { name });
+      const name = typeof obj.name === "string" ? obj.name.trim().slice(0, 120) : "";
+      sanitized.push(name ? { service_id: serviceId, name } : { service_id: serviceId });
     } else {
       return { ok: false, error: "invalid_additional_services_item" };
     }
@@ -215,6 +215,9 @@ export function createBookQueueHandler(deps: BookQueueDeps) {
       if (rpcError?.code === "22023") {
         if (errMsg.startsWith("invalid_tenant_qris")) {
           return jsonResponse({ error: "invalid_tenant_qris", detail: errMsg }, 422);
+        }
+        if (errMsg.startsWith("invalid_additional_service")) {
+          return jsonResponse({ error: "invalid_additional_service", detail: errMsg }, 400);
         }
         return jsonResponse({ error: "invalid_request", detail: errMsg }, 400);
       }

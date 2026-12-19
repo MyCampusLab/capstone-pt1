@@ -1,3 +1,5 @@
+import 'package:geges_smartbarber/core/utils/formatters.dart';
+
 class AppRoutes {
   const AppRoutes._();
 
@@ -16,15 +18,23 @@ class AppRoutes {
   static const String barbershopDetail = '/barbershops/:id';
   static const String bookingCreate = '/barbershops/:id/book';
   static const String bookingDetail = '/bookings/:id';
+  static const String payment = '/payments/:reservationId';
   static const String partner = '/partner';
 
   static String barbershopDetailPath(String id) =>
       '/barbershops/${Uri.encodeComponent(id)}';
 
-  static String bookingCreatePath(String id) =>
-      '/barbershops/${Uri.encodeComponent(id)}/book';
+  static String bookingCreatePath(String id, {String? styleNote}) {
+    final base = '/barbershops/${Uri.encodeComponent(id)}/book';
+    final clean = sanitizeNoteText(styleNote);
+    if (clean.isEmpty) return base;
+    return '$base?styleNote=${Uri.encodeQueryComponent(clean)}';
+  }
 
   static String bookingDetailPath(String id, {bool focusQr = false}) => focusQr
       ? '/bookings/${Uri.encodeComponent(id)}?focusQr=1'
       : '/bookings/${Uri.encodeComponent(id)}';
+
+  static String paymentPath(String reservationId) =>
+      '/payments/${Uri.encodeComponent(reservationId)}';
 }
