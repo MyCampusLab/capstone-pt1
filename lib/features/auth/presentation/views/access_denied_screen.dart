@@ -18,19 +18,23 @@ class AccessDeniedScreen extends ConsumerWidget {
 
     final String title;
     final String message;
+    final String actionLabel;
 
     if (user?.isSuspended ?? false) {
       title = 'Akun Dinonaktifkan';
       message =
           'Akun Anda sedang disuspend oleh pengelola platform. Silakan keluar atau hubungi admin untuk bantuan.';
+      actionLabel = 'Keluar & Ganti Akun';
     } else if (flavor == AppFlavor.customer) {
       title = 'Khusus Aplikasi Mitra';
       message =
           'Akun ini berstatus ${user?.role.displayLabel ?? 'Mitra'} dan hanya bisa digunakan pada aplikasi SmartBarber Partner.';
+      actionLabel = 'Keluar & Ganti Akun';
     } else {
       title = 'Akses Dibatasi';
       message =
           'Akun pelanggan tidak dapat mengakses portal mitra. Silakan keluar dan masuk dengan akun mitra yang terdaftar.';
+      actionLabel = 'Keluar & Ganti Akun Mitra';
     }
 
     return Scaffold(
@@ -41,7 +45,7 @@ class AccessDeniedScreen extends ConsumerWidget {
           iconColor: AppColors.danger,
           title: title,
           message: message,
-          actionLabel: 'Keluar & Ganti Akun',
+          actionLabel: actionLabel,
           onAction: () => unawaited(ref.read(authActionProvider.notifier).signOut()),
         ),
       ),

@@ -26,6 +26,19 @@ class AppRoutes {
   static const String bookingDetail = '/bookings/:id';
   static const String payment = '/payments/:reservationId';
   static const String partner = '/partner';
+  static const String partnerAdmin = '/partner/admin';
+  static const String partnerPayments = '/partner/admin/payments';
+  static const String partnerLiveQueue = '/partner/admin/live-queue';
+  static const String partnerCancellations = '/partner/admin/cancellations';
+  static const String partnerManualBooking = '/partner/admin/manual-booking';
+  static const String partnerBarbers = '/partner/admin/barbers';
+  static const String partnerServices = '/partner/admin/services';
+  static const String partnerSettings = '/partner/admin/settings';
+  static const String partnerGallery = '/partner/admin/gallery';
+  static const String partnerSalesReport = '/partner/admin/sales-report';
+  static const String partnerAccount = '/partner/admin/account';
+  static const String partnerBarberman = '/partner/barberman';
+  static const String partnerSuperAdmin = '/partner/super-admin';
 
   static String barbershopDetailPath(String id) =>
       '/barbershops/${Uri.encodeComponent(id)}';

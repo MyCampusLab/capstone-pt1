@@ -1,12 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/config/app_flavor.dart';
 import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
-import 'package:geges_smartbarber/core/theme/app_colors.dart';
-import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/domain/user_role.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
@@ -25,6 +21,9 @@ import 'package:geges_smartbarber/features/customer/presentation/views/home_scre
 import 'package:geges_smartbarber/features/legal/presentation/views/privacy_page.dart';
 import 'package:geges_smartbarber/features/legal/presentation/views/terms_page.dart';
 import 'package:geges_smartbarber/features/notifications/presentation/views/notifications_screen.dart';
+import 'package:geges_smartbarber/features/partner/presentation/views/admin_dashboard_screen.dart';
+import 'package:geges_smartbarber/features/partner/presentation/views/partner_gate.dart';
+import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/special_orders_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_order_detail_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_registration_screen.dart';
@@ -43,6 +42,46 @@ final RegExp _barbershopRoutePattern = RegExp(r'^/barbershops/[^/]+(/book)?$');
 final RegExp _bookingDetailRoutePattern = RegExp(r'^/bookings/[^/]+$');
 final RegExp _paymentRoutePattern = RegExp(r'^/payments/[^/]+$');
 final RegExp _specialOrderDetailPattern = RegExp(r'^/special-orders/[^/]+$');
+
+const Set<String> _cashierAllowedPaths = {
+  AppRoutes.partnerAdmin,
+  AppRoutes.partnerPayments,
+  AppRoutes.partnerLiveQueue,
+  AppRoutes.partnerCancellations,
+  AppRoutes.partnerManualBooking,
+  AppRoutes.partnerAccount,
+};
+
+const Set<String> _adminOwnerAllowedPaths = {
+  ..._cashierAllowedPaths,
+  AppRoutes.partnerBarbers,
+  AppRoutes.partnerServices,
+  AppRoutes.partnerSettings,
+  AppRoutes.partnerGallery,
+  AppRoutes.partnerSalesReport,
+};
+
+String _canonicalPartnerHome(UserRole role) => switch (role) {
+      UserRole.adminOwner || UserRole.cashier => AppRoutes.partnerAdmin,
+      UserRole.barberman => AppRoutes.partnerBarberman,
+      UserRole.superAdmin => AppRoutes.partnerSuperAdmin,
+      UserRole.customer => AppRoutes.accessDenied,
+    };
+
+String? _redirectPartnerRole(UserRole role, String path) {
+  if (path == AppRoutes.changePassword) return null;
+  return switch (role) {
+    UserRole.adminOwner =>
+      _adminOwnerAllowedPaths.contains(path) ? null : AppRoutes.partnerAdmin,
+    UserRole.cashier =>
+      _cashierAllowedPaths.contains(path) ? null : AppRoutes.partnerAdmin,
+    UserRole.barberman =>
+      path == AppRoutes.partnerBarberman ? null : AppRoutes.partnerBarberman,
+    UserRole.superAdmin =>
+      path == AppRoutes.partnerSuperAdmin ? null : AppRoutes.partnerSuperAdmin,
+    UserRole.customer => AppRoutes.accessDenied,
+  };
+}
 
 bool _isAllowedCustomerPath(String path) =>
     path == AppRoutes.home ||
@@ -71,7 +110,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: flavor == AppFlavor.partner ? AppRoutes.login : AppRoutes.splash,
+    initialLocation: flavor == AppFlavor.partner ? AppRoutes.partner : AppRoutes.splash,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final path = state.uri.path;
@@ -84,7 +123,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       if (user == null) {
         if (authAsync.isLoading) {
-          final loadingPath = flavor == AppFlavor.partner ? AppRoutes.login : AppRoutes.splash;
+          final loadingPath = flavor == AppFlavor.partner ? AppRoutes.partner : AppRoutes.splash;
           return path == loadingPath ? null : loadingPath;
         }
         if (flavor == AppFlavor.partner) {
@@ -113,16 +152,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.home;
       }
 
-      // Partner flavor strictly blocks customer accounts.
+      // Partner flavor strictly blocks customer accounts and enforces 3-role allowlists.
       if (!user.role.isPartnerRole) {
         return path == AppRoutes.accessDenied ? null : AppRoutes.accessDenied;
       }
-      if (path == AppRoutes.partner ||
-          path.startsWith('${AppRoutes.partner}/') ||
-          path == AppRoutes.changePassword) {
-        return null;
-      }
-      return AppRoutes.partner;
+      return _redirectPartnerRole(user.role, path);
     },
     routes: [
       GoRoute(
@@ -263,7 +297,109 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partner,
-        builder: (_, __) => const _AuthenticatedPlaceholder(flavor: AppFlavor.partner),
+        builder: (_, __) => const PartnerGate(),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerAdmin,
+        builder: (_, __) => const AdminDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerPayments,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Verifikasi Bayar',
+          description:
+              'Verifikasi QRIS dinamis, uang masuk belum cocok DompetKu, dan bukti transfer manual akan aktif pada Tahap 3.2.',
+          ownerOnly: false,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerLiveQueue,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Antrean Live',
+          description:
+              'Papan antrean per kursi dan pemindai QR check-in H-10 akan aktif pada Tahap 3.3.',
+          ownerOnly: false,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerCancellations,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Request Batal',
+          description:
+              'Pengelolaan pengajuan refund 10% dan unggah bukti pengembalian dana akan aktif pada Tahap 3.4.',
+          ownerOnly: false,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerManualBooking,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Booking Manual',
+          description:
+              'Wizard walk-in 3 langkah cepat (target < 15 detik) akan aktif pada Tahap 3.3.',
+          ownerOnly: false,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerBarbers,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Karyawan',
+          description:
+              'Manajemen kapster, jadwal libur, kecepatan kerja, dan tarif khusus akan aktif pada Tahap 3.5.',
+          ownerOnly: true,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerServices,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Layanan',
+          description:
+              'Pengaturan katalog layanan, tarif, dan kelas kerumitan Fuzzy akan aktif pada Tahap 3.5.',
+          ownerOnly: true,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerSettings,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Profil Toko',
+          description:
+              'Pengaturan jam buka, QRIS statis EMVCo, dan webhook DompetKu akan aktif pada Tahap 3.5.',
+          ownerOnly: true,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerGallery,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Galeri Album',
+          description:
+              'Pengelolaan foto galeri toko terkompresi ke Supabase Storage akan aktif pada Tahap 3.5.',
+          ownerOnly: true,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerSalesReport,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Laporan Kas',
+          description:
+              'Rekap omzet Tunai, QRIS, Transfer Manual, pengeluaran harian, dan laba bersih akan aktif pada Tahap 3.5.',
+          ownerOnly: true,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerAccount,
+        builder: (_, __) => const PartnerModuleComingSoonScreen(
+          title: 'Akun Saya',
+          description:
+              'Edit profil akun mitra dan pengaturan keamanan kata sandi akan aktif pada Tahap 3.5.',
+          ownerOnly: false,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerBarberman,
+        builder: (_, __) => const BarbermanChairPlaceholderScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerSuperAdmin,
+        builder: (_, __) => const SuperAdminPlaceholderScreen(),
       ),
     ],
     errorBuilder: (context, state) => AppErrorView(
@@ -274,7 +410,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         final currentUser = ref.read(authUserProvider).valueOrNull;
         if (currentUser != null && !currentUser.isSuspended) {
           context.go(
-            flavor == AppFlavor.partner ? AppRoutes.partner : AppRoutes.home,
+            flavor == AppFlavor.partner
+                ? _canonicalPartnerHome(currentUser.role)
+                : AppRoutes.home,
           );
           return;
         }
@@ -290,68 +428,3 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
-
-class _AuthenticatedPlaceholder extends ConsumerWidget {
-  const _AuthenticatedPlaceholder({required this.flavor});
-
-  final AppFlavor flavor;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authUserProvider).valueOrNull;
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(flavor.displayName),
-        actions: [
-          IconButton(
-            tooltip: 'Keluar',
-            onPressed: () => unawaited(ref.read(authActionProvider.notifier).signOut()),
-            icon: const Icon(Icons.logout_rounded),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppCard(
-                highlighted: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AppStatusBadge(
-                      label: user?.role.displayLabel.toUpperCase() ?? 'USER',
-                      tone: AppBadgeTone.primary,
-                      showDot: true,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      user?.fullName ?? 'Pengguna',
-                      style: AppTypography.display,
-                    ),
-                    if (user?.email != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        user!.email!,
-                        style: AppTypography.body.copyWith(color: AppColors.textMuted),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => unawaited(context.push(AppRoutes.changePassword)),
-                icon: const Icon(Icons.lock_outline_rounded),
-                label: const Text('Ganti Password'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
