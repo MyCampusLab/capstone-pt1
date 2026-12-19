@@ -15,6 +15,10 @@ import 'package:geges_smartbarber/features/auth/presentation/views/change_passwo
 import 'package:geges_smartbarber/features/auth/presentation/views/onboarding_screen.dart';
 import 'package:geges_smartbarber/features/auth/presentation/views/splash_screen.dart';
 import 'package:geges_smartbarber/features/auth/presentation/views/unified_auth_screen.dart';
+import 'package:geges_smartbarber/features/customer/presentation/views/barbershop_detail_screen.dart';
+import 'package:geges_smartbarber/features/customer/presentation/views/customer_shell_screen.dart';
+import 'package:geges_smartbarber/features/customer/presentation/views/customer_tab_placeholders.dart';
+import 'package:geges_smartbarber/features/customer/presentation/views/home_screen.dart';
 import 'package:geges_smartbarber/features/legal/presentation/views/privacy_page.dart';
 import 'package:geges_smartbarber/features/legal/presentation/views/terms_page.dart';
 import 'package:go_router/go_router.dart';
@@ -23,15 +27,29 @@ class _RouterRefreshNotifier extends ChangeNotifier {
   void notify() => notifyListeners();
 }
 
+final RegExp _barbershopRoutePattern = RegExp(r'^/barbershops/[^/]+(/book)?$');
+final RegExp _bookingDetailRoutePattern = RegExp(r'^/bookings/[^/]+$');
+
+bool _isAllowedCustomerPath(String path) =>
+    path == AppRoutes.home ||
+    path == AppRoutes.bookings ||
+    _bookingDetailRoutePattern.hasMatch(path) ||
+    path == AppRoutes.profile ||
+    _barbershopRoutePattern.hasMatch(path) ||
+    path == AppRoutes.notifications ||
+    path == AppRoutes.changePassword;
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final flavor = ref.watch(appFlavorProvider);
   final refreshNotifier = _RouterRefreshNotifier();
+  final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
   ref
     ..listen(authUserProvider, (_, __) => refreshNotifier.notify())
     ..listen(hasSeenOnboardingProvider, (_, __) => refreshNotifier.notify());
 
   final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: flavor == AppFlavor.partner ? AppRoutes.login : AppRoutes.splash,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
@@ -44,7 +62,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final user = authAsync.valueOrNull;
 
       if (user == null) {
-        if (authAsync.isLoading) return null;
+        if (authAsync.isLoading) {
+          final loadingPath = flavor == AppFlavor.partner ? AppRoutes.login : AppRoutes.splash;
+          return path == loadingPath ? null : loadingPath;
+        }
         if (flavor == AppFlavor.partner) {
           return path == AppRoutes.login ? null : AppRoutes.login;
         }
@@ -65,7 +86,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         if (user.role != UserRole.customer) {
           return path == AppRoutes.accessDenied ? null : AppRoutes.accessDenied;
         }
-        if (path == AppRoutes.home || path == AppRoutes.changePassword) {
+        if (_isAllowedCustomerPath(path)) {
           return null;
         }
         return AppRoutes.home;
@@ -115,9 +136,78 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.accessDenied,
         builder: (_, __) => const AccessDeniedScreen(),
       ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, __, navigationShell) =>
+            CustomerShellScreen(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.home,
+                builder: (_, __) => const HomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.bookings,
+                builder: (_, __) => const CustomerBookingsTabPlaceholder(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.profile,
+                builder: (_, __) => const CustomerProfileTabPlaceholder(),
+              ),
+            ],
+          ),
+        ],
+      ),
       GoRoute(
-        path: AppRoutes.home,
-        builder: (_, __) => const _AuthenticatedPlaceholder(flavor: AppFlavor.customer),
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.barbershopDetail,
+        builder: (_, state) => BarbershopDetailScreen(
+          tenantId: state.pathParameters['id'] ?? '',
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.bookingCreate,
+        builder: (_, state) => const CustomerStagePlaceholderScreen(
+          appBarTitle: 'Buat Booking',
+          icon: Icons.calendar_month_outlined,
+          title: 'Wizard Booking 3 Langkah',
+          message:
+              'Pemilihan layanan, Smart Dispatch kapster, dan jadwal Fuzzy Sugeno hadir di Tahap 2.3.',
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.bookingDetail,
+        builder: (_, state) {
+          final focusQr = state.uri.queryParameters['focusQr'] == '1';
+          return CustomerStagePlaceholderScreen(
+            appBarTitle: focusQr ? 'QR Check-In' : 'Detail Tiket',
+            icon: focusQr ? Icons.qr_code_2_rounded : Icons.confirmation_num_outlined,
+            title: focusQr ? 'Tiket QR Check-In H-10' : 'Detail Antrean',
+            message:
+                'Kartu boarding-pass, QR check-in H-10, dan linimasa status hadir di Tahap 2.5.',
+          );
+        },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.notifications,
+        builder: (_, __) => const CustomerStagePlaceholderScreen(
+          appBarTitle: 'Notifikasi',
+          icon: Icons.notifications_none_rounded,
+          title: 'Pusat Notifikasi',
+          message:
+              'Riwayat notifikasi antrean, pembayaran, dan kemitraan hadir di Tahap 2.6.',
+        ),
       ),
       GoRoute(
         path: AppRoutes.partner,
@@ -128,9 +218,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       title: 'Halaman Tidak Ditemukan',
       message: 'Rute yang diminta tidak tersedia.',
       retryLabel: 'Kembali',
-      onRetry: () => context.go(
-        flavor == AppFlavor.partner ? AppRoutes.login : AppRoutes.splash,
-      ),
+      onRetry: () {
+        final currentUser = ref.read(authUserProvider).valueOrNull;
+        if (currentUser != null && !currentUser.isSuspended) {
+          context.go(
+            flavor == AppFlavor.partner ? AppRoutes.partner : AppRoutes.home,
+          );
+          return;
+        }
+        context.go(
+          flavor == AppFlavor.partner ? AppRoutes.login : AppRoutes.splash,
+        );
+      },
     ),
   );
   ref.onDispose(() {
