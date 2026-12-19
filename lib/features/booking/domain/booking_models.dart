@@ -167,8 +167,9 @@ class BarberOption {
     required String dateKey,
     required Set<String> offDates,
     required String? tenantDefaultOffDay,
+    bool allowReserveChair = false,
   }) {
-    if (!isActive || !isOnDuty || isReserveChair) return false;
+    if (!isActive || !isOnDuty || (!allowReserveChair && isReserveChair)) return false;
     if (offDates.contains(dateKey)) return false;
     final weekday = jakartaWeekdayKey(dateKey);
     if (weeklyOffDays.contains(weekday)) return false;
@@ -270,15 +271,20 @@ class BookingContextData {
     return sum;
   }
 
-  List<BarberOption> eligibleBarbersForDate(String dateKey) => barbers
-      .where(
-        (b) => b.isEligibleOnDate(
-          dateKey: dateKey,
-          offDates: offDatesByBarber[b.id] ?? const <String>{},
-          tenantDefaultOffDay: barbershop.defaultOffDay,
-        ),
-      )
-      .toList(growable: false);
+  List<BarberOption> eligibleBarbersForDate(
+    String dateKey, {
+    bool includeReserveChairs = false,
+  }) =>
+      barbers
+          .where(
+            (b) => b.isEligibleOnDate(
+              dateKey: dateKey,
+              offDates: offDatesByBarber[b.id] ?? const <String>{},
+              tenantDefaultOffDay: barbershop.defaultOffDay,
+              allowReserveChair: includeReserveChairs,
+            ),
+          )
+          .toList(growable: false);
 }
 
 @immutable
@@ -365,8 +371,12 @@ SelectionSummary computeSelectionSummary({
   required String dateKey,
   required bool isSmartDispatch,
   String? selectedBarberId,
+  bool includeReserveChairs = false,
 }) {
-  final eligible = context.eligibleBarbersForDate(dateKey);
+  final eligible = context.eligibleBarbersForDate(
+    dateKey,
+    includeReserveChairs: includeReserveChairs,
+  );
   if (selectedServices.isEmpty) {
     return SelectionSummary(
       minPrice: 0,
@@ -406,7 +416,9 @@ SelectionSummary computeSelectionSummary({
 
   final pool = eligible.isNotEmpty
       ? eligible
-      : context.barbers.where((b) => b.isActive && !b.isReserveChair).toList();
+      : context.barbers
+          .where((b) => b.isActive && (includeReserveChairs || !b.isReserveChair))
+          .toList();
   if (pool.isEmpty) {
     final base = context.totalPriceForBarber(selectedServices, isSmartDispatch: true);
     return SelectionSummary(
@@ -591,6 +603,7 @@ class BookingRequest {
     this.customerPhone,
     this.notes,
     this.preferredBarberId,
+    this.bookingType = 'online',
   });
 
   final String tenantId;
@@ -603,6 +616,7 @@ class BookingRequest {
   final bool isSmartDispatch;
   final String? preferredBarberId;
   final String paymentMethod;
+  final String bookingType;
 
   Map<String, dynamic> toJson() => {
         'tenant_id': tenantId,
@@ -616,7 +630,7 @@ class BookingRequest {
         if (customerPhone != null && customerPhone!.trim().isNotEmpty)
           'customer_phone': customerPhone!.trim(),
         if (notes != null && notes!.trim().isNotEmpty) 'notes': notes!.trim(),
-        'booking_type': 'online',
+        'booking_type': bookingType,
         'is_smart_dispatch': isSmartDispatch,
         'preferred_barber_id': isSmartDispatch ? null : preferredBarberId,
         'payment_method': paymentMethod,
@@ -767,6 +781,18 @@ class BookingFailure implements Exception {
       'preferred_barber_id_required' => const BookingFailure(
           code: 'preferred_barber_id_required',
           message: 'Silakan pilih kapster favorit Anda terlebih dahulu.',
+        ),
+      'forbidden_walk_in' => const BookingFailure(
+          code: 'forbidden_walk_in',
+          message: 'Akun Anda tidak memiliki akses untuk membuat booking walk-in di toko ini.',
+        ),
+      'account_suspended' => const BookingFailure(
+          code: 'account_suspended',
+          message: 'Akun Anda sedang dinonaktifkan oleh pengelola platform.',
+        ),
+      'auth_profile_lookup_failed' => const BookingFailure(
+          code: 'auth_profile_lookup_failed',
+          message: 'Server sedang memeriksa akun Anda. Silakan coba beberapa saat lagi.',
         ),
       'unauthorized' => const BookingFailure(
           code: 'unauthorized',

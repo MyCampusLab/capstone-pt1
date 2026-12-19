@@ -25,6 +25,8 @@ import 'package:geges_smartbarber/features/partner/presentation/views/admin_dash
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_gate.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
 import 'package:geges_smartbarber/features/partner_payments/presentation/views/payment_verification_screen.dart';
+import 'package:geges_smartbarber/features/partner_queue/presentation/views/live_queue_screen.dart';
+import 'package:geges_smartbarber/features/partner_queue/presentation/views/manual_booking_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/special_orders_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_order_detail_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_registration_screen.dart';
@@ -312,12 +314,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partnerLiveQueue,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Antrean Live',
-          description:
-              'Papan antrean per kursi dan pemindai QR check-in H-10 akan aktif pada Tahap 3.3.',
-          ownerOnly: false,
-        ),
+        builder: (_, __) => const LiveQueueScreen(),
       ),
       GoRoute(
         path: AppRoutes.partnerCancellations,
@@ -330,11 +327,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partnerManualBooking,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Booking Manual',
-          description:
-              'Wizard walk-in 3 langkah cepat (target < 15 detik) akan aktif pada Tahap 3.3.',
-          ownerOnly: false,
+        builder: (_, state) => ManualBookingScreen(
+          openedFromLiveQueue: state.uri.queryParameters['from'] == 'live',
         ),
       ),
       GoRoute(

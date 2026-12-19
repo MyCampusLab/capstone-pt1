@@ -18,7 +18,7 @@ export interface AuthenticatedUser {
 
 export type AuthResult =
   | { ok: true; user: AuthenticatedUser }
-  | { ok: false; status: 401 | 403; error: string };
+  | { ok: false; status: 401 | 403 | 503; error: string };
 
 const VALID_ROLES = new Set<AppRole>([
   "customer",
@@ -60,23 +60,41 @@ export async function authenticateBearerUser(
     return { ok: false, status: 401, error: "invalid_bearer_token" };
   }
 
-  // Strictly read authoritative authorization claims from app_metadata (never user_metadata).
+  // Strictly read authoritative authorization state from live public.profiles
+  // (closing JWT app_metadata staleness on demotion, tenant reassignment, or suspension).
   const appMeta = (data.user.app_metadata ?? {}) as Record<string, unknown>;
-  const rawRole = typeof appMeta.role === "string" ? appMeta.role : "customer";
+  const { data: profile, error: profileError } = await adminClient
+    .from("profiles")
+    .select("role, tenant_id, is_suspended, full_name")
+    .eq("id", data.user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    return { ok: false, status: 503, error: "auth_profile_lookup_failed" };
+  }
+  if (!profile) {
+    return { ok: false, status: 401, error: "profile_not_found" };
+  }
+
+  const rawRole = typeof profile.role === "string" ? profile.role : "customer";
   const role: AppRole = VALID_ROLES.has(rawRole as AppRole) ? (rawRole as AppRole) : "customer";
-  const tenantId = typeof appMeta.tenant_id === "string" && appMeta.tenant_id.trim()
-    ? appMeta.tenant_id.trim()
+  const tenantId = typeof profile.tenant_id === "string" && profile.tenant_id.trim()
+    ? profile.tenant_id.trim()
     : null;
-  const isSuspended = appMeta.is_suspended === true;
+  const isSuspended = appMeta.is_suspended === true || profile.is_suspended === true;
 
   if (isSuspended) {
     return { ok: false, status: 403, error: "account_suspended" };
   }
 
   const userMeta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
-  const fullName = typeof userMeta.full_name === "string" && userMeta.full_name.trim()
+  const profileFullName = typeof profile.full_name === "string" && profile.full_name.trim()
+    ? profile.full_name.trim()
+    : null;
+  const metaFullName = typeof userMeta.full_name === "string" && userMeta.full_name.trim()
     ? userMeta.full_name.trim()
     : null;
+  const fullName = profileFullName ?? metaFullName;
 
   return {
     ok: true,
