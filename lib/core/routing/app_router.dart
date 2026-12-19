@@ -21,11 +21,18 @@ import 'package:geges_smartbarber/features/bookings/presentation/views/booking_d
 import 'package:geges_smartbarber/features/bookings/presentation/views/my_bookings_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/barbershop_detail_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/customer_shell_screen.dart';
-import 'package:geges_smartbarber/features/customer/presentation/views/customer_tab_placeholders.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/home_screen.dart';
 import 'package:geges_smartbarber/features/legal/presentation/views/privacy_page.dart';
 import 'package:geges_smartbarber/features/legal/presentation/views/terms_page.dart';
+import 'package:geges_smartbarber/features/notifications/presentation/views/notifications_screen.dart';
+import 'package:geges_smartbarber/features/partnership/presentation/views/special_orders_screen.dart';
+import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_order_detail_screen.dart';
+import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_registration_screen.dart';
 import 'package:geges_smartbarber/features/payment/presentation/views/payment_screen.dart';
+import 'package:geges_smartbarber/features/profile/presentation/views/app_rating_screen.dart';
+import 'package:geges_smartbarber/features/profile/presentation/views/edit_profile_screen.dart';
+import 'package:geges_smartbarber/features/profile/presentation/views/favorite_barbershops_screen.dart';
+import 'package:geges_smartbarber/features/profile/presentation/views/profile_screen.dart';
 import 'package:go_router/go_router.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -35,6 +42,7 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 final RegExp _barbershopRoutePattern = RegExp(r'^/barbershops/[^/]+(/book)?$');
 final RegExp _bookingDetailRoutePattern = RegExp(r'^/bookings/[^/]+$');
 final RegExp _paymentRoutePattern = RegExp(r'^/payments/[^/]+$');
+final RegExp _specialOrderDetailPattern = RegExp(r'^/special-orders/[^/]+$');
 
 bool _isAllowedCustomerPath(String path) =>
     path == AppRoutes.home ||
@@ -42,9 +50,14 @@ bool _isAllowedCustomerPath(String path) =>
     _bookingDetailRoutePattern.hasMatch(path) ||
     _paymentRoutePattern.hasMatch(path) ||
     path == AppRoutes.profile ||
+    path == AppRoutes.editProfile ||
+    path == AppRoutes.favorites ||
+    path == AppRoutes.appRating ||
     _barbershopRoutePattern.hasMatch(path) ||
     path == AppRoutes.notifications ||
     path == AppRoutes.specialOrders ||
+    _specialOrderDetailPattern.hasMatch(path) ||
+    path == AppRoutes.tenantRegistration ||
     path == AppRoutes.changePassword;
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -168,7 +181,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.profile,
-                builder: (_, __) => const CustomerProfileTabPlaceholder(),
+                builder: (_, __) => const ProfileScreen(),
               ),
             ],
           ),
@@ -214,24 +227,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.specialOrders,
-        builder: (_, __) => const CustomerStagePlaceholderScreen(
-          appBarTitle: 'Status Kemitraan',
-          icon: Icons.storefront_outlined,
-          title: 'Pengajuan Kemitraan Barbershop',
-          message:
-              'Daftar status pengajuan dan pendaftaran mitra barbershop baru hadir di Tahap 2.6.',
+        builder: (_, __) => const SpecialOrdersScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.specialOrderDetail,
+        builder: (_, state) => TenantOrderDetailScreen(
+          applicationId: state.pathParameters['id'] ?? '',
         ),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.tenantRegistration,
+        builder: (_, __) => const TenantRegistrationScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.notifications,
-        builder: (_, __) => const CustomerStagePlaceholderScreen(
-          appBarTitle: 'Notifikasi',
-          icon: Icons.notifications_none_rounded,
-          title: 'Pusat Notifikasi',
-          message:
-              'Riwayat notifikasi antrean, pembayaran, dan kemitraan hadir di Tahap 2.6.',
-        ),
+        builder: (_, __) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.editProfile,
+        builder: (_, __) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.favorites,
+        builder: (_, __) => const FavoriteBarbershopsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.appRating,
+        builder: (_, __) => const AppRatingScreen(),
       ),
       GoRoute(
         path: AppRoutes.partner,

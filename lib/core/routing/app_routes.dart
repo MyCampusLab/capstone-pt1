@@ -14,8 +14,13 @@ class AppRoutes {
   static const String home = '/home';
   static const String bookings = '/bookings';
   static const String profile = '/profile';
+  static const String editProfile = '/profile/edit';
+  static const String favorites = '/favorites';
+  static const String appRating = '/app-rating';
   static const String notifications = '/notifications';
   static const String specialOrders = '/special-orders';
+  static const String specialOrderDetail = '/special-orders/:id';
+  static const String tenantRegistration = '/tenant-registration';
   static const String barbershopDetail = '/barbershops/:id';
   static const String bookingCreate = '/barbershops/:id/book';
   static const String bookingDetail = '/bookings/:id';
@@ -38,4 +43,7 @@ class AppRoutes {
 
   static String paymentPath(String reservationId) =>
       '/payments/${Uri.encodeComponent(reservationId)}';
+
+  static String specialOrderDetailPath(String id) =>
+      '/special-orders/${Uri.encodeComponent(id)}';
 }
