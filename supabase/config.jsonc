@@ -465,6 +465,21 @@
     // },
   },
 
+  "functions": {
+    "book-queue": {
+      "verify_jwt": false
+    },
+    "dompetku-webhook": {
+      "verify_jwt": false
+    },
+    "expire-unpaid": {
+      "verify_jwt": false
+    },
+    "send-push": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": false,
     "port": 54327,
