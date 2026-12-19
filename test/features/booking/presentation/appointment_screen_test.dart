@@ -533,8 +533,9 @@ void main() {
         expect(capturedRequest!.notes, contains('Samping 1mm'));
         expect(capturedRequest!.notes, contains('Preferensi jam: 12.00 WIB'));
 
-        expect(find.text('TIKET S-01'), findsOneWidget);
+        expect(find.text('S-01'), findsWidgets);
         expect(find.text('Rp 115.012'), findsOneWidget);
+        expect(find.text('Rincian Tagihan'), findsOneWidget);
       },
     );
 

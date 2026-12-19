@@ -17,13 +17,13 @@ import 'package:geges_smartbarber/features/auth/presentation/views/splash_screen
 import 'package:geges_smartbarber/features/auth/presentation/views/unified_auth_screen.dart';
 import 'package:geges_smartbarber/features/booking/domain/booking_models.dart';
 import 'package:geges_smartbarber/features/booking/presentation/views/appointment_screen.dart';
-import 'package:geges_smartbarber/features/booking/presentation/views/payment_placeholder_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/barbershop_detail_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/customer_shell_screen.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/customer_tab_placeholders.dart';
 import 'package:geges_smartbarber/features/customer/presentation/views/home_screen.dart';
 import 'package:geges_smartbarber/features/legal/presentation/views/privacy_page.dart';
 import 'package:geges_smartbarber/features/legal/presentation/views/terms_page.dart';
+import 'package:geges_smartbarber/features/payment/presentation/views/payment_screen.dart';
 import 'package:go_router/go_router.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -194,7 +194,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final extra = state.extra;
           final matched =
               extra is BookingResult && extra.reservationId == reservationId ? extra : null;
-          return PaymentPlaceholderScreen(
+          return PaymentScreen(
             reservationId: reservationId,
             initialResult: matched,
           );
