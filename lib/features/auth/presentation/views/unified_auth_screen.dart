@@ -1,0 +1,630 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/config/app_flavor.dart';
+import 'package:geges_smartbarber/core/providers/app_providers.dart';
+import 'package:geges_smartbarber/core/routing/app_routes.dart';
+import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
+import 'package:geges_smartbarber/core/theme/app_typography.dart';
+import 'package:geges_smartbarber/core/widgets/widgets.dart';
+import 'package:geges_smartbarber/features/auth/domain/password_validator.dart';
+import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
+import 'package:geges_smartbarber/features/auth/presentation/widgets/password_strength_meter.dart';
+import 'package:geges_smartbarber/l10n/generated/app_localizations.dart';
+import 'package:go_router/go_router.dart';
+
+enum AuthMode { login, register }
+
+class UnifiedAuthScreen extends ConsumerStatefulWidget {
+  const UnifiedAuthScreen({
+    super.key,
+    this.initialMode = AuthMode.login,
+  });
+
+  final AuthMode initialMode;
+
+  @override
+  ConsumerState<UnifiedAuthScreen> createState() => _UnifiedAuthScreenState();
+}
+
+class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
+  late AuthMode _mode;
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+
+  final _nameFocus = FocusNode();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+  final _confirmFocus = FocusNode();
+
+  bool _obscurePassword = true;
+  bool _obscureConfirm = true;
+  String? _localError;
+
+  late final TapGestureRecognizer _termsTap;
+  late final TapGestureRecognizer _privacyTap;
+
+  @override
+  void initState() {
+    super.initState();
+    _mode = widget.initialMode;
+    _nameFocus.addListener(_onFocusChange);
+    _emailFocus.addListener(_onFocusChange);
+    _passwordFocus.addListener(_onFocusChange);
+    _confirmFocus.addListener(_onFocusChange);
+    _passwordController.addListener(_onPasswordChange);
+    _termsTap = TapGestureRecognizer()..onTap = () => unawaited(context.push(AppRoutes.terms));
+    _privacyTap = TapGestureRecognizer()..onTap = () => unawaited(context.push(AppRoutes.privacy));
+  }
+
+  void _onFocusChange() {
+    if (mounted) setState(() {});
+  }
+
+  void _onPasswordChange() {
+    if (mounted) setState(() {});
+  }
+
+  void _switchMode(AuthMode mode) {
+    if (_mode == mode || ref.read(authActionProvider).isLoading) return;
+    ref.read(authActionProvider.notifier).clearMessages();
+    setState(() {
+      _mode = mode;
+      _localError = null;
+    });
+  }
+
+  Future<void> _submit() async {
+    if (ref.read(authActionProvider).isLoading) return;
+    ref.read(authActionProvider.notifier).clearMessages();
+    final email = _emailController.text;
+    final password = _passwordController.text;
+
+    if (_mode == AuthMode.login) {
+      final err = PasswordValidator.validateLogin(email: email, password: password);
+      if (err != null) {
+        setState(() => _localError = err);
+        return;
+      }
+      setState(() => _localError = null);
+      await ref.read(authActionProvider.notifier).signIn(email: email, password: password);
+      return;
+    }
+
+    final fullName = _nameController.text;
+    final confirm = _confirmController.text;
+    final err = PasswordValidator.validateRegister(
+      fullName: fullName,
+      email: email,
+      password: password,
+      confirmPassword: confirm,
+    );
+    if (err != null) {
+      setState(() => _localError = err);
+      return;
+    }
+    setState(() => _localError = null);
+    await ref.read(authActionProvider.notifier).signUp(
+          fullName: fullName,
+          email: email,
+          password: password,
+        );
+  }
+
+  Future<void> _showForgotPasswordDialog() async {
+    final target = await showDialog<String>(
+      context: context,
+      builder: (_) => _ForgotPasswordDialog(initialEmail: _emailController.text.trim()),
+    );
+    if (!mounted || target == null || target.isEmpty) return;
+    await ref.read(authActionProvider.notifier).sendPasswordReset(email: target);
+  }
+
+  @override
+  void dispose() {
+    _nameFocus
+      ..removeListener(_onFocusChange)
+      ..dispose();
+    _emailFocus
+      ..removeListener(_onFocusChange)
+      ..dispose();
+    _passwordFocus
+      ..removeListener(_onFocusChange)
+      ..dispose();
+    _confirmFocus
+      ..removeListener(_onFocusChange)
+      ..dispose();
+    _passwordController
+      ..removeListener(_onPasswordChange)
+      ..dispose();
+    _nameController.dispose();
+    _emailController.dispose();
+    _confirmController.dispose();
+    _termsTap.dispose();
+    _privacyTap.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final flavor = ref.watch(appFlavorProvider);
+    final isPartner = flavor == AppFlavor.partner;
+    final effectiveMode = isPartner ? AuthMode.login : _mode;
+    final actionState = ref.watch(authActionProvider);
+    final l10n = AppLocalizations.of(context)!;
+    final errorText = _localError ?? actionState.errorMessage;
+    final infoText = actionState.infoMessage;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 12),
+              Center(
+                child: Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    gradient: AppColors.heroGradient,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.content_cut_rounded,
+                    color: AppColors.primary,
+                    size: 34,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Center(
+                child: AppStatusBadge(
+                  label: isPartner ? 'PORTAL MITRA B2B' : 'PORTAL PELANGGAN',
+                  tone: AppBadgeTone.primary,
+                  showDot: true,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                flavor.displayName,
+                textAlign: TextAlign.center,
+                style: AppTypography.display,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                isPartner
+                    ? 'Masuk dengan akun pemilik, kasir, kapster, atau Super Admin.'
+                    : 'Masuk atau daftar akun untuk memesan antrean dengan cepat.',
+                textAlign: TextAlign.center,
+                style: AppTypography.body.copyWith(color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 24),
+              if (!isPartner) ...[
+                _ModeTabs(
+                  mode: effectiveMode,
+                  onChanged: _switchMode,
+                ),
+                const SizedBox(height: 20),
+              ],
+              if (errorText != null) ...[
+                _StatusBanner(
+                  message: errorText,
+                  isError: true,
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (infoText != null) ...[
+                _StatusBanner(
+                  message: infoText,
+                  isError: false,
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (effectiveMode == AuthMode.register) ...[
+                _FocusedField(
+                  isFocused: _nameFocus.hasFocus,
+                  child: TextField(
+                    key: const Key('auth_name_field'),
+                    controller: _nameController,
+                    focusNode: _nameFocus,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      hintText: 'Nama lengkap',
+                      prefixIcon: Icon(Icons.person_outline_rounded),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+              _FocusedField(
+                isFocused: _emailFocus.hasFocus,
+                child: TextField(
+                  key: const Key('auth_email_field'),
+                  controller: _emailController,
+                  focusNode: _emailFocus,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    hintText: 'Email',
+                    prefixIcon: Icon(Icons.mail_outline_rounded),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _FocusedField(
+                isFocused: _passwordFocus.hasFocus,
+                child: TextField(
+                  key: const Key('auth_password_field'),
+                  controller: _passwordController,
+                  focusNode: _passwordFocus,
+                  obscureText: _obscurePassword,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: effectiveMode == AuthMode.login
+                      ? const [AutofillHints.password]
+                      : const [AutofillHints.newPassword],
+                  textInputAction: effectiveMode == AuthMode.login
+                      ? TextInputAction.done
+                      : TextInputAction.next,
+                  onSubmitted: (_) {
+                    if (effectiveMode == AuthMode.login) {
+                      unawaited(_submit());
+                    }
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Kata sandi',
+                    prefixIcon: const Icon(Icons.lock_outline_rounded),
+                    suffixIcon: IconButton(
+                      tooltip: _obscurePassword ? 'Tampilkan' : 'Sembunyikan',
+                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (effectiveMode == AuthMode.register) ...[
+                PasswordStrengthMeter(password: _passwordController.text),
+                const SizedBox(height: 12),
+                _FocusedField(
+                  isFocused: _confirmFocus.hasFocus,
+                  child: TextField(
+                    key: const Key('auth_confirm_field'),
+                    controller: _confirmController,
+                    focusNode: _confirmFocus,
+                    obscureText: _obscureConfirm,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => unawaited(_submit()),
+                    decoration: InputDecoration(
+                      hintText: 'Konfirmasi kata sandi',
+                      prefixIcon: const Icon(Icons.lock_reset_rounded),
+                      suffixIcon: IconButton(
+                        tooltip: _obscureConfirm ? 'Tampilkan' : 'Sembunyikan',
+                        onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                        icon: Icon(
+                          _obscureConfirm
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              if (effectiveMode == AuthMode.login)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: actionState.isLoading
+                        ? null
+                        : () => unawaited(_showForgotPasswordDialog()),
+                    child: const Text('Lupa Kata Sandi?'),
+                  ),
+                )
+              else
+                const SizedBox(height: 20),
+              SizedBox(
+                height: 52,
+                child: ElevatedButton(
+                  key: const Key('auth_submit_button'),
+                  onPressed: actionState.isLoading ? null : () => unawaited(_submit()),
+                  child: actionState.isLoading
+                      ? const AppLoadingIndicator.button()
+                      : Text(effectiveMode == AuthMode.login ? 'MASUK' : 'BUAT AKUN'),
+                ),
+              ),
+              if (!isPartner) ...[
+                const SizedBox(height: 20),
+                const Row(
+                  children: [
+                    Expanded(child: Divider(color: AppColors.border)),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        'atau lanjutkan dengan',
+                        style: AppTypography.helper,
+                      ),
+                    ),
+                    Expanded(child: Divider(color: AppColors.border)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 52,
+                  child: OutlinedButton.icon(
+                    key: const Key('auth_google_button'),
+                    onPressed: actionState.isLoading
+                        ? null
+                        : () {
+                            setState(() => _localError = null);
+                            unawaited(
+                              ref.read(authActionProvider.notifier).signInWithGoogle(),
+                            );
+                          },
+                    icon: const GoogleMarkIcon(),
+                    label: const Text('Lanjutkan dengan Google'),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text.rich(
+                  TextSpan(
+                    style: AppTypography.helper,
+                    children: [
+                      TextSpan(text: l10n.termFooterPre),
+                      TextSpan(
+                        text: l10n.termFooterService,
+                        recognizer: _termsTap,
+                        style: const TextStyle(
+                          color: AppColors.primaryLight,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                      TextSpan(text: l10n.termFooterAnd),
+                      TextSpan(
+                        text: l10n.termFooterPrivacy,
+                        recognizer: _privacyTap,
+                        style: const TextStyle(
+                          color: AppColors.primaryLight,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ] else ...[
+                const SizedBox(height: 20),
+                const AppCard(
+                  radius: AppTheme.bannerRadius,
+                  child: Text(
+                    'Akun mitra didaftarkan melalui formulir kemitraan atau Super Admin.',
+                    style: AppTypography.helper,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ForgotPasswordDialog extends StatefulWidget {
+  const _ForgotPasswordDialog({required this.initialEmail});
+
+  final String initialEmail;
+
+  @override
+  State<_ForgotPasswordDialog> createState() => _ForgotPasswordDialogState();
+}
+
+class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
+  late final TextEditingController _controller;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppModalDialog(
+      title: 'Reset Kata Sandi',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.',
+            style: AppTypography.body,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            decoration: InputDecoration(
+              hintText: 'nama@email.com',
+              prefixIcon: const Icon(Icons.mail_outline_rounded),
+              errorText: _error,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final target = _controller.text.trim();
+            if (!PasswordValidator.isValidEmail(target)) {
+              setState(() => _error = 'Format email tidak valid.');
+              return;
+            }
+            Navigator.of(context).pop(target);
+          },
+          child: const Text('Kirim'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ModeTabs extends StatelessWidget {
+  const _ModeTabs({
+    required this.mode,
+    required this.onChanged,
+  });
+
+  final AuthMode mode;
+  final ValueChanged<AuthMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tab(String label, AuthMode target) {
+      final selected = mode == target;
+      return Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: Material(
+            color: selected ? AppColors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            child: InkWell(
+              onTap: () => onChanged(target),
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.cta.copyWith(
+                    fontSize: 14,
+                    color: selected ? AppColors.background : AppColors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          tab('Masuk', AuthMode.login),
+          tab('Daftar', AuthMode.register),
+        ],
+      ),
+    );
+  }
+}
+
+class _FocusedField extends StatelessWidget {
+  const _FocusedField({
+    required this.isFocused,
+    required this.child,
+  });
+
+  final bool isFocused;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+        boxShadow: isFocused
+            ? [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.14),
+                  blurRadius: 10,
+                ),
+              ]
+            : null,
+      ),
+      child: child,
+    );
+  }
+}
+
+class _StatusBanner extends StatelessWidget {
+  const _StatusBanner({
+    required this.message,
+    required this.isError,
+  });
+
+  final String message;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isError ? const Color(0xFFF87171) : AppColors.success;
+    final bg = (isError ? AppColors.danger : AppColors.success).withValues(alpha: 0.12);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+        border: Border.all(color: color.withValues(alpha: 0.45)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+            color: color,
+            size: 18,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: AppTypography.helper.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

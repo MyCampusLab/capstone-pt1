@@ -1,0 +1,255 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:geges_smartbarber/app/app.dart';
+import 'package:geges_smartbarber/core/config/app_flavor.dart';
+import 'package:geges_smartbarber/core/providers/app_providers.dart';
+import 'package:geges_smartbarber/core/routing/app_router.dart';
+import 'package:geges_smartbarber/core/routing/app_routes.dart';
+import 'package:geges_smartbarber/features/auth/data/auth_repository.dart';
+import 'package:geges_smartbarber/features/auth/data/onboarding_storage.dart';
+import 'package:geges_smartbarber/features/auth/domain/auth_user.dart';
+import 'package:geges_smartbarber/features/auth/domain/user_role.dart';
+import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
+import 'package:geges_smartbarber/features/auth/presentation/widgets/password_strength_meter.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _FakeOnboardingStorage implements OnboardingStorage {
+  _FakeOnboardingStorage({required this.seen});
+  bool seen;
+  int markedCount = 0;
+
+  @override
+  Future<bool> hasSeenOnboarding() async => seen;
+
+  @override
+  Future<void> markOnboardingSeen() async {
+    seen = true;
+    markedCount++;
+  }
+}
+
+AuthUser _user({
+  UserRole role = UserRole.customer,
+  bool isSuspended = false,
+  String fullName = 'Budi Santoso',
+}) =>
+    AuthUser(
+      id: 'user-1',
+      email: 'budi@example.test',
+      fullName: fullName,
+      role: role,
+      isSuspended: isSuspended,
+      tenantId: role.isPartnerRole ? '11111111-1111-4111-8111-111111111101' : null,
+    );
+
+Widget _buildApp({
+  required AppFlavor flavor,
+  required AuthRepository authRepo,
+  required OnboardingStorage onboarding,
+}) =>
+    ProviderScope(
+      overrides: [
+        appFlavorProvider.overrideWithValue(flavor),
+        authRepositoryProvider.overrideWithValue(authRepo),
+        onboardingStorageProvider.overrideWithValue(onboarding),
+        splashDelayProvider.overrideWithValue(Duration.zero),
+        isOfflineProvider.overrideWith((ref) => Stream.value(false)),
+      ],
+      child: const GegesSmartBarberApp(),
+    );
+
+void main() {
+  late _MockAuthRepository repo;
+
+  setUp(() {
+    repo = _MockAuthRepository();
+    when(() => repo.signOut()).thenAnswer((_) async {});
+  });
+
+  group('Splash & Onboarding', () {
+    testWidgets('unseen customer routes Splash -> Onboarding -> Login and persists flag', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(null));
+      final storage = _FakeOnboardingStorage(seen: false);
+
+      await tester.pumpWidget(_buildApp(flavor: AppFlavor.customer, authRepo: repo, onboarding: storage));
+      await tester.pumpAndSettle();
+
+      expect(find.text('BEBAS REPOT'), findsOneWidget);
+      await tester.tap(find.text('LANJUTKAN'));
+      await tester.pumpAndSettle();
+      expect(find.text('JARINGAN KEMITRAAN'), findsOneWidget);
+
+      await tester.tap(find.text('LANJUTKAN'));
+      await tester.pumpAndSettle();
+      expect(find.text('SISTEM CERDAS'), findsOneWidget);
+
+      await tester.tap(find.text('MULAI SEKARANG'));
+      await tester.pumpAndSettle();
+
+      expect(storage.markedCount, 1);
+      expect(find.text('PORTAL PELANGGAN'), findsOneWidget);
+    });
+
+    testWidgets('seen customer routes Splash directly to Login', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(null));
+      final storage = _FakeOnboardingStorage(seen: true);
+
+      await tester.pumpWidget(_buildApp(flavor: AppFlavor.customer, authRepo: repo, onboarding: storage));
+      await tester.pumpAndSettle();
+
+      expect(find.text('PORTAL PELANGGAN'), findsOneWidget);
+    });
+  });
+
+  group('UnifiedAuthScreen', () {
+    testWidgets('customer login, register strength meter, reset dialog, and legal navigation', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(null));
+      when(() => repo.signInWithEmail(email: 'budi@example.test', password: 'password123'))
+          .thenAnswer((_) async => _user());
+      when(() => repo.sendPasswordResetEmail(email: 'budi@example.test'))
+          .thenAnswer((_) async {});
+
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.customer,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Switch to Daftar and verify PasswordStrengthMeter only appears when non-empty
+      await tester.tap(find.text('Daftar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PasswordStrengthMeter), findsOneWidget);
+      expect(find.textContaining('Kekuatan kata sandi:'), findsNothing);
+      await tester.enterText(find.byKey(const Key('auth_password_field')), 'StrongPass1!');
+      await tester.pump();
+      expect(find.textContaining('Kuat'), findsOneWidget);
+
+      // Switch back to Masuk and submit login
+      await tester.tap(find.text('Masuk'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('auth_email_field')), 'budi@example.test');
+      await tester.enterText(find.byKey(const Key('auth_password_field')), 'password123');
+      await tester.tap(find.byKey(const Key('auth_submit_button')));
+      await tester.pumpAndSettle();
+      verify(() => repo.signInWithEmail(email: 'budi@example.test', password: 'password123')).called(1);
+
+      // Forgot password dialog sends reset email and clears loading spinner
+      await tester.tap(find.text('Lupa Kata Sandi?'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kirim'));
+      await tester.pumpAndSettle();
+      verify(() => repo.sendPasswordResetEmail(email: 'budi@example.test')).called(1);
+      expect(find.text('MASUK'), findsOneWidget);
+
+      // Legal pages reachable from footer
+      final router = ProviderScope.containerOf(
+        tester.element(find.text('PORTAL PELANGGAN')),
+      ).read(appRouterProvider);
+      unawaited(router.push(AppRoutes.terms));
+      await tester.pumpAndSettle();
+      expect(find.text('1. Layanan & Multi-Cabang'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+
+      unawaited(router.push(AppRoutes.privacy));
+      await tester.pumpAndSettle();
+      expect(find.text('3. Penyimpanan Bukti Pembayaran 90 Hari'), findsOneWidget);
+    });
+
+    testWidgets('partner flavor hides register tab and Google button', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(null));
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.partner,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('PORTAL MITRA B2B'), findsOneWidget);
+      expect(find.text('Daftar'), findsNothing);
+      expect(find.byKey(const Key('auth_google_button')), findsNothing);
+    });
+  });
+
+  group('Strict Flavor Gates & ChangePassword', () {
+    testWidgets('adminOwner on customer flavor hits AccessDeniedScreen', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(_user(role: UserRole.adminOwner)));
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.customer,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Khusus Aplikasi Mitra'), findsOneWidget);
+    });
+
+    testWidgets('customer on partner flavor hits AccessDeniedScreen', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(_user()));
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.partner,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Akses Dibatasi'), findsOneWidget);
+    });
+
+    testWidgets('suspended user hits AccessDeniedScreen', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(_user(isSuspended: true)));
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.customer,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Akun Dinonaktifkan'), findsOneWidget);
+    });
+
+    testWidgets('barberman on partner flavor reaches partner shell and can update password', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(_user(role: UserRole.barberman)));
+      when(() => repo.changePassword(currentPassword: 'oldPassword', newPassword: 'newPassword1'))
+          .thenAnswer((_) async {});
+
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.partner,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('KAPSTER'), findsOneWidget);
+
+      await tester.tap(find.text('Ganti Password'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('cp_current_field')), 'oldPassword');
+      await tester.enterText(find.byKey(const Key('cp_new_field')), 'newPassword1');
+      await tester.enterText(find.byKey(const Key('cp_confirm_field')), 'mismatch');
+      await tester.tap(find.byKey(const Key('cp_submit_button')));
+      await tester.pump();
+      expect(find.text('Konfirmasi kata sandi baru tidak cocok.'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('cp_confirm_field')), 'newPassword1');
+      await tester.tap(find.byKey(const Key('cp_submit_button')));
+      await tester.pumpAndSettle();
+      verify(() => repo.changePassword(currentPassword: 'oldPassword', newPassword: 'newPassword1')).called(1);
+    });
+  });
+}
