@@ -25,6 +25,8 @@ import 'package:geges_smartbarber/features/partner/presentation/views/admin_dash
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_gate.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
 import 'package:geges_smartbarber/features/partner_cancellations/presentation/views/cancellation_requests_screen.dart';
+import 'package:geges_smartbarber/features/partner_catalog/presentation/views/barber_management_screen.dart';
+import 'package:geges_smartbarber/features/partner_catalog/presentation/views/service_management_screen.dart';
 import 'package:geges_smartbarber/features/partner_payments/presentation/views/payment_verification_screen.dart';
 import 'package:geges_smartbarber/features/partner_queue/presentation/views/live_queue_screen.dart';
 import 'package:geges_smartbarber/features/partner_queue/presentation/views/manual_booking_screen.dart';
@@ -329,21 +331,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partnerBarbers,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Karyawan',
-          description:
-              'Manajemen kapster, jadwal libur, kecepatan kerja, dan tarif khusus akan aktif pada Tahap 3.5.',
-          ownerOnly: true,
-        ),
+        builder: (_, __) => const BarberManagementScreen(),
       ),
       GoRoute(
         path: AppRoutes.partnerServices,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Layanan',
-          description:
-              'Pengaturan katalog layanan, tarif, dan kelas kerumitan Fuzzy akan aktif pada Tahap 3.5.',
-          ownerOnly: true,
-        ),
+        builder: (_, __) => const ServiceManagementScreen(),
       ),
       GoRoute(
         path: AppRoutes.partnerSettings,
