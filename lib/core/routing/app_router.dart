@@ -30,6 +30,8 @@ import 'package:geges_smartbarber/features/partner_catalog/presentation/views/se
 import 'package:geges_smartbarber/features/partner_payments/presentation/views/payment_verification_screen.dart';
 import 'package:geges_smartbarber/features/partner_queue/presentation/views/live_queue_screen.dart';
 import 'package:geges_smartbarber/features/partner_queue/presentation/views/manual_booking_screen.dart';
+import 'package:geges_smartbarber/features/partner_store/presentation/views/barbershop_gallery_screen.dart';
+import 'package:geges_smartbarber/features/partner_store/presentation/views/barbershop_settings_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/special_orders_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_order_detail_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_registration_screen.dart';
@@ -339,21 +341,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partnerSettings,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Profil Toko',
-          description:
-              'Pengaturan jam buka, QRIS statis EMVCo, dan webhook DompetKu akan aktif pada Tahap 3.5.',
-          ownerOnly: true,
-        ),
+        builder: (_, __) => const BarbershopSettingsScreen(),
       ),
       GoRoute(
         path: AppRoutes.partnerGallery,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Galeri Album',
-          description:
-              'Pengelolaan foto galeri toko terkompresi ke Supabase Storage akan aktif pada Tahap 3.5.',
-          ownerOnly: true,
-        ),
+        builder: (_, __) => const BarbershopGalleryScreen(),
       ),
       GoRoute(
         path: AppRoutes.partnerSalesReport,

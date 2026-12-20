@@ -65,6 +65,10 @@ bool isSafeExternalUri(Uri? uri) {
   if (uri == null) return false;
   if (uri.scheme.toLowerCase() != 'https') return false;
   if (uri.host.isEmpty || uri.userInfo.isNotEmpty) return false;
+  final raw = uri.toString();
+  if (raw.contains(r'\') || raw.contains(' ') || raw.contains('\n') || raw.contains('\r')) {
+    return false;
+  }
   return true;
 }
 
@@ -73,12 +77,13 @@ bool isAllowedGoogleMapsUri(Uri? uri) {
   final host = uri!.host.toLowerCase();
   final path = uri.path.toLowerCase();
   if (host == 'maps.app.goo.gl' || host == 'maps.google.com') return true;
-  if (host == 'goo.gl') return path.startsWith('/maps');
+  final isMapsPath = path == '/maps' || path.startsWith('/maps/');
+  if (host == 'goo.gl') return isMapsPath;
   if (host == 'google.com' ||
       host == 'www.google.com' ||
       host == 'google.co.id' ||
       host == 'www.google.co.id') {
-    return path.startsWith('/maps');
+    return isMapsPath;
   }
   return false;
 }
@@ -102,10 +107,10 @@ final RegExp _uuidRegex = RegExp(
 bool isValidUuid(String value) => _uuidRegex.hasMatch(value.trim());
 
 final RegExp _controlAndBidiRegex = RegExp(
-  r'[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]',
+  r'[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]',
 );
 
-final RegExp _whitespaceRunRegex = RegExp(r'[\r\n\t]+');
+final RegExp _whitespaceRunRegex = RegExp(r'[ \r\n\t]+');
 
 /// Strips control/bidi characters, collapses line breaks, trims, and clamps by Unicode runes.
 String sanitizeNoteText(String? raw, {int maxChars = 250}) {
