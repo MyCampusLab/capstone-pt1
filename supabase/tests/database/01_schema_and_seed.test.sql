@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(12);
+SELECT plan(14);
 
 -- 1. Zero public tables without RLS enabled
 SELECT is(
@@ -15,7 +15,7 @@ SELECT is(
   'All public tables have Row Level Security enabled'
 );
 
--- 2. Expected 20 public base tables exist
+-- 2. Expected 21 public base tables exist (includes barber_hr_details from Migration 32)
 SELECT is(
   (
     SELECT COUNT(*)::integer
@@ -24,11 +24,11 @@ SELECT is(
     WHERE n.nspname = 'public'
       AND c.relkind = 'r'
   ),
-  20,
-  'Exactly 20 public tables exist'
+  21,
+  'Exactly 21 public tables exist'
 );
 
--- 3. All 7 public views exist with security_invoker = true
+-- 3. All 8 public views exist with security_invoker = true (includes v_customer_bookings from Migration 10)
 SELECT is(
   (
     SELECT COUNT(*)::integer
@@ -38,8 +38,8 @@ SELECT is(
       AND c.relkind = 'v'
       AND 'security_invoker=true' = ANY(COALESCE(c.reloptions, ARRAY[]::text[]))
   ),
-  7,
-  'All 7 public views enforce security_invoker=true'
+  8,
+  'All 8 public views enforce security_invoker=true'
 );
 
 -- 4. tenants table does NOT expose webhook_secret column
@@ -87,6 +87,26 @@ SELECT is(
   (SELECT price FROM public.barber_service_prices WHERE barber_id = '22222222-2222-4222-8222-222222220101' AND service_id = '33333333-3333-4333-8333-333333330104'),
   50000.00::numeric,
   'Febrian Full Service override is Rp 50.000'
+);
+
+-- 9. Seeded 8 barber_hr_details rows (1:1 with seeded barbers)
+SELECT is(
+  (SELECT COUNT(*)::integer FROM public.barber_hr_details),
+  8,
+  'Seeded 8 barber_hr_details rows matching seeded barbers'
+);
+
+-- 10. L1 cleanup invariant: legacy HR columns cleared on public.barbers
+SELECT is(
+  (
+    SELECT COUNT(*)::integer
+    FROM public.barbers
+    WHERE age IS NOT NULL
+       OR commission_rate IS NOT NULL
+       OR annual_leave_quota <> 12
+  ),
+  0,
+  'Legacy HR columns cleared on public.barbers (L1 invariant)'
 );
 
 SELECT * FROM finish();

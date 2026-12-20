@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(19);
+SELECT plan(20);
 
 INSERT INTO auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 VALUES
@@ -56,8 +56,16 @@ SELECT throws_ok(
   'SQL generate_dynamic_qris rejects malformed static QRIS'
 );
 
--- 3. book_queue_atomic rejects invalid tenant QRIS atomically (zero orphan row)
-UPDATE public.tenants SET qris_raw_payload = 'BROKEN_QRIS' WHERE id = '11111111-1111-4111-8111-111111111101';
+-- 3. tenant_payment_secrets trigger rejects malformed QRIS; book_queue_atomic also rolls back corrupted stored secret
+SELECT throws_ok(
+  $$UPDATE public.tenant_payment_secrets SET qris_raw_payload = 'BROKEN_QRIS' WHERE tenant_id = '11111111-1111-4111-8111-111111111101'$$,
+  '22023',
+  NULL,
+  'trg_tps_guard_integrity rejects malformed static QRIS at write time'
+);
+SET LOCAL session_replication_role = replica;
+UPDATE public.tenant_payment_secrets SET qris_raw_payload = 'BROKEN_QRIS' WHERE tenant_id = '11111111-1111-4111-8111-111111111101';
+SET LOCAL session_replication_role = origin;
 SELECT throws_ok(
   $$SELECT public.book_queue_atomic(
     '11111111-1111-4111-8111-111111111101', 'cccccccc-cccc-4ccc-8ccc-cccccccc0001',
@@ -74,7 +82,7 @@ SELECT is(
   0,
   'Zero orphan reservations left after malformed QRIS rollback'
 );
-UPDATE public.tenants SET qris_raw_payload = current_setting('app.utf8_qris_static') WHERE id = '11111111-1111-4111-8111-111111111101';
+UPDATE public.tenant_payment_secrets SET qris_raw_payload = current_setting('app.utf8_qris_static') WHERE tenant_id = '11111111-1111-4111-8111-111111111101';
 
 -- 4. book_queue_atomic rejects past date and online+cash
 SELECT throws_ok(

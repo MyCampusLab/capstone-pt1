@@ -118,6 +118,12 @@ ON CONFLICT (id) DO UPDATE SET
   is_reserve_chair = EXCLUDED.is_reserve_chair,
   weekly_off_days = EXCLUDED.weekly_off_days;
 
+-- Isolated barber HR rows (authoritative store since Migration 32)
+INSERT INTO public.barber_hr_details (barber_id, tenant_id)
+SELECT b.id, b.tenant_id
+FROM public.barbers b
+ON CONFLICT (barber_id) DO NOTHING;
+
 -- ---------------------------------------------------------------------------
 -- 3. Complete Official Catalog: 34 items (10 Febrian + 14 RR + 1 RR Serum + 9 Stupid Culture)
 -- ---------------------------------------------------------------------------
