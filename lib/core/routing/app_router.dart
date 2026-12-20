@@ -24,12 +24,14 @@ import 'package:geges_smartbarber/features/notifications/presentation/views/noti
 import 'package:geges_smartbarber/features/partner/presentation/views/admin_dashboard_screen.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_gate.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
+import 'package:geges_smartbarber/features/partner_account/presentation/views/account_management_screen.dart';
 import 'package:geges_smartbarber/features/partner_cancellations/presentation/views/cancellation_requests_screen.dart';
 import 'package:geges_smartbarber/features/partner_catalog/presentation/views/barber_management_screen.dart';
 import 'package:geges_smartbarber/features/partner_catalog/presentation/views/service_management_screen.dart';
 import 'package:geges_smartbarber/features/partner_payments/presentation/views/payment_verification_screen.dart';
 import 'package:geges_smartbarber/features/partner_queue/presentation/views/live_queue_screen.dart';
 import 'package:geges_smartbarber/features/partner_queue/presentation/views/manual_booking_screen.dart';
+import 'package:geges_smartbarber/features/partner_reports/presentation/views/sales_report_screen.dart';
 import 'package:geges_smartbarber/features/partner_store/presentation/views/barbershop_gallery_screen.dart';
 import 'package:geges_smartbarber/features/partner_store/presentation/views/barbershop_settings_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/special_orders_screen.dart';
@@ -349,21 +351,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partnerSalesReport,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Laporan Kas',
-          description:
-              'Rekap omzet Tunai, QRIS, Transfer Manual, pengeluaran harian, dan laba bersih akan aktif pada Tahap 3.5.',
-          ownerOnly: true,
-        ),
+        builder: (_, __) => const SalesReportScreen(),
       ),
       GoRoute(
         path: AppRoutes.partnerAccount,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Akun Saya',
-          description:
-              'Edit profil akun mitra dan pengaturan keamanan kata sandi akan aktif pada Tahap 3.5.',
-          ownerOnly: false,
-        ),
+        builder: (_, __) => const AccountManagementScreen(),
       ),
       GoRoute(
         path: AppRoutes.partnerBarberman,
