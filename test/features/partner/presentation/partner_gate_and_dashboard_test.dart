@@ -26,6 +26,9 @@ import 'package:geges_smartbarber/features/partner_account/presentation/provider
 import 'package:geges_smartbarber/features/partner_barberman/data/barberman_console_repository.dart';
 import 'package:geges_smartbarber/features/partner_barberman/domain/barberman_console_models.dart';
 import 'package:geges_smartbarber/features/partner_barberman/presentation/providers/barberman_console_providers.dart';
+import 'package:geges_smartbarber/features/super_admin/data/super_admin_repository.dart';
+import 'package:geges_smartbarber/features/super_admin/domain/super_admin_models.dart';
+import 'package:geges_smartbarber/features/super_admin/presentation/providers/super_admin_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
@@ -35,6 +38,8 @@ class _MockPartnerDashboardRepository extends Mock implements PartnerDashboardRe
 class _MockBarbermanConsoleRepository extends Mock implements BarbermanConsoleRepository {}
 
 class _MockPartnerAccountRepository extends Mock implements PartnerAccountRepository {}
+
+class _MockSuperAdminRepository extends Mock implements SuperAdminRepository {}
 
 class _MockDiscoveryRepository extends Mock implements CustomerDiscoveryRepository {}
 
@@ -139,6 +144,64 @@ Future<ProviderContainer> _pumpPartnerApp(
   final repo = dashboardRepo ?? _MockPartnerDashboardRepository();
   final barbermanRepo = _MockBarbermanConsoleRepository();
   final accountRepo = _MockPartnerAccountRepository();
+  final superAdminRepo = _MockSuperAdminRepository();
+  when(
+    () => superAdminRepo.watchConsole(refreshTrigger: any(named: 'refreshTrigger')),
+  ).thenAnswer(
+    (_) => Stream<SuperAdminConsoleData>.value(
+      SuperAdminConsoleData(
+        serverNow: DateTime.utc(2026, 12, 20, 9),
+        todayWib: '2026-12-20',
+        isRealtimeConnected: true,
+        kpis: const SuperAdminKpis(
+          totalTenants: 0,
+          activeTenants: 0,
+          suspendedTenants: 0,
+          pendingApplications: 0,
+          approvedApplications: 0,
+          rejectedApplications: 0,
+        ),
+        applications: const [],
+        tenants: const [],
+      ),
+    ),
+  );
+  when(() => superAdminRepo.fetchThesisLab(tenantId: any(named: 'tenantId'))).thenAnswer(
+    (_) async => ThesisLabData(
+      generatedAt: DateTime.utc(2026, 12, 20, 9),
+      accuracy: const ThesisAccuracyMetrics(
+        sampleCount: 0,
+        meetsMaeTarget: false,
+        meetsMapeTarget: false,
+        passesThesisTarget: false,
+      ),
+      latency: const ThesisLatencyMetrics(sampleCount: 0, meetsLatencyTarget: false),
+      workloadVariance: const ThesisWorkloadVariance(
+        smartDispatch: ThesisDispatchVarianceBucket(
+          activeBarbers: 0,
+          totalCuts: 0,
+          avgMinutesPerBarber: 0,
+          varianceMinutesSq: 0,
+          stddevMinutes: 0,
+          minMinutes: 0,
+          maxMinutes: 0,
+        ),
+        manualDispatch: ThesisDispatchVarianceBucket(
+          activeBarbers: 0,
+          totalCuts: 0,
+          avgMinutesPerBarber: 0,
+          varianceMinutesSq: 0,
+          stddevMinutes: 0,
+          minMinutes: 0,
+          maxMinutes: 0,
+        ),
+        overallVarianceMinutesSq: 0,
+        overallStddevMinutes: 0,
+      ),
+      barberWorkloads: const [],
+      tenantSummaries: const [],
+    ),
+  );
   when(
     () => barbermanRepo.watchChairConsole(
       tenantId: any(named: 'tenantId'),
@@ -192,6 +255,7 @@ Future<ProviderContainer> _pumpPartnerApp(
       partnerDashboardRepositoryProvider.overrideWithValue(repo),
       barbermanConsoleRepositoryProvider.overrideWithValue(barbermanRepo),
       partnerAccountRepositoryProvider.overrideWithValue(accountRepo),
+      superAdminRepositoryProvider.overrideWithValue(superAdminRepo),
       customerDiscoveryRepositoryProvider.overrideWithValue(discoveryRepo),
       locationServiceProvider.overrideWithValue(const NoopLocationService()),
     ],
@@ -473,14 +537,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('superAdmin stays locked to partnerSuperAdmin', (tester) async {
+    testWidgets('superAdmin stays locked to partnerSuperAdmin and partnerAccount', (tester) async {
       final authRepo = _MockAuthRepository();
       final container = await _pumpPartnerApp(
         tester,
         user: _partnerUser(role: UserRole.superAdmin, tenantId: null),
         authRepo: authRepo,
       );
-      expect(find.text('SUPER ADMIN'), findsOneWidget);
+      expect(find.text('SMARTBARBER ECOSYSTEM'), findsOneWidget);
       for (final blocked in [AppRoutes.partnerAdmin, AppRoutes.partnerBarberman]) {
         container.read(appRouterProvider).go(blocked);
         await tester.pumpAndSettle();
@@ -489,6 +553,18 @@ void main() {
           AppRoutes.partnerSuperAdmin,
         );
       }
+      container.read(appRouterProvider).go(AppRoutes.partnerAccount);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(appRouterProvider).routeInformationProvider.value.uri.path,
+        AppRoutes.partnerAccount,
+      );
+      container.read(appRouterProvider).go(AppRoutes.changePassword);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(appRouterProvider).routeInformationProvider.value.uri.path,
+        AppRoutes.changePassword,
+      );
       expect(tester.takeException(), isNull);
     });
 

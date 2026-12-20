@@ -23,7 +23,6 @@ import 'package:geges_smartbarber/features/legal/presentation/views/terms_page.d
 import 'package:geges_smartbarber/features/notifications/presentation/views/notifications_screen.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/admin_dashboard_screen.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_gate.dart';
-import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
 import 'package:geges_smartbarber/features/partner_account/presentation/views/account_management_screen.dart';
 import 'package:geges_smartbarber/features/partner_barberman/presentation/views/barberman_chair_console_screen.dart';
 import 'package:geges_smartbarber/features/partner_cancellations/presentation/views/cancellation_requests_screen.dart';
@@ -43,6 +42,7 @@ import 'package:geges_smartbarber/features/profile/presentation/views/app_rating
 import 'package:geges_smartbarber/features/profile/presentation/views/edit_profile_screen.dart';
 import 'package:geges_smartbarber/features/profile/presentation/views/favorite_barbershops_screen.dart';
 import 'package:geges_smartbarber/features/profile/presentation/views/profile_screen.dart';
+import 'package:geges_smartbarber/features/super_admin/presentation/views/super_admin_console_screen.dart';
 import 'package:go_router/go_router.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -77,6 +77,11 @@ const Set<String> _barbermanAllowedPaths = {
   AppRoutes.partnerAccount,
 };
 
+const Set<String> _superAdminAllowedPaths = {
+  AppRoutes.partnerSuperAdmin,
+  AppRoutes.partnerAccount,
+};
+
 String _canonicalPartnerHome(UserRole role) => switch (role) {
       UserRole.adminOwner || UserRole.cashier => AppRoutes.partnerAdmin,
       UserRole.barberman => AppRoutes.partnerBarberman,
@@ -94,7 +99,7 @@ String? _redirectPartnerRole(UserRole role, String path) {
     UserRole.barberman =>
       _barbermanAllowedPaths.contains(path) ? null : AppRoutes.partnerBarberman,
     UserRole.superAdmin =>
-      path == AppRoutes.partnerSuperAdmin ? null : AppRoutes.partnerSuperAdmin,
+      _superAdminAllowedPaths.contains(path) ? null : AppRoutes.partnerSuperAdmin,
     UserRole.customer => AppRoutes.accessDenied,
   };
 }
@@ -369,7 +374,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partnerSuperAdmin,
-        builder: (_, __) => const SuperAdminPlaceholderScreen(),
+        builder: (_, __) => const SuperAdminConsoleScreen(),
       ),
     ],
     errorBuilder: (context, state) => AppErrorView(

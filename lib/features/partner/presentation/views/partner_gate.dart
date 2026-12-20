@@ -10,8 +10,8 @@ import 'package:geges_smartbarber/features/auth/presentation/providers/auth_prov
 import 'package:geges_smartbarber/features/auth/presentation/views/access_denied_screen.dart';
 import 'package:geges_smartbarber/features/auth/presentation/views/unified_auth_screen.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/admin_dashboard_screen.dart';
-import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
 import 'package:geges_smartbarber/features/partner_barberman/presentation/views/barberman_chair_console_screen.dart';
+import 'package:geges_smartbarber/features/super_admin/presentation/views/super_admin_console_screen.dart';
 
 /// Strict 3-role gate for the Partner B2B flavor.
 class PartnerGate extends ConsumerWidget {
@@ -71,7 +71,7 @@ class PartnerGate extends ConsumerWidget {
         }
         return const BarbermanChairConsoleScreen();
       case UserRole.superAdmin:
-        return const SuperAdminPlaceholderScreen();
+        return const SuperAdminConsoleScreen();
       case UserRole.customer:
         return const AccessDeniedScreen();
     }
