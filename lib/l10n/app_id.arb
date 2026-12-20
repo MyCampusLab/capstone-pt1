@@ -351,5 +351,16 @@
   "statusRefundCompleted": "DIBATALKAN & REFUND SELESAI",
   "btnRequestRefund": "Batalkan & Minta Refund",
   "descRefundWaiting": "Permintaan pembatalan Anda sedang ditinjau admin. Dana akan dikembalikan sesuai kebijakan.",
-  "adminNote": "Catatan Admin"
+  "adminNote": "Catatan Admin",
+  "offlineStatusBanner": "Offline — Status antrean dijeda",
+  "navQueue": "Antrean",
+  "profileChooseLanguage": "Pilih Bahasa",
+  "profilePartnerPromoTitle": "Daftarkan Barbershop Anda",
+  "profilePartnerPromoDesc": "Digitalisasi antrean & QRIS toko Anda gratis sebagai mitra UMKM.",
+  "profileMenuQueueHistory": "Riwayat Antrean",
+  "profileMenuPartnershipStatus": "Status Kemitraan",
+  "profileMenuFavoriteBarbershops": "Barbershop Favorit",
+  "profileSignOutTitle": "Keluar dari Akun?",
+  "profileSignOutBody": "Anda perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.",
+  "profileSignOutAction": "Keluar"
 }

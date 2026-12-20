@@ -351,5 +351,16 @@
   "statusRefundCompleted": "CANCELLED & REFUNDED",
   "btnRequestRefund": "Cancel & Request Refund",
   "descRefundWaiting": "Your cancellation request is being reviewed by the admin. Funds will be returned per policy.",
-  "adminNote": "Admin Note"
+  "adminNote": "Admin Note",
+  "offlineStatusBanner": "Offline — Queue updates paused",
+  "navQueue": "Queue",
+  "profileChooseLanguage": "Choose Language",
+  "profilePartnerPromoTitle": "Register Your Barbershop",
+  "profilePartnerPromoDesc": "Digitize your shop's queue & QRIS for free as an SME partner.",
+  "profileMenuQueueHistory": "Queue History",
+  "profileMenuPartnershipStatus": "Partnership Status",
+  "profileMenuFavoriteBarbershops": "Favorite Barbershops",
+  "profileSignOutTitle": "Sign Out?",
+  "profileSignOutBody": "You will need to sign in again to track active queues and create new bookings.",
+  "profileSignOutAction": "Sign Out"
 }

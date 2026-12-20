@@ -8,6 +8,8 @@ final appFlavorProvider = Provider<AppFlavor>((ref) => AppFlavor.customer);
 
 final appLocaleProvider = StateProvider<Locale?>((ref) => const Locale('id'));
 
+final localePendingSyncProvider = Provider<bool>((ref) => false);
+
 final supabaseClientProvider = Provider<SupabaseClient?>((ref) {
   if (!Supabase.instance.isInitialized) return null;
   return Supabase.instance.client;

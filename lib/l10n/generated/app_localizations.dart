@@ -1585,6 +1585,72 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Catatan Admin'**
   String get adminNote;
+
+  /// No description provided for @offlineStatusBanner.
+  ///
+  /// In id, this message translates to:
+  /// **'Offline — Status antrean dijeda'**
+  String get offlineStatusBanner;
+
+  /// No description provided for @navQueue.
+  ///
+  /// In id, this message translates to:
+  /// **'Antrean'**
+  String get navQueue;
+
+  /// No description provided for @profileChooseLanguage.
+  ///
+  /// In id, this message translates to:
+  /// **'Pilih Bahasa'**
+  String get profileChooseLanguage;
+
+  /// No description provided for @profilePartnerPromoTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Daftarkan Barbershop Anda'**
+  String get profilePartnerPromoTitle;
+
+  /// No description provided for @profilePartnerPromoDesc.
+  ///
+  /// In id, this message translates to:
+  /// **'Digitalisasi antrean & QRIS toko Anda gratis sebagai mitra UMKM.'**
+  String get profilePartnerPromoDesc;
+
+  /// No description provided for @profileMenuQueueHistory.
+  ///
+  /// In id, this message translates to:
+  /// **'Riwayat Antrean'**
+  String get profileMenuQueueHistory;
+
+  /// No description provided for @profileMenuPartnershipStatus.
+  ///
+  /// In id, this message translates to:
+  /// **'Status Kemitraan'**
+  String get profileMenuPartnershipStatus;
+
+  /// No description provided for @profileMenuFavoriteBarbershops.
+  ///
+  /// In id, this message translates to:
+  /// **'Barbershop Favorit'**
+  String get profileMenuFavoriteBarbershops;
+
+  /// No description provided for @profileSignOutTitle.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar dari Akun?'**
+  String get profileSignOutTitle;
+
+  /// No description provided for @profileSignOutBody.
+  ///
+  /// In id, this message translates to:
+  /// **'Anda perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.'**
+  String get profileSignOutBody;
+
+  /// No description provided for @profileSignOutAction.
+  ///
+  /// In id, this message translates to:
+  /// **'Keluar'**
+  String get profileSignOutAction;
 }
 
 class _AppLocalizationsDelegate

@@ -19,7 +19,10 @@ class AppColors {
   static const Color success = Color(0xFF10B981);
   static const Color warning = Color(0xFFF59E0B);
   static const Color danger = Color(0xFFEF4444);
+  static const Color dangerText = Color(0xFFF87171);
+  static const Color dangerSolid = Color(0xFFB91C1C);
   static const Color info = Color(0xFF3B82F6);
+  static const Color infoText = Color(0xFF60A5FA);
 
   static const Color activeTicketBg = Color(0xFF241E17);
   static const Color splashBackground = Color(0xFF000000);

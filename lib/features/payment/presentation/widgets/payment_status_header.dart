@@ -30,7 +30,7 @@ class PaymentStatusHeader extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.assignment_return_rounded,
-                color: AppColors.info,
+                color: AppColors.infoText,
                 size: 24,
               ),
             ),
@@ -76,7 +76,7 @@ class PaymentStatusHeader extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.hourglass_top_rounded,
-                color: AppColors.info,
+                color: AppColors.infoText,
                 size: 24,
               ),
             ),
@@ -251,7 +251,7 @@ class PaymentStatusHeader extends StatelessWidget {
                 : 'Slot kursi diamankan sementara selama batas bayar 15 menit.',
             textAlign: TextAlign.center,
             style: AppTypography.helper.copyWith(
-              color: isUrgent ? AppColors.danger : AppColors.textMuted,
+              color: isUrgent ? AppColors.dangerText : AppColors.textMuted,
             ),
           ),
         ],

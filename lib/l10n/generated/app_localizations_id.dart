@@ -805,4 +805,39 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get adminNote => 'Catatan Admin';
+
+  @override
+  String get offlineStatusBanner => 'Offline — Status antrean dijeda';
+
+  @override
+  String get navQueue => 'Antrean';
+
+  @override
+  String get profileChooseLanguage => 'Pilih Bahasa';
+
+  @override
+  String get profilePartnerPromoTitle => 'Daftarkan Barbershop Anda';
+
+  @override
+  String get profilePartnerPromoDesc =>
+      'Digitalisasi antrean & QRIS toko Anda gratis sebagai mitra UMKM.';
+
+  @override
+  String get profileMenuQueueHistory => 'Riwayat Antrean';
+
+  @override
+  String get profileMenuPartnershipStatus => 'Status Kemitraan';
+
+  @override
+  String get profileMenuFavoriteBarbershops => 'Barbershop Favorit';
+
+  @override
+  String get profileSignOutTitle => 'Keluar dari Akun?';
+
+  @override
+  String get profileSignOutBody =>
+      'Anda perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.';
+
+  @override
+  String get profileSignOutAction => 'Keluar';
 }

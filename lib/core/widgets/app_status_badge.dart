@@ -42,12 +42,12 @@ class AppStatusBadge extends StatelessWidget {
             AppColors.warning.withValues(alpha: 0.45),
           ),
         AppBadgeTone.danger => (
-            const Color(0xFFF87171),
+            AppColors.dangerText,
             AppColors.danger.withValues(alpha: 0.14),
             AppColors.danger.withValues(alpha: 0.45),
           ),
         AppBadgeTone.info => (
-            const Color(0xFF60A5FA),
+            AppColors.infoText,
             AppColors.info.withValues(alpha: 0.14),
             AppColors.info.withValues(alpha: 0.45),
           ),

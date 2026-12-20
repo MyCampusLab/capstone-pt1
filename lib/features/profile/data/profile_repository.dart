@@ -33,6 +33,7 @@ class SupabaseProfileRepository implements ProfileRepository {
   final SupabaseClient _client;
   static const String _publicBucket = 'public-media';
   static const String _localePrefKey = 'preferred_locale';
+  static const String _localePendingSyncKey = 'preferred_locale_pending_sync';
   static const int _maxAvatarBytes = 1800 * 1024;
   static const String _columns = 'id, email, full_name, phone, avatar_url, preferred_locale';
 
@@ -118,9 +119,11 @@ class SupabaseProfileRepository implements ProfileRepository {
     required String locale,
   }) async {
     final normalized = locale == 'en' ? 'en' : 'id';
+    SharedPreferences? prefs;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      prefs = await SharedPreferences.getInstance();
       await prefs.setString(_localePrefKey, normalized);
+      await prefs.setBool(_localePendingSyncKey, true);
     } on Object {
       // Best-effort local cache.
     }
@@ -130,8 +133,13 @@ class SupabaseProfileRepository implements ProfileRepository {
           .from('profiles')
           .update({'preferred_locale': normalized})
           .eq('id', userId);
+      try {
+        await prefs?.setBool(_localePendingSyncKey, false);
+      } on Object {
+        // Best-effort cache flag update.
+      }
     } on Object {
-      // Local locale stays applied even if offline.
+      // Local locale and pending-sync flag stay applied until server sync succeeds.
     }
   }
 

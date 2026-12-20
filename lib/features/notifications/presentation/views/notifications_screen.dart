@@ -18,7 +18,7 @@ class NotificationsScreen extends ConsumerWidget {
         NotificationCategory.queue => (Icons.confirmation_num_outlined, AppColors.primary),
         NotificationCategory.payment => (Icons.payments_outlined, AppColors.success),
         NotificationCategory.refund => (Icons.assignment_return_outlined, AppColors.warning),
-        NotificationCategory.tenant => (Icons.storefront_outlined, AppColors.info),
+        NotificationCategory.tenant => (Icons.storefront_outlined, AppColors.infoText),
         NotificationCategory.system => (Icons.notifications_none_rounded, AppColors.textSecondary),
       };
 
@@ -39,7 +39,7 @@ class NotificationsScreen extends ConsumerWidget {
         ..showSnackBar(
           const SnackBar(
             content: Text('Gagal memperbarui status baca notifikasi.'),
-            backgroundColor: Color(0xFFB91C1C),
+            backgroundColor: AppColors.dangerSolid,
           ),
         );
     }
@@ -57,7 +57,7 @@ class NotificationsScreen extends ConsumerWidget {
                 ? 'Semua notifikasi ditandai sudah dibaca.'
                 : 'Gagal menandai notifikasi. Periksa koneksi internet Anda.',
           ),
-          backgroundColor: ok ? AppColors.surfaceElevated : const Color(0xFFB91C1C),
+          backgroundColor: ok ? AppColors.surfaceElevated : AppColors.dangerSolid,
         ),
       );
   }

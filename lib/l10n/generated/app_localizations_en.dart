@@ -800,4 +800,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminNote => 'Admin Note';
+
+  @override
+  String get offlineStatusBanner => 'Offline — Queue updates paused';
+
+  @override
+  String get navQueue => 'Queue';
+
+  @override
+  String get profileChooseLanguage => 'Choose Language';
+
+  @override
+  String get profilePartnerPromoTitle => 'Register Your Barbershop';
+
+  @override
+  String get profilePartnerPromoDesc =>
+      'Digitize your shop\'s queue & QRIS for free as an SME partner.';
+
+  @override
+  String get profileMenuQueueHistory => 'Queue History';
+
+  @override
+  String get profileMenuPartnershipStatus => 'Partnership Status';
+
+  @override
+  String get profileMenuFavoriteBarbershops => 'Favorite Barbershops';
+
+  @override
+  String get profileSignOutTitle => 'Sign Out?';
+
+  @override
+  String get profileSignOutBody =>
+      'You will need to sign in again to track active queues and create new bookings.';
+
+  @override
+  String get profileSignOutAction => 'Sign Out';
 }

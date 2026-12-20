@@ -96,6 +96,10 @@ Future<ProviderContainer> _pumpApp(
   Set<String> favorites = const {},
   Uri? supportWaUri,
   double textScale = 1.0,
+  AuthUser authUser = _customer,
+  Locale initialLocale = const Locale('id'),
+  bool isOffline = false,
+  bool localePendingSync = false,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625; // ~411x914 dp
@@ -107,8 +111,8 @@ Future<ProviderContainer> _pumpApp(
   });
 
   final authRepo = _MockAuthRepository();
-  when(authRepo.currentUser).thenAnswer((_) async => _customer);
-  when(authRepo.authStateChanges).thenAnswer((_) => Stream<AuthUser?>.value(_customer));
+  when(authRepo.currentUser).thenAnswer((_) async => authUser);
+  when(authRepo.authStateChanges).thenAnswer((_) => Stream<AuthUser?>.value(authUser));
 
   final discoveryRepo = _MockDiscoveryRepository();
   when(discoveryRepo.fetchBarbershops).thenAnswer((_) async => shops);
@@ -126,18 +130,21 @@ Future<ProviderContainer> _pumpApp(
   final mRepo = partnershipRepo ?? _MockPartnershipRepository();
 
   when(() => pRepo.fetchProfile(any())).thenAnswer(
-    (_) async => const CustomerProfileData(
-      id: 'cust-1',
-      email: 'pelanggan@example.test',
-      fullName: 'Raka Pratama',
-      phone: '081234567890',
+    (_) async => CustomerProfileData(
+      id: authUser.id,
+      email: authUser.email ?? 'pelanggan@example.test',
+      fullName: authUser.fullName,
+      phone: authUser.phone ?? '081234567890',
+      preferredLocale: authUser.preferredLocale ?? 'id',
     ),
   );
 
   final container = ProviderContainer(
     overrides: [
       appFlavorProvider.overrideWithValue(AppFlavor.customer),
-      isOfflineProvider.overrideWith((ref) => Stream.value(false)),
+      appLocaleProvider.overrideWith((ref) => initialLocale),
+      localePendingSyncProvider.overrideWithValue(localePendingSync),
+      isOfflineProvider.overrideWith((ref) => Stream.value(isOffline)),
       authRepositoryProvider.overrideWithValue(authRepo),
       onboardingStorageProvider.overrideWithValue(_SeenOnboardingStorage()),
       splashDelayProvider.overrideWithValue(Duration.zero),
@@ -269,6 +276,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(appLocaleProvider)?.languageCode, 'en');
     verify(() => profileRepo.updatePreferredLocale(userId: 'cust-1', locale: 'en')).called(1);
+    expect(find.text('Profile'), findsWidgets);
+    expect(find.text('Queue History'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Queue'), findsOneWidget);
+    expect(find.text('Sign Out'), findsOneWidget);
 
     // EditProfileScreen
     unawaited(container.read(appRouterProvider).push(AppRoutes.editProfile));
@@ -415,6 +427,73 @@ void main() {
     verify(() => mRepo.submitApplication(any())).called(1);
     expect(find.text('Detail Pengajuan Mitra'), findsOneWidget);
     expect(find.text('Gaya Barber Tegal'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AuthUser preferredLocale=en hydrates appLocaleProvider and localizes UI',
+      (tester) async {
+    const enCustomer = AuthUser(
+      id: 'cust-en',
+      email: 'english@example.test',
+      fullName: 'Raka English',
+      phone: '081234567890',
+      role: UserRole.customer,
+      isSuspended: false,
+      preferredLocale: 'en',
+    );
+    final container = await _pumpApp(
+      tester,
+      initialRoute: AppRoutes.profile,
+      authUser: enCustomer,
+    );
+    expect(container.read(appLocaleProvider)?.languageCode, 'en');
+    expect(find.text('Profile'), findsWidgets);
+    expect(find.text('Home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Offline null preferredLocale preserves cached en locale and English banner',
+      (tester) async {
+    const nullLocaleUser = AuthUser(
+      id: 'cust-offline',
+      email: 'offline@example.test',
+      fullName: 'Raka Offline',
+      phone: '081234567890',
+      role: UserRole.customer,
+      isSuspended: false,
+    );
+    final offlineContainer = await _pumpApp(
+      tester,
+      initialRoute: AppRoutes.profile,
+      authUser: nullLocaleUser,
+      initialLocale: const Locale('en'),
+      isOffline: true,
+    );
+    expect(offlineContainer.read(appLocaleProvider)?.languageCode, 'en');
+    expect(find.text('Offline — Queue updates paused'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Pending locale sync preserves cached en locale against server id value',
+      (tester) async {
+    const serverIdUser = AuthUser(
+      id: 'cust-pending',
+      email: 'pending@example.test',
+      fullName: 'Raka Pending',
+      phone: '081234567890',
+      role: UserRole.customer,
+      isSuspended: false,
+      preferredLocale: 'id',
+    );
+    final pendingContainer = await _pumpApp(
+      tester,
+      initialRoute: AppRoutes.profile,
+      authUser: serverIdUser,
+      initialLocale: const Locale('en'),
+      localePendingSync: true,
+    );
+    expect(pendingContainer.read(appLocaleProvider)?.languageCode, 'en');
+    expect(find.text('Profile'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

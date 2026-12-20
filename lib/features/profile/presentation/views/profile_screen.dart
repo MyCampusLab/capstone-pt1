@@ -9,33 +9,36 @@ import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
 import 'package:geges_smartbarber/features/profile/presentation/providers/profile_providers.dart';
+import 'package:geges_smartbarber/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AppModalDialog(
-        title: 'Keluar dari Akun?',
-        content: const Text(
-          'Anda perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.',
+        title: l10n?.profileSignOutTitle ?? 'Keluar dari Akun?',
+        content: Text(
+          l10n?.profileSignOutBody ??
+              'Anda perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.',
           style: AppTypography.body,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Batal'),
+            child: Text(l10n?.btnCancel ?? 'Batal'),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFB91C1C),
+              backgroundColor: AppColors.dangerSolid,
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(0, 44),
             ),
-            child: const Text('Keluar'),
+            child: Text(l10n?.profileSignOutAction ?? 'Keluar'),
           ),
         ],
       ),
@@ -46,6 +49,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   Future<void> _pickLanguage(BuildContext context, WidgetRef ref, String currentCode) async {
+    final l10n = AppLocalizations.of(context);
     final selected = await showAppBottomSheet<String>(
       context: context,
       builder: (sheetContext) => SingleChildScrollView(
@@ -53,7 +57,10 @@ class ProfileScreen extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Pilih Bahasa', style: AppTypography.sectionTitle),
+            Text(
+              l10n?.profileChooseLanguage ?? 'Pilih Bahasa',
+              style: AppTypography.sectionTitle,
+            ),
             const SizedBox(height: 12),
             ListTile(
               key: const Key('locale_option_id'),
@@ -96,6 +103,7 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final authUser = ref.watch(authUserProvider).valueOrNull;
     final profileData = ref.watch(customerProfileProvider).valueOrNull;
     final currentLocale = ref.watch(appLocaleProvider)?.languageCode ?? 'id';
@@ -107,11 +115,11 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Profil'),
+        title: Text(l10n?.profile ?? 'Profil'),
         actions: [
           IconButton(
             key: const Key('profile_edit_gear_btn'),
-            tooltip: 'Edit Profil',
+            tooltip: l10n?.editProfile ?? 'Edit Profil',
             onPressed: () => unawaited(context.push(AppRoutes.editProfile)),
             icon: const Icon(Icons.settings_outlined),
           ),
@@ -190,10 +198,14 @@ class ProfileScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Daftarkan Barbershop Anda', style: AppTypography.cardTitle),
+                        Text(
+                          l10n?.profilePartnerPromoTitle ?? 'Daftarkan Barbershop Anda',
+                          style: AppTypography.cardTitle,
+                        ),
                         const SizedBox(height: 2),
                         Text(
-                          'Digitalisasi antrean & QRIS toko Anda gratis sebagai mitra UMKM.',
+                          l10n?.profilePartnerPromoDesc ??
+                              'Digitalisasi antrean & QRIS toko Anda gratis sebagai mitra UMKM.',
                           style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
                         ),
                       ],
@@ -213,28 +225,28 @@ class ProfileScreen extends ConsumerWidget {
                   _ProfileMenuItem(
                     key: const Key('profile_menu_history'),
                     icon: Icons.receipt_long_outlined,
-                    title: 'Riwayat Antrean',
+                    title: l10n?.profileMenuQueueHistory ?? 'Riwayat Antrean',
                     onTap: () => context.go(AppRoutes.bookings),
                   ),
                   const Divider(color: AppColors.border, height: 1),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_partnership'),
                     icon: Icons.storefront_outlined,
-                    title: 'Status Kemitraan',
+                    title: l10n?.profileMenuPartnershipStatus ?? 'Status Kemitraan',
                     onTap: () => unawaited(context.push(AppRoutes.specialOrders)),
                   ),
                   const Divider(color: AppColors.border, height: 1),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_favorites'),
                     icon: Icons.favorite_outline_rounded,
-                    title: 'Barbershop Favorit',
+                    title: l10n?.profileMenuFavoriteBarbershops ?? 'Barbershop Favorit',
                     onTap: () => unawaited(context.push(AppRoutes.favorites)),
                   ),
                   const Divider(color: AppColors.border, height: 1),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_language'),
                     icon: Icons.language_rounded,
-                    title: 'Bahasa',
+                    title: l10n?.language ?? 'Bahasa',
                     trailingText: currentLocale.toUpperCase(),
                     onTap: () => unawaited(_pickLanguage(context, ref, currentLocale)),
                   ),
@@ -242,28 +254,28 @@ class ProfileScreen extends ConsumerWidget {
                   _ProfileMenuItem(
                     key: const Key('profile_menu_password'),
                     icon: Icons.lock_outline_rounded,
-                    title: 'Ganti Password',
+                    title: l10n?.changePassword ?? 'Ganti Password',
                     onTap: () => unawaited(context.push(AppRoutes.changePassword)),
                   ),
                   const Divider(color: AppColors.border, height: 1),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_rating'),
                     icon: Icons.star_outline_rounded,
-                    title: 'Rating Aplikasi',
+                    title: l10n?.appRating ?? 'Rating Aplikasi',
                     onTap: () => unawaited(context.push(AppRoutes.appRating)),
                   ),
                   const Divider(color: AppColors.border, height: 1),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_terms'),
                     icon: Icons.description_outlined,
-                    title: 'Syarat Layanan',
+                    title: l10n?.termsOfService ?? 'Syarat Layanan',
                     onTap: () => unawaited(context.push(AppRoutes.terms)),
                   ),
                   const Divider(color: AppColors.border, height: 1),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_privacy'),
                     icon: Icons.privacy_tip_outlined,
-                    title: 'Kebijakan Privasi',
+                    title: l10n?.termFooterPrivacy ?? 'Kebijakan Privasi',
                     onTap: () => unawaited(context.push(AppRoutes.privacy)),
                   ),
                 ],
@@ -275,11 +287,11 @@ class ProfileScreen extends ConsumerWidget {
               key: const Key('profile_sign_out_button'),
               onPressed: () => unawaited(_confirmSignOut(context, ref)),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFF87171),
+                foregroundColor: AppColors.dangerText,
                 side: BorderSide(color: AppColors.danger.withValues(alpha: 0.55)),
               ),
               icon: const Icon(Icons.logout_rounded),
-              label: const Text('Keluar'),
+              label: Text(l10n?.profileSignOutAction ?? 'Keluar'),
             ),
           ],
         ),

@@ -13,7 +13,7 @@ class AuthUser {
     this.phone,
     this.avatarUrl,
     this.tenantId,
-    this.preferredLocale = 'id',
+    this.preferredLocale,
   });
 
   /// Constructs an [AuthUser] reading authorization claims strictly from
@@ -55,7 +55,7 @@ class AuthUser {
           ? rawTenantId.trim()
           : null,
       isSuspended: suspended,
-      preferredLocale: (locale == 'en' || locale == 'id') ? locale! : 'id',
+      preferredLocale: (locale == 'en' || locale == 'id') ? locale : null,
     );
   }
 
@@ -67,7 +67,7 @@ class AuthUser {
   final UserRole role;
   final String? tenantId;
   final bool isSuspended;
-  final String preferredLocale;
+  final String? preferredLocale;
 
   static String _firstNonEmpty(List<String?> candidates) {
     for (final value in candidates) {

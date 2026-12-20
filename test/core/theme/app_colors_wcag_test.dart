@@ -6,7 +6,7 @@ import 'package:geges_smartbarber/core/theme/app_colors.dart';
 
 double _relativeLuminance(Color c) {
   double linearize(double channel) =>
-      channel <= 0.03928 ? channel / 12.92 : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
+      channel <= 0.04045 ? channel / 12.92 : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
 
   final r = linearize(c.r);
   final g = linearize(c.g);
@@ -23,14 +23,34 @@ double _contrastRatio(Color a, Color b) {
 }
 
 void main() {
+  const heroGradientTop = Color(0xFF2E2419);
+  const darkSurfaces = <String, Color>{
+    'background': AppColors.background,
+    'surface': AppColors.surface,
+    'surfaceElevated': AppColors.surfaceElevated,
+    'activeTicketBg': AppColors.activeTicketBg,
+    'heroGradientTop': heroGradientTop,
+  };
+
   group('AppColors WCAG 2.1 AA contrast', () {
-    test('primary text pairs exceed 4.5:1 on background and surface', () {
-      expect(_contrastRatio(AppColors.textPrimary, AppColors.background), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(AppColors.textPrimary, AppColors.surface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(AppColors.textSecondary, AppColors.background), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(AppColors.textSecondary, AppColors.surface), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(AppColors.textMuted, AppColors.background), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(AppColors.textMuted, AppColors.surface), greaterThanOrEqualTo(4.5));
+    test('primary, secondary, and muted text exceed 4.5:1 on all dark surfaces', () {
+      for (final entry in darkSurfaces.entries) {
+        expect(
+          _contrastRatio(AppColors.textPrimary, entry.value),
+          greaterThanOrEqualTo(4.5),
+          reason: 'textPrimary on ${entry.key}',
+        );
+        expect(
+          _contrastRatio(AppColors.textSecondary, entry.value),
+          greaterThanOrEqualTo(4.5),
+          reason: 'textSecondary on ${entry.key}',
+        );
+        expect(
+          _contrastRatio(AppColors.textMuted, entry.value),
+          greaterThanOrEqualTo(4.5),
+          reason: 'textMuted on ${entry.key}',
+        );
+      }
     });
 
     test('CTA dark text on gold primary and light gold exceeds 7:1 AAA', () {
@@ -38,11 +58,52 @@ void main() {
       expect(_contrastRatio(AppColors.primaryLight, AppColors.background), greaterThanOrEqualTo(7.0));
     });
 
-    test('onError and badge danger/info foregrounds pass WCAG 2.1 AA >= 4.5:1', () {
+    test('semantic danger and info text tokens pass AA >= 4.5:1 on dark and tinted surfaces', () {
+      final dangerBadgeBg = Color.alphaBlend(
+        AppColors.danger.withValues(alpha: 0.14),
+        AppColors.surfaceElevated,
+      );
+      final infoBadgeBg = Color.alphaBlend(
+        AppColors.info.withValues(alpha: 0.14),
+        AppColors.surfaceElevated,
+      );
+      final infoWellBg = Color.alphaBlend(
+        AppColors.info.withValues(alpha: 0.16),
+        AppColors.activeTicketBg,
+      );
+
+      expect(_contrastRatio(AppColors.dangerText, AppColors.surfaceElevated), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.dangerText, AppColors.activeTicketBg), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.dangerText, dangerBadgeBg), greaterThanOrEqualTo(4.5));
+
+      expect(_contrastRatio(AppColors.infoText, AppColors.surfaceElevated), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.infoText, AppColors.activeTicketBg), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.infoText, infoBadgeBg), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.infoText, infoWellBg), greaterThanOrEqualTo(4.5));
+    });
+
+    test('primary, success, and warning badge foregrounds pass AA >= 4.5:1 on 0.14 tinted surfaces', () {
+      final primaryBadgeBg = Color.alphaBlend(
+        AppColors.primary.withValues(alpha: 0.14),
+        AppColors.surfaceElevated,
+      );
+      final successBadgeBg = Color.alphaBlend(
+        AppColors.success.withValues(alpha: 0.14),
+        AppColors.surfaceElevated,
+      );
+      final warningBadgeBg = Color.alphaBlend(
+        AppColors.warning.withValues(alpha: 0.14),
+        AppColors.surfaceElevated,
+      );
+
+      expect(_contrastRatio(AppColors.primaryLight, primaryBadgeBg), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.success, successBadgeBg), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.warning, warningBadgeBg), greaterThanOrEqualTo(4.5));
+    });
+
+    test('solid destructive button and onError pairs pass AA >= 4.5:1', () {
+      expect(_contrastRatio(AppColors.textPrimary, AppColors.dangerSolid), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(AppColors.background, AppColors.danger), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(const Color(0xFFF87171), AppColors.surfaceElevated), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(const Color(0xFF60A5FA), AppColors.surfaceElevated), greaterThanOrEqualTo(4.5));
-      expect(_contrastRatio(AppColors.textMuted, AppColors.surfaceElevated), greaterThanOrEqualTo(4.5));
     });
   });
 }

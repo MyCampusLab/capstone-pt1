@@ -29,7 +29,7 @@ final customerProfileProvider = FutureProvider.autoDispose<CustomerProfileData?>
     fullName: user.fullName,
     phone: user.phone,
     avatarUrl: user.avatarUrl,
-    preferredLocale: user.preferredLocale,
+    preferredLocale: user.preferredLocale ?? 'id',
   );
 });
 
