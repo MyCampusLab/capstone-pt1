@@ -20,11 +20,21 @@ import 'package:geges_smartbarber/features/partner/data/partner_dashboard_reposi
 import 'package:geges_smartbarber/features/partner/domain/partner_dashboard_models.dart';
 import 'package:geges_smartbarber/features/partner/presentation/providers/partner_dashboard_providers.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_gate.dart';
+import 'package:geges_smartbarber/features/partner_account/data/partner_account_repository.dart';
+import 'package:geges_smartbarber/features/partner_account/domain/partner_account_models.dart';
+import 'package:geges_smartbarber/features/partner_account/presentation/providers/partner_account_providers.dart';
+import 'package:geges_smartbarber/features/partner_barberman/data/barberman_console_repository.dart';
+import 'package:geges_smartbarber/features/partner_barberman/domain/barberman_console_models.dart';
+import 'package:geges_smartbarber/features/partner_barberman/presentation/providers/barberman_console_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 class _MockPartnerDashboardRepository extends Mock implements PartnerDashboardRepository {}
+
+class _MockBarbermanConsoleRepository extends Mock implements BarbermanConsoleRepository {}
+
+class _MockPartnerAccountRepository extends Mock implements PartnerAccountRepository {}
 
 class _MockDiscoveryRepository extends Mock implements CustomerDiscoveryRepository {}
 
@@ -127,6 +137,51 @@ Future<ProviderContainer> _pumpPartnerApp(
       .thenAnswer((_) => Stream.value(0));
 
   final repo = dashboardRepo ?? _MockPartnerDashboardRepository();
+  final barbermanRepo = _MockBarbermanConsoleRepository();
+  final accountRepo = _MockPartnerAccountRepository();
+  when(
+    () => barbermanRepo.watchChairConsole(
+      tenantId: any(named: 'tenantId'),
+      refreshTrigger: any(named: 'refreshTrigger'),
+    ),
+  ).thenAnswer(
+    (_) => Stream<BarbermanChairConsole>.value(
+      BarbermanChairConsole(
+        tenantId: _tenantId,
+        tenantName: 'Febrian Barbershop',
+        tenantIsOpen: true,
+        tenantIsActive: true,
+        todayWib: '2026-12-20',
+        serverNow: DateTime.utc(2026, 12, 20, 4),
+        isRealtimeConnected: true,
+        barber: const BarbermanChairProfile(
+          id: 'barber-1',
+          name: 'Raka Kapster',
+          chairNumber: 1,
+          isOnDuty: true,
+          isActive: true,
+          isReserveChair: false,
+          speedVal: 27.5,
+        ),
+        summary: const BarbermanChairSummary(
+          completedToday: 3,
+          actionableQueueCount: 0,
+          waitingCheckInCount: 0,
+        ),
+        upcomingQueue: const [],
+      ),
+    ),
+  );
+  when(accountRepo.fetchMyProfile).thenAnswer(
+    (_) async => const PartnerAccountProfile(
+      id: 'user-barberman',
+      email: 'barberman@febrian.test',
+      fullName: 'Raka Kapster',
+      role: UserRole.barberman,
+      tenantId: _tenantId,
+      tenantName: 'Febrian Barbershop',
+    ),
+  );
   final container = ProviderContainer(
     overrides: [
       appFlavorProvider.overrideWithValue(flavor),
@@ -135,6 +190,8 @@ Future<ProviderContainer> _pumpPartnerApp(
       onboardingStorageProvider.overrideWithValue(_SeenOnboardingStorage()),
       splashDelayProvider.overrideWithValue(Duration.zero),
       partnerDashboardRepositoryProvider.overrideWithValue(repo),
+      barbermanConsoleRepositoryProvider.overrideWithValue(barbermanRepo),
+      partnerAccountRepositoryProvider.overrideWithValue(accountRepo),
       customerDiscoveryRepositoryProvider.overrideWithValue(discoveryRepo),
       locationServiceProvider.overrideWithValue(const NoopLocationService()),
     ],
@@ -156,6 +213,40 @@ void main() {
     testWidgets('shows loading spinner while auth stream is pending, then routes to role screen',
         (tester) async {
       final authRepo = _MockAuthRepository();
+      final barbermanRepo = _MockBarbermanConsoleRepository();
+      when(
+    () => barbermanRepo.watchChairConsole(
+      tenantId: any(named: 'tenantId'),
+      refreshTrigger: any(named: 'refreshTrigger'),
+    ),
+  ).thenAnswer(
+        (_) => Stream<BarbermanChairConsole>.value(
+          BarbermanChairConsole(
+            tenantId: _tenantId,
+            tenantName: 'Febrian Barbershop',
+            tenantIsOpen: true,
+            tenantIsActive: true,
+            todayWib: '2026-12-20',
+            serverNow: DateTime.utc(2026, 12, 20, 4),
+            isRealtimeConnected: true,
+            barber: const BarbermanChairProfile(
+              id: 'barber-1',
+              name: 'Raka Kapster',
+              chairNumber: 1,
+              isOnDuty: true,
+              isActive: true,
+              isReserveChair: false,
+              speedVal: 27.5,
+            ),
+            summary: const BarbermanChairSummary(
+              completedToday: 0,
+              actionableQueueCount: 0,
+              waitingCheckInCount: 0,
+            ),
+            upcomingQueue: const [],
+          ),
+        ),
+      );
       final controller = StreamController<AuthUser?>();
       addTearDown(controller.close);
       when(authRepo.authStateChanges).thenAnswer((_) => controller.stream);
@@ -165,6 +256,7 @@ void main() {
           overrides: [
             appFlavorProvider.overrideWithValue(AppFlavor.partner),
             authRepositoryProvider.overrideWithValue(authRepo),
+            barbermanConsoleRepositoryProvider.overrideWithValue(barbermanRepo),
           ],
           child: const MaterialApp(home: PartnerGate()),
         ),
@@ -174,7 +266,12 @@ void main() {
 
       controller.add(_partnerUser(role: UserRole.barberman));
       await tester.pumpAndSettle();
-      expect(find.text('KAPSTER'), findsOneWidget);
+      expect(find.text('KURSI #01'), findsOneWidget);
+
+      controller.add(_partnerUser(role: UserRole.barberman, tenantId: null));
+      await tester.pumpAndSettle();
+      expect(find.text('Toko Belum Terhubung'), findsOneWidget);
+      expect(find.text('Keluar'), findsOneWidget);
 
       controller.add(_partnerUser(role: UserRole.adminOwner, tenantId: null));
       await tester.pumpAndSettle();
@@ -338,15 +435,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('barberman stays locked to partnerBarberman', (tester) async {
+    testWidgets('barberman stays locked to partnerBarberman and partnerAccount', (tester) async {
       final authRepo = _MockAuthRepository();
       final container = await _pumpPartnerApp(
         tester,
         user: _partnerUser(role: UserRole.barberman),
         authRepo: authRepo,
       );
-      expect(find.text('KAPSTER'), findsOneWidget);
-      for (final blocked in [AppRoutes.partnerAdmin, AppRoutes.partnerSuperAdmin]) {
+      expect(find.text('KURSI #01'), findsOneWidget);
+      for (final blocked in [
+        AppRoutes.partnerAdmin,
+        AppRoutes.partnerPayments,
+        AppRoutes.partnerSalesReport,
+        AppRoutes.partnerSuperAdmin,
+      ]) {
         container.read(appRouterProvider).go(blocked);
         await tester.pumpAndSettle();
         expect(
@@ -354,6 +456,20 @@ void main() {
           AppRoutes.partnerBarberman,
         );
       }
+      container.read(appRouterProvider).go(AppRoutes.partnerAccount);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(appRouterProvider).routeInformationProvider.value.uri.path,
+        AppRoutes.partnerAccount,
+      );
+      expect(find.text('Akun Saya'), findsOneWidget);
+
+      container.read(appRouterProvider).go(AppRoutes.changePassword);
+      await tester.pumpAndSettle();
+      expect(
+        container.read(appRouterProvider).routeInformationProvider.value.uri.path,
+        AppRoutes.changePassword,
+      );
       expect(tester.takeException(), isNull);
     });
 

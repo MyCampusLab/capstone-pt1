@@ -14,9 +14,19 @@ import 'package:geges_smartbarber/features/auth/domain/auth_user.dart';
 import 'package:geges_smartbarber/features/auth/domain/user_role.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
 import 'package:geges_smartbarber/features/auth/presentation/widgets/password_strength_meter.dart';
+import 'package:geges_smartbarber/features/partner_account/data/partner_account_repository.dart';
+import 'package:geges_smartbarber/features/partner_account/domain/partner_account_models.dart';
+import 'package:geges_smartbarber/features/partner_account/presentation/providers/partner_account_providers.dart';
+import 'package:geges_smartbarber/features/partner_barberman/data/barberman_console_repository.dart';
+import 'package:geges_smartbarber/features/partner_barberman/domain/barberman_console_models.dart';
+import 'package:geges_smartbarber/features/partner_barberman/presentation/providers/barberman_console_providers.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
+
+class _MockBarbermanConsoleRepository extends Mock implements BarbermanConsoleRepository {}
+
+class _MockPartnerAccountRepository extends Mock implements PartnerAccountRepository {}
 
 class _FakeOnboardingStorage implements OnboardingStorage {
   _FakeOnboardingStorage({required this.seen});
@@ -51,6 +61,7 @@ Widget _buildApp({
   required AppFlavor flavor,
   required AuthRepository authRepo,
   required OnboardingStorage onboarding,
+  List<Override> extraOverrides = const [],
 }) =>
     ProviderScope(
       overrides: [
@@ -59,6 +70,7 @@ Widget _buildApp({
         onboardingStorageProvider.overrideWithValue(onboarding),
         splashDelayProvider.overrideWithValue(Duration.zero),
         isOfflineProvider.overrideWith((ref) => Stream.value(false)),
+        ...extraOverrides,
       ],
       child: const GegesSmartBarberApp(),
     );
@@ -222,6 +234,51 @@ void main() {
     });
 
     testWidgets('barberman on partner flavor reaches partner shell and can update password', (tester) async {
+      final barbermanRepo = _MockBarbermanConsoleRepository();
+      final accountRepo = _MockPartnerAccountRepository();
+      when(
+        () => barbermanRepo.watchChairConsole(
+          tenantId: any(named: 'tenantId'),
+          refreshTrigger: any(named: 'refreshTrigger'),
+        ),
+      ).thenAnswer(
+        (_) => Stream<BarbermanChairConsole>.value(
+          BarbermanChairConsole(
+            tenantId: '11111111-1111-4111-8111-111111111101',
+            tenantName: 'Febrian Barbershop',
+            tenantIsOpen: true,
+            tenantIsActive: true,
+            todayWib: '2026-12-20',
+            serverNow: DateTime.utc(2026, 12, 20, 4),
+            isRealtimeConnected: true,
+            barber: const BarbermanChairProfile(
+              id: 'barber-1',
+              name: 'Budi Santoso',
+              chairNumber: 1,
+              isOnDuty: true,
+              isActive: true,
+              isReserveChair: false,
+              speedVal: 27.5,
+            ),
+            summary: const BarbermanChairSummary(
+              completedToday: 0,
+              actionableQueueCount: 0,
+              waitingCheckInCount: 0,
+            ),
+            upcomingQueue: const [],
+          ),
+        ),
+      );
+      when(accountRepo.fetchMyProfile).thenAnswer(
+        (_) async => const PartnerAccountProfile(
+          id: 'user-1',
+          email: 'budi@example.test',
+          fullName: 'Budi Santoso',
+          role: UserRole.barberman,
+          tenantId: '11111111-1111-4111-8111-111111111101',
+          tenantName: 'Febrian Barbershop',
+        ),
+      );
       when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(_user(role: UserRole.barberman)));
       when(() => repo.changePassword(currentPassword: 'oldPassword', newPassword: 'newPassword1'))
           .thenAnswer((_) async {});
@@ -231,11 +288,22 @@ void main() {
           flavor: AppFlavor.partner,
           authRepo: repo,
           onboarding: _FakeOnboardingStorage(seen: true),
+          extraOverrides: [
+            barbermanConsoleRepositoryProvider.overrideWithValue(barbermanRepo),
+            partnerAccountRepositoryProvider.overrideWithValue(accountRepo),
+          ],
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('KAPSTER'), findsOneWidget);
+      expect(find.text('KURSI #01'), findsOneWidget);
 
+      await tester.tap(find.byKey(const Key('bc_account_btn')));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Ganti Password'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('Ganti Password'));
       await tester.pumpAndSettle();
 

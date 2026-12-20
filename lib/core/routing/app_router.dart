@@ -25,6 +25,7 @@ import 'package:geges_smartbarber/features/partner/presentation/views/admin_dash
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_gate.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
 import 'package:geges_smartbarber/features/partner_account/presentation/views/account_management_screen.dart';
+import 'package:geges_smartbarber/features/partner_barberman/presentation/views/barberman_chair_console_screen.dart';
 import 'package:geges_smartbarber/features/partner_cancellations/presentation/views/cancellation_requests_screen.dart';
 import 'package:geges_smartbarber/features/partner_catalog/presentation/views/barber_management_screen.dart';
 import 'package:geges_smartbarber/features/partner_catalog/presentation/views/service_management_screen.dart';
@@ -71,6 +72,11 @@ const Set<String> _adminOwnerAllowedPaths = {
   AppRoutes.partnerSalesReport,
 };
 
+const Set<String> _barbermanAllowedPaths = {
+  AppRoutes.partnerBarberman,
+  AppRoutes.partnerAccount,
+};
+
 String _canonicalPartnerHome(UserRole role) => switch (role) {
       UserRole.adminOwner || UserRole.cashier => AppRoutes.partnerAdmin,
       UserRole.barberman => AppRoutes.partnerBarberman,
@@ -86,7 +92,7 @@ String? _redirectPartnerRole(UserRole role, String path) {
     UserRole.cashier =>
       _cashierAllowedPaths.contains(path) ? null : AppRoutes.partnerAdmin,
     UserRole.barberman =>
-      path == AppRoutes.partnerBarberman ? null : AppRoutes.partnerBarberman,
+      _barbermanAllowedPaths.contains(path) ? null : AppRoutes.partnerBarberman,
     UserRole.superAdmin =>
       path == AppRoutes.partnerSuperAdmin ? null : AppRoutes.partnerSuperAdmin,
     UserRole.customer => AppRoutes.accessDenied,
@@ -359,7 +365,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partnerBarberman,
-        builder: (_, __) => const BarbermanChairPlaceholderScreen(),
+        builder: (_, __) => const BarbermanChairConsoleScreen(),
       ),
       GoRoute(
         path: AppRoutes.partnerSuperAdmin,

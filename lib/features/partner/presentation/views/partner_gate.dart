@@ -11,6 +11,7 @@ import 'package:geges_smartbarber/features/auth/presentation/views/access_denied
 import 'package:geges_smartbarber/features/auth/presentation/views/unified_auth_screen.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/admin_dashboard_screen.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
+import 'package:geges_smartbarber/features/partner_barberman/presentation/views/barberman_chair_console_screen.dart';
 
 /// Strict 3-role gate for the Partner B2B flavor.
 class PartnerGate extends ConsumerWidget {
@@ -54,7 +55,21 @@ class PartnerGate extends ConsumerWidget {
         }
         return const AdminDashboardScreen();
       case UserRole.barberman:
-        return const BarbermanChairPlaceholderScreen();
+        final tenantId = user.tenantId;
+        if (tenantId == null || !isValidUuid(tenantId)) {
+          return Scaffold(
+            backgroundColor: AppColors.background,
+            body: SafeArea(
+              child: AppErrorView(
+                title: 'Toko Belum Terhubung',
+                message: 'Akun kapster belum terhubung ke toko. Hubungi Pemilik Toko.',
+                retryLabel: 'Keluar',
+                onRetry: () => unawaited(ref.read(authActionProvider.notifier).signOut()),
+              ),
+            ),
+          );
+        }
+        return const BarbermanChairConsoleScreen();
       case UserRole.superAdmin:
         return const SuperAdminPlaceholderScreen();
       case UserRole.customer:

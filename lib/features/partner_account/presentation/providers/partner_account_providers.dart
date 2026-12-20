@@ -7,6 +7,7 @@ import 'package:geges_smartbarber/features/auth/domain/user_role.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
 import 'package:geges_smartbarber/features/partner_account/data/partner_account_repository.dart';
 import 'package:geges_smartbarber/features/partner_account/domain/partner_account_models.dart';
+import 'package:geges_smartbarber/features/partner_barberman/presentation/providers/barberman_console_providers.dart';
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 import 'package:geges_smartbarber/features/profile/presentation/providers/profile_providers.dart';
 
@@ -173,6 +174,10 @@ class PartnerAccountActionController extends StateNotifier<PartnerAccountActionS
         ..invalidate(partnerAccountProfileProvider)
         ..invalidate(authUserProvider)
         ..invalidate(customerProfileProvider);
+      if (_ref.exists(barbermanConsoleRefreshSignalProvider)) {
+        final signal = _ref.read(barbermanConsoleRefreshSignalProvider);
+        if (!signal.isClosed) signal.add(null);
+      }
 
       if (mounted) {
         state = const PartnerAccountActionState(

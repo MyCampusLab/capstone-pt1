@@ -43,69 +43,6 @@ Future<void> showPartnerSignOutDialog(BuildContext context, WidgetRef ref) async
   }
 }
 
-class BarbermanChairPlaceholderScreen extends ConsumerWidget {
-  const BarbermanChairPlaceholderScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authUserProvider).valueOrNull;
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Konsol Kursi Kapster'),
-        actions: [
-          IconButton(
-            key: const Key('barberman_logout_btn'),
-            tooltip: 'Keluar',
-            onPressed: () => unawaited(showPartnerSignOutDialog(context, ref)),
-            icon: const Icon(Icons.logout_rounded),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            AppCard(
-              highlighted: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AppStatusBadge(
-                    label: 'KAPSTER',
-                    tone: AppBadgeTone.primary,
-                    showDot: true,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(user?.fullName ?? 'Kapster', style: AppTypography.display),
-                  if (user?.email != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      user!.email!,
-                      style: AppTypography.body.copyWith(color: AppColors.textMuted),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Text(
-                    'Konsol khusus kursi kapster dengan stopwatch layanan dan toggle shift akan aktif pada Tahap 3.6.',
-                    style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: () => unawaited(context.push(AppRoutes.changePassword)),
-              icon: const Icon(Icons.lock_outline_rounded),
-              label: const Text('Ganti Password'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class SuperAdminPlaceholderScreen extends ConsumerWidget {
   const SuperAdminPlaceholderScreen({super.key});
 
