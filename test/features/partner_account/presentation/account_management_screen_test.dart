@@ -15,6 +15,7 @@ import 'package:geges_smartbarber/features/partner_account/presentation/views/ac
 import 'package:geges_smartbarber/features/payment/data/payment_media_service.dart';
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 import 'package:geges_smartbarber/features/payment/presentation/providers/payment_providers.dart';
+import 'package:geges_smartbarber/features/super_admin/presentation/providers/super_admin_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -272,6 +273,10 @@ void main() {
     // Cancel sign out -> does not call signOut.
     await tester.tap(find.byKey(const Key('pa_signout_btn')));
     await _settle(tester);
+    expect(
+      find.text('Anda perlu masuk kembali untuk mengakses panel operasional.'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Batal'));
     await _settle(tester);
     verifyNever(authRepo.signOut);
@@ -338,5 +343,54 @@ void main() {
 
     await _scrollToKey(tester, const Key('pa_signout_btn'), delta: 300);
     expect(tester.takeException(), isNull);
+  });
+
+  test('saveProfile pulses superAdminRefreshSignalProvider when active (L11)', () async {
+    final repo = _MockAccountRepo();
+    final authRepo = _MockAuthRepo();
+    when(authRepo.authStateChanges).thenAnswer(
+      (_) => Stream<AuthUser?>.value(
+        const AuthUser(
+          id: _uid,
+          email: 'sa@geges.test',
+          role: UserRole.superAdmin,
+          fullName: 'Super Admin',
+          isSuspended: false,
+        ),
+      ),
+    );
+    when(
+      () => repo.updateMyProfile(
+        fullName: 'Super Admin Baru',
+      ),
+    ).thenAnswer(
+      (_) async => const PartnerAccountProfile(
+        id: _uid,
+        email: 'sa@geges.test',
+        fullName: 'Super Admin Baru',
+        role: UserRole.superAdmin,
+      ),
+    );
+
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(authRepo),
+        partnerAccountRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    var pulseCount = 0;
+    final sub =
+        container.read(superAdminRefreshSignalProvider).stream.listen((_) => pulseCount++);
+    addTearDown(sub.cancel);
+
+    final result = await container.read(partnerAccountActionProvider.notifier).saveProfile(
+          userId: _uid,
+          fullName: 'Super Admin Baru',
+        );
+    await Future<void>.delayed(Duration.zero);
+    expect(result.ok, isTrue);
+    expect(pulseCount, 1);
   });
 }

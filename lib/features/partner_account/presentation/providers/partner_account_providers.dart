@@ -10,6 +10,7 @@ import 'package:geges_smartbarber/features/partner_account/domain/partner_accoun
 import 'package:geges_smartbarber/features/partner_barberman/presentation/providers/barberman_console_providers.dart';
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 import 'package:geges_smartbarber/features/profile/presentation/providers/profile_providers.dart';
+import 'package:geges_smartbarber/features/super_admin/presentation/providers/super_admin_providers.dart';
 
 final partnerAccountRepositoryProvider = Provider<PartnerAccountRepository>((ref) {
   final client = ref.watch(supabaseClientProvider);
@@ -176,6 +177,10 @@ class PartnerAccountActionController extends StateNotifier<PartnerAccountActionS
         ..invalidate(customerProfileProvider);
       if (_ref.exists(barbermanConsoleRefreshSignalProvider)) {
         final signal = _ref.read(barbermanConsoleRefreshSignalProvider);
+        if (!signal.isClosed) signal.add(null);
+      }
+      if (_ref.exists(superAdminRefreshSignalProvider)) {
+        final signal = _ref.read(superAdminRefreshSignalProvider);
         if (!signal.isClosed) signal.add(null);
       }
 

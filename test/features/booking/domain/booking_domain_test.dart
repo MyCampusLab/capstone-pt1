@@ -424,7 +424,121 @@ void main() {
       expect(BookingFailure.fromErrorCode('additional_services_too_large').message, contains('terlalu besar'));
       expect(BookingFailure.fromErrorCode('invalid_qris_amount').message, contains('QRIS'));
       expect(BookingFailure.fromErrorCode('booking_rpc_failed').message, contains('sibuk'));
+      expect(BookingFailure.fromErrorCode('idempotency_key_conflict').code, 'idempotency_key_conflict');
+      expect(BookingFailure.fromErrorCode('invalid_idempotency_key').code, 'invalid_idempotency_key');
       expect(BookingFailure.fromErrorCode(null, statusCode: 401).code, 'unauthorized');
+    });
+
+    test('reuses Idempotency-Key on ambiguous retry and resets on mutation or deterministic error',
+        () async {
+      final repo = _MockBookingRepo();
+      final capturedKeys = <String?>[];
+      final capturedJsonKeys = <bool>[];
+      var callIndex = 0;
+
+      when(() => repo.createOnlineBooking(any())).thenAnswer((invocation) async {
+        final req = invocation.positionalArguments.first as BookingRequest;
+        capturedKeys.add(req.idempotencyKey);
+        capturedJsonKeys.add(req.toJson().containsKey('idempotency_key'));
+        callIndex++;
+        if (callIndex == 1) {
+          throw BookingFailure.fromErrorCode('booking_rpc_failed');
+        }
+        if (callIndex == 2) {
+          return BookingResult(
+            reservationId: 'res-idem',
+            paymentId: 'pay-idem',
+            tenantId: _febrianShop.id,
+            barberId: _bFerdi.id,
+            barberName: 'Ferdi',
+            chairNumber: 2,
+            serviceId: _cutOnly.id,
+            serviceName: 'Cut Only',
+            queueDate: '2026-12-20',
+            ticketNumber: 'S-02',
+            status: 'waiting',
+            paymentStatus: 'pending',
+            baseAmount: 40000,
+            uniqueCode: 7,
+            expectedAmount: 40007,
+            estimatedDuration: 20,
+            fuzzyCrispDuration: 20,
+            estimatedStartTime: DateTime.utc(2026, 12, 20, 4),
+          );
+        }
+        if (callIndex == 3) {
+          throw BookingFailure.fromErrorCode('tenant_closed');
+        }
+        return BookingResult(
+          reservationId: 'res-new',
+          paymentId: 'pay-new',
+          tenantId: _febrianShop.id,
+          barberId: _bFerdi.id,
+          barberName: 'Ferdi',
+          chairNumber: 2,
+          serviceId: _cutOnly.id,
+          serviceName: 'Cut Only',
+          queueDate: '2026-12-20',
+          ticketNumber: 'S-03',
+          status: 'waiting',
+          paymentStatus: 'pending',
+          baseAmount: 40000,
+          uniqueCode: 8,
+          expectedAmount: 40008,
+          estimatedDuration: 20,
+          fuzzyCrispDuration: 20,
+          estimatedStartTime: DateTime.utc(2026, 12, 20, 4),
+        );
+      });
+
+      final controller = BookingWizardController(
+        repository: repo,
+        initialDateKey: '2026-12-20',
+      )
+        ..toggleService(_cutOnly.id)
+        ..setAgreedPolicy(agreed: true);
+
+      // Call 1 fails ambiguously (booking_rpc_failed) -> key preserved for retry.
+      expect(await controller.submit(context: _context, user: _customer), isNull);
+      expect(capturedKeys[0], matches(RegExp(r'^bk-[0-9a-f]{32}$')));
+      expect(capturedJsonKeys[0], isFalse);
+
+      // Call 2 retries unchanged -> MUST reuse exact same key.
+      expect((await controller.submit(context: _context, user: _customer))?.ticketNumber, 'S-02');
+      expect(capturedKeys[1], capturedKeys[0]);
+
+      // Call 3 fails deterministically (tenant_closed) -> key cleared afterwards.
+      expect(await controller.submit(context: _context, user: _customer), isNull);
+      expect(capturedKeys[2], isNot(capturedKeys[1]));
+
+      // Call 4 gets fresh key.
+      expect((await controller.submit(context: _context, user: _customer))?.ticketNumber, 'S-03');
+      expect(capturedKeys[3], isNot(capturedKeys[2]));
+
+      // No-op mutators & rejected 12th service must NOT clear pending idempotency key (M6).
+      final noopRepo = _MockBookingRepo();
+      final noopKeys = <String?>[];
+      when(() => noopRepo.createOnlineBooking(any())).thenAnswer((inv) async {
+        noopKeys.add((inv.positionalArguments.first as BookingRequest).idempotencyKey);
+        throw BookingFailure.fromErrorCode('booking_rpc_failed');
+      });
+      final fullCtrl = BookingWizardController(
+        repository: noopRepo,
+        initialDateKey: '2026-12-20',
+      );
+      for (var i = 0; i < 11; i++) {
+        fullCtrl.toggleService(i == 0 ? _cutOnly.id : 'svc-$i');
+      }
+      fullCtrl.setAgreedPolicy(agreed: true);
+      expect(await fullCtrl.submit(context: _context, user: _customer), isNull);
+      fullCtrl
+        ..setPaymentMethod('qris')
+        ..selectSmartDispatch()
+        ..toggleService('svc-12th-rejected');
+      expect(fullCtrl.state.errorMessage, contains('Maksimal 11'));
+      expect(await fullCtrl.submit(context: _context, user: _customer), isNull);
+      expect(noopKeys.length, 2);
+      expect(noopKeys[1], noopKeys[0]);
     });
   });
 }

@@ -113,6 +113,22 @@ void main() {
         'account_suspended',
       );
       expect(
+        ProfileFailure.fromError(const PostgrestException(message: 'permission denied', code: '42501')).code,
+        'forbidden',
+      );
+      expect(
+        ProfileFailure.fromError(const PostgrestException(message: 'invalid_phone', code: '22023')).code,
+        'invalid_phone',
+      );
+      expect(
+        ProfileFailure.fromError(const PostgrestException(message: 'full_name check', code: '23514')).code,
+        'invalid_name',
+      );
+      expect(
+        ProfileFailure.fromCode('invalid_image_format').message,
+        contains('JPG, PNG, atau WEBP'),
+      );
+      expect(
         PartnershipFailure.fromError(const PostgrestException(message: 'invalid_kyc_doc_path', code: '22023')).code,
         'invalid_kyc_doc_path',
       );

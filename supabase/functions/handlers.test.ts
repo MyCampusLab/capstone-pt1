@@ -532,3 +532,171 @@ Deno.test("send-push enforces auth, target cap, FCM failure handling, and gracef
   assertEquals(resAllFail.status, 502);
   assertEquals((await resAllFail.json()).delivered, false);
 });
+
+Deno.test("book-queue handles Idempotency-Key validation, pass-through, replay 200, conflict 409, and CORS", async () => {
+  // CORS preflight exposes idempotency-key
+  const corsHandler = createBookQueueHandler(makeBookQueueDeps(makeAuth("customer")).deps);
+  const preflight = await corsHandler(
+    new Request("http://local/book-queue", { method: "OPTIONS" }),
+  );
+  assertEquals(preflight.status, 204);
+  const allowHeaders = preflight.headers.get("Access-Control-Allow-Headers") ?? "";
+  assert(allowHeaders.includes("idempotency-key"));
+  const exposeHeaders = preflight.headers.get("Access-Control-Expose-Headers") ?? "";
+  assert(exposeHeaders.includes("X-Idempotent-Replay"));
+  assert(exposeHeaders.includes("X-Booking-Latency-Ms"));
+
+  const validBody = JSON.stringify({
+    tenant_id: TENANT_ID,
+    service_id: SERVICE_ID,
+    booking_type: "online",
+    payment_method: "qris",
+    is_smart_dispatch: true,
+  });
+
+  // Malformed key (<8 chars, whitespace-only, or invalid chars) rejected with 400
+  for (const badKey of ["   ", "short", "bad key with spaces", "bad$key!1234"]) {
+    const res = await corsHandler(
+      new Request("http://local/book-queue", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": badKey,
+        },
+        body: validBody,
+      }),
+    );
+    assertEquals(res.status, 400);
+    assertEquals((await res.json()).error, "invalid_idempotency_key");
+  }
+
+  // Valid key passed through as p_idempotency_key
+  const fresh = makeBookQueueDeps(makeAuth("customer"));
+  const freshRes = await createBookQueueHandler(fresh.deps)(
+    new Request("http://local/book-queue", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "bk-test-key-0001",
+      },
+      body: validBody,
+    }),
+  );
+  assertEquals(freshRes.status, 201);
+  assertEquals(fresh.getCapturedParams()?.p_idempotency_key, "bk-test-key-0001");
+  assertEquals(freshRes.headers.get("X-Idempotent-Replay"), null);
+
+  // Replay returns 200 with X-Idempotent-Replay: true
+  const replayHandler = createBookQueueHandler(
+    makeBookQueueDeps(makeAuth("customer"), {
+      bookQueueAtomic: () =>
+        Promise.resolve({
+          data: {
+            reservation_id: "res-1",
+            payment_id: "pay-1",
+            ticket_number: "S-01",
+            expected_amount: 45001,
+            db_latency_ms: 1.2,
+            idempotent_replay: true,
+          },
+          error: null,
+        }),
+    }).deps,
+  );
+  const replayRes = await replayHandler(
+    new Request("http://local/book-queue", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "bk-test-key-0001",
+      },
+      body: validBody,
+    }),
+  );
+  assertEquals(replayRes.status, 200);
+  assertEquals(replayRes.headers.get("X-Idempotent-Replay"), "true");
+  assertEquals((await replayRes.json()).idempotent_replay, true);
+
+  // Key conflict returns 409
+  const conflictHandler = createBookQueueHandler(
+    makeBookQueueDeps(makeAuth("customer"), {
+      bookQueueAtomic: () =>
+        Promise.resolve({
+          data: null,
+          error: { code: "23505", message: "idempotency_key_conflict" },
+        }),
+    }).deps,
+  );
+  const conflictRes = await conflictHandler(
+    new Request("http://local/book-queue", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "bk-test-key-0001",
+      },
+      body: validBody,
+    }),
+  );
+  assertEquals(conflictRes.status, 409);
+  assertEquals((await conflictRes.json()).error, "idempotency_key_conflict");
+
+  // RPC-level invalid_idempotency_key maps to 400
+  const invalidRpcHandler = createBookQueueHandler(
+    makeBookQueueDeps(makeAuth("customer"), {
+      bookQueueAtomic: () =>
+        Promise.resolve({
+          data: null,
+          error: { code: "22023", message: "invalid_idempotency_key" },
+        }),
+    }).deps,
+  );
+  const invalidRpcRes = await invalidRpcHandler(
+    new Request("http://local/book-queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: validBody,
+    }),
+  );
+  assertEquals(invalidRpcRes.status, 400);
+  assertEquals((await invalidRpcRes.json()).error, "invalid_idempotency_key");
+
+  // Midnight-rollover retry: past queue_date WITH valid Idempotency-Key reaches RPC for replay.
+  let rolloverDate: string | null = null;
+  const rollover = makeBookQueueDeps(makeAuth("customer"), {
+    bookQueueAtomic: (params: BookQueueAtomicParams) => {
+      rolloverDate = params.p_queue_date;
+      return Promise.resolve({
+        data: {
+          reservation_id: "res-midnight",
+          payment_id: "pay-midnight",
+          ticket_number: "S-99",
+          expected_amount: 45001,
+          queue_date: params.p_queue_date,
+          db_latency_ms: 1.0,
+          idempotent_replay: true,
+        },
+        error: null,
+      });
+    },
+  });
+  const rolloverRes = await createBookQueueHandler(rollover.deps)(
+    new Request("http://local/book-queue", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "bk-test-midnight",
+      },
+      body: JSON.stringify({
+        tenant_id: TENANT_ID,
+        service_id: SERVICE_ID,
+        booking_type: "online",
+        payment_method: "qris",
+        is_smart_dispatch: true,
+        queue_date: "2026-12-19",
+      }),
+    }),
+  );
+  assertEquals(rolloverRes.status, 200);
+  assertEquals(rolloverRes.headers.get("X-Idempotent-Replay"), "true");
+  assertEquals(rolloverDate, "2026-12-19");
+});

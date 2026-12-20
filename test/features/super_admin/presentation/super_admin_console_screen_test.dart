@@ -17,6 +17,7 @@ import 'package:geges_smartbarber/features/super_admin/presentation/providers/su
 import 'package:geges_smartbarber/features/super_admin/presentation/views/super_admin_console_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -691,5 +692,111 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(watchCount, 1);
     expect(refreshEvents, 1);
+  });
+
+  testWidgets('Tenant suspend dialog sends optional reason and maps cannot_suspend_non_staff',
+      (tester) async {
+    expect(
+      SuperAdminFailure.fromError(
+        const PostgrestException(message: 'cannot_suspend_non_staff', code: '42501'),
+      ).code,
+      'cannot_suspend_non_staff',
+    );
+
+    final repo = _MockSuperAdminRepository();
+    final authRepo = _MockAuthRepository();
+    when(() => repo.watchConsole(refreshTrigger: any(named: 'refreshTrigger')))
+        .thenAnswer((_) => Stream<SuperAdminConsoleData>.value(_sampleConsole()));
+    when(() => repo.fetchThesisLab(tenantId: any(named: 'tenantId')))
+        .thenAnswer((_) async => _sampleLab());
+    when(
+      () => repo.setTenantActive(
+        tenantId: _tenantId,
+        isActive: false,
+        reason: 'Audit dokumen ulang',
+      ),
+    ).thenAnswer((_) async {});
+
+    await _pumpSuperAdmin(tester, repo: repo, authRepo: authRepo);
+    await tester.tap(find.text('Tenant'));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('sa_tenant_switch_$_tenantId')));
+    await _settle(tester);
+    await tester.enterText(
+      find.byKey(const Key('sa_suspend_reason_field')),
+      'Audit dokumen ulang',
+    );
+    await tester.tap(find.byKey(const Key('sa_confirm_tenant_toggle_btn')));
+    await _settle(tester);
+    verify(
+      () => repo.setTenantActive(
+        tenantId: _tenantId,
+        isActive: false,
+        reason: 'Audit dokumen ulang',
+      ),
+    ).called(1);
+  });
+
+  test('auth-blocked action failure invalidates authUserProvider (L6)', () async {
+    final authRepo = _MockAuthRepository();
+    final repo = _MockSuperAdminRepository();
+    var authSubBuilds = 0;
+    when(authRepo.authStateChanges).thenAnswer((_) {
+      authSubBuilds++;
+      return Stream<AuthUser?>.value(_superAdminUser());
+    });
+    when(
+      () => repo.setTenantActive(
+        tenantId: _tenantId,
+        isActive: false,
+        reason: any(named: 'reason'),
+      ),
+    ).thenThrow(const PostgrestException(message: 'forbidden_super_admin_access', code: '42501'));
+
+    final container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(authRepo),
+        superAdminRepositoryProvider.overrideWithValue(repo),
+      ],
+    );
+    addTearDown(container.dispose);
+    final authSub = container.listen(authUserProvider, (_, __) {});
+    addTearDown(authSub.close);
+    await container.read(authUserProvider.future);
+    expect(authSubBuilds, 1);
+
+    final ok = await container.read(superAdminActionProvider.notifier).setTenantActive(
+          tenantId: _tenantId,
+          isActive: false,
+        );
+    expect(ok, isFalse);
+    await container.read(authUserProvider.future);
+    expect(authSubBuilds, 2);
+  });
+
+  testWidgets('Tenant suspend dialog stays overflow-free at 1.4x textScale with keyboard open (M5)',
+      (tester) async {
+    final repo = _MockSuperAdminRepository();
+    final authRepo = _MockAuthRepository();
+    when(() => repo.watchConsole(refreshTrigger: any(named: 'refreshTrigger')))
+        .thenAnswer((_) => Stream<SuperAdminConsoleData>.value(_sampleConsole()));
+    when(() => repo.fetchThesisLab(tenantId: any(named: 'tenantId')))
+        .thenAnswer((_) async => _sampleLab());
+
+    addTearDown(tester.view.resetViewInsets);
+    await _pumpSuperAdmin(
+      tester,
+      repo: repo,
+      authRepo: authRepo,
+      logicalSize: const Size(390, 844),
+      textScale: 1.4,
+    );
+    await tester.tap(find.text('Tenant'));
+    await _settle(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+    await tester.tap(find.byKey(const Key('sa_tenant_switch_$_tenantId')));
+    await _settle(tester);
+    expect(find.byKey(const Key('sa_suspend_reason_field')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

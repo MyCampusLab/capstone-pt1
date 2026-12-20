@@ -73,7 +73,7 @@ class SupabaseProfileRepository implements ProfileRepository {
         }
         final detected = DeviceProofImagePickerService.detectImageFormat(avatar.bytes);
         if (detected == null) {
-          throw ProfileFailure.fromCode('profile_error');
+          throw ProfileFailure.fromCode('invalid_image_format');
         }
         final path =
             'avatars/$userId/avatar_${DateTime.now().millisecondsSinceEpoch}.${detected.ext}';

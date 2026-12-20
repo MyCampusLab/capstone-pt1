@@ -10,6 +10,7 @@ export interface StaticQrisValidationResult {
 }
 
 export const BI_QRIS_MAX_AMOUNT_RUPIAH = 10_000_000;
+export const MAX_STATIC_QRIS_UTF8_BYTES = 1024;
 
 const utf8Encoder = new TextEncoder();
 const utf8Decoder = new TextDecoder("utf-8", { fatal: true });
@@ -92,6 +93,13 @@ export function validateStaticQris(rawPayload: string): StaticQrisValidationResu
   if (!payload) {
     return { valid: false, reason: "QRIS payload is empty" };
   }
+  const payloadBytes = utf8Encoder.encode(payload);
+  if (payloadBytes.length > MAX_STATIC_QRIS_UTF8_BYTES) {
+    return {
+      valid: false,
+      reason: `QRIS payload exceeds ${MAX_STATIC_QRIS_UTF8_BYTES} UTF-8 bytes`,
+    };
+  }
 
   let nodes: TlvNode[];
   try {
@@ -102,6 +110,10 @@ export function validateStaticQris(rawPayload: string): StaticQrisValidationResu
 
   if (nodes.length === 0) {
     return { valid: false, reason: "QRIS payload contains no TLV nodes" };
+  }
+
+  if (nodes[0].tag !== "00" || nodes[0].value !== "01") {
+    return { valid: false, reason: "Tag 00 ('01') must be the first TLV node" };
   }
 
   const seenSingletons = new Set<string>();

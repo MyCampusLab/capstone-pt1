@@ -157,6 +157,9 @@ class SuperAdminActionController extends StateNotifier<SuperAdminActionState> {
 
   void _handleFailure(SuperAdminFailure failure) {
     if (failure.isAuthBlocked) {
+      if (_ref.exists(authUserProvider)) {
+        _ref.invalidate(authUserProvider);
+      }
       if (_ref.exists(superAdminConsoleProvider)) {
         _ref.invalidate(superAdminConsoleProvider);
       }

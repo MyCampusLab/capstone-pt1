@@ -350,4 +350,51 @@ void main() {
     await _pumpManualBooking(tester, repo: repo, textScale: 1.4);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('sends wk- Idempotency-Key and reuses it on ambiguous retry (M3)', (tester) async {
+    final keys = <String?>[];
+    var attempt = 0;
+    when(() => repo.createWalkInBooking(any())).thenAnswer((inv) async {
+      keys.add((inv.positionalArguments.first as BookingRequest).idempotencyKey);
+      attempt++;
+      if (attempt == 1) throw BookingFailure.fromErrorCode('booking_rpc_failed');
+      return BookingResult(
+        reservationId: '44444444-4444-4444-8444-444444444498',
+        paymentId: _paymentId,
+        tenantId: _tenantId,
+        barberId: _barberFebrian,
+        barberName: 'Febrian',
+        chairNumber: 1,
+        serviceId: _serviceCut,
+        serviceName: 'Cut Only',
+        queueDate: '2026-12-20',
+        ticketNumber: 'W-03',
+        status: 'checked_in',
+        paymentStatus: 'verified',
+        baseAmount: 45000,
+        uniqueCode: 0,
+        expectedAmount: 45000,
+        estimatedDuration: 25,
+        fuzzyCrispDuration: 25,
+        estimatedStartTime: DateTime.utc(2026, 12, 20, 4),
+      );
+    });
+
+    await _pumpManualBooking(tester, repo: repo);
+    await tester.tap(find.byKey(const Key('mb_service_$_serviceCut')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('mb_next_btn')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('mb_next_btn')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('mb_submit_btn')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(keys.length, 1);
+    expect(keys[0], matches(RegExp(r'^wk-[0-9a-f]{32}$')));
+
+    await tester.tap(find.byKey(const Key('mb_submit_btn')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(keys.length, 2);
+    expect(keys[1], keys[0]);
+  });
 }

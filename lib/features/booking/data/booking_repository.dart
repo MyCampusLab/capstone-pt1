@@ -212,9 +212,13 @@ class SupabaseBookingRepository implements BookingRepository {
   @override
   Future<BookingResult> createOnlineBooking(BookingRequest request) async {
     try {
+      final rawKey = request.idempotencyKey?.trim();
       final response = await _client.functions.invoke(
         'book-queue',
         body: request.toJson(),
+        headers: rawKey != null && rawKey.isNotEmpty
+            ? {'Idempotency-Key': rawKey}
+            : null,
       );
       if (response.status != 200 && response.status != 201) {
         throw BookingFailure.fromErrorCode(

@@ -91,3 +91,40 @@ Deno.test("validateStaticQris rejects duplicate singleton TLV tags", () => {
   assertEquals(dupRes.valid, false);
   assert(dupRes.reason?.includes("Duplicate singleton tag 53"));
 });
+
+Deno.test("validateStaticQris enforces Tag 00 first and <= 1024 UTF-8 bytes", () => {
+  const reorderedBody = [
+    serializeTlv("01", "11"),
+    serializeTlv("00", "01"),
+    serializeTlv("26", serializeTlv("00", "ID.CO.QRIS.WWW") + serializeTlv("01", "ID123")),
+    serializeTlv("52", "7230"),
+    serializeTlv("53", "360"),
+    serializeTlv("58", "ID"),
+    serializeTlv("59", "SHOP"),
+    serializeTlv("60", "TEGAL"),
+  ].join("") + "6304";
+  const reorderedRes = validateStaticQris(reorderedBody + computeCrc16Ccitt(reorderedBody));
+  assertEquals(reorderedRes.valid, false);
+  assert(reorderedRes.reason?.includes("Tag 00"));
+
+  // Build valid-TLV payload exceeding 1024 UTF-8 bytes via multiple tag-62 / merchant sub-entries
+  const fillerTags = Array.from({ length: 12 }, (_, idx) =>
+    serializeTlv(String(30 + idx), "X".repeat(90)),
+  ).join("");
+  const oversizedBody = [
+    serializeTlv("00", "01"),
+    serializeTlv("01", "11"),
+    serializeTlv("26", serializeTlv("00", "ID.CO.QRIS.WWW") + serializeTlv("01", "ID123")),
+    fillerTags,
+    serializeTlv("52", "7230"),
+    serializeTlv("53", "360"),
+    serializeTlv("58", "ID"),
+    serializeTlv("59", "SHOP"),
+    serializeTlv("60", "TEGAL"),
+  ].join("") + "6304";
+  const oversizedPayload = oversizedBody + computeCrc16Ccitt(oversizedBody);
+  assert(new TextEncoder().encode(oversizedPayload).length > 1024);
+  const oversizedRes = validateStaticQris(oversizedPayload);
+  assertEquals(oversizedRes.valid, false);
+  assert(oversizedRes.reason?.includes("1024 UTF-8 bytes"));
+});

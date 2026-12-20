@@ -1,8 +1,9 @@
 export const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-tenant-slug, x-dompetku-timestamp, x-dompetku-signature, x-cron-secret, x-internal-secret",
+    "authorization, x-client-info, apikey, content-type, idempotency-key, x-tenant-slug, x-dompetku-timestamp, x-dompetku-signature, x-cron-secret, x-internal-secret",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Expose-Headers": "X-Idempotent-Replay, X-Booking-Latency-Ms",
 };
 
 export function corsPreflightResponse(): Response {

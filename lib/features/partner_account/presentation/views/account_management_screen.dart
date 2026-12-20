@@ -184,7 +184,7 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
         builder: (dialogContext) => AppModalDialog(
           title: 'Keluar dari Akun?',
           content: const Text(
-            'Anda perlu masuk kembali untuk mengakses panel operasional mitra.',
+            'Anda perlu masuk kembali untuk mengakses panel operasional.',
             style: AppTypography.body,
           ),
           actions: [

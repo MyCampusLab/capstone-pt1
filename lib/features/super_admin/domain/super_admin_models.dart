@@ -882,6 +882,12 @@ class SuperAdminFailure implements Exception {
           message: 'Akun Super Admin tidak dapat disuspend.',
         );
       }
+      if (raw.contains('cannot_suspend_non_staff')) {
+        return const SuperAdminFailure(
+          code: 'cannot_suspend_non_staff',
+          message: 'Hanya akun staf mitra yang dapat disuspend dari konsol ini.',
+        );
+      }
       if (raw.contains('user_not_found')) {
         return const SuperAdminFailure(
           code: 'user_not_found',

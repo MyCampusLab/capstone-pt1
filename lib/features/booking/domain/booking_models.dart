@@ -604,6 +604,7 @@ class BookingRequest {
     this.notes,
     this.preferredBarberId,
     this.bookingType = 'online',
+    this.idempotencyKey,
   });
 
   final String tenantId;
@@ -617,6 +618,8 @@ class BookingRequest {
   final String? preferredBarberId;
   final String paymentMethod;
   final String bookingType;
+  /// Sent as HTTP `Idempotency-Key` header (never inside JSON body).
+  final String? idempotencyKey;
 
   Map<String, dynamic> toJson() => {
         'tenant_id': tenantId,
@@ -777,6 +780,14 @@ class BookingFailure implements Exception {
       'booking_rpc_failed' => const BookingFailure(
           code: 'booking_rpc_failed',
           message: 'Server sedang sibuk memproses antrean. Silakan coba beberapa saat lagi.',
+        ),
+      'idempotency_key_conflict' => const BookingFailure(
+          code: 'idempotency_key_conflict',
+          message: 'Kunci booking sudah dipakai untuk detail pesanan berbeda. Silakan ulangi booking.',
+        ),
+      'invalid_idempotency_key' => const BookingFailure(
+          code: 'invalid_idempotency_key',
+          message: 'Kode verifikasi booking tidak valid. Silakan coba kembali.',
         ),
       'preferred_barber_id_required' => const BookingFailure(
           code: 'preferred_barber_id_required',

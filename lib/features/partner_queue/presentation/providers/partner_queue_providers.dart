@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/providers/app_providers.dart';
@@ -358,6 +360,17 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
   final Ref _ref;
   final DateTime Function() _clockNow;
   static const int maxSelectedServices = 11;
+  static final Random _secureRandom = Random.secure();
+  String? _pendingIdempotencyKey;
+  String? _pendingGuestOverride;
+
+  static String _generateIdempotencyKey() {
+    final buf = StringBuffer('wk-');
+    for (var i = 0; i < 16; i++) {
+      buf.write(_secureRandom.nextInt(256).toRadixString(16).padLeft(2, '0'));
+    }
+    return buf.toString();
+  }
 
   void toggleService(String serviceId) {
     final next = Set<String>.of(state.selectedServiceIds);
@@ -370,6 +383,7 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
       }
       next.add(serviceId);
     }
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       selectedServiceIds: Set<String>.unmodifiable(next),
       clearError: true,
@@ -377,6 +391,10 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
   }
 
   void selectSmartDispatch() {
+    if (state.isSmartDispatch && state.selectedBarberId == null && state.selectedSlotLabel == null) {
+      return;
+    }
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       isSmartDispatch: true,
       clearSelectedBarber: true,
@@ -386,6 +404,12 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
   }
 
   void selectBarber(String barberId) {
+    if (!state.isSmartDispatch &&
+        state.selectedBarberId == barberId &&
+        state.selectedSlotLabel == null) {
+      return;
+    }
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       isSmartDispatch: false,
       selectedBarberId: barberId,
@@ -396,6 +420,7 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
 
   void selectDate(String dateKey) {
     if (dateKey == state.selectedDateKey) return;
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       selectedDateKey: dateKey,
       clearSelectedSlot: true,
@@ -404,6 +429,8 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
   }
 
   void selectSlot(String? label) {
+    if (state.selectedSlotLabel == label) return;
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       selectedSlotLabel: label,
       clearSelectedSlot: label == null,
@@ -412,19 +439,27 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
   }
 
   void setCustomerName(String value) {
+    if (state.customerName == value) return;
+    _pendingIdempotencyKey = null;
     state = state.copyWith(customerName: value, clearError: true);
   }
 
   void setCustomerPhone(String value) {
+    if (state.customerPhone == value) return;
+    _pendingIdempotencyKey = null;
     state = state.copyWith(customerPhone: value, clearError: true);
   }
 
   void setNotes(String value) {
+    if (state.notes == value) return;
+    _pendingIdempotencyKey = null;
     state = state.copyWith(notes: value, clearError: true);
   }
 
   void setPaymentMethod(String method) {
     if (method != 'cash' && method != 'qris' && method != 'transfer_manual') return;
+    if (state.paymentMethod == method) return;
+    _pendingIdempotencyKey = null;
     state = state.copyWith(paymentMethod: method, clearError: true);
   }
 
@@ -441,6 +476,8 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
   }
 
   void resetForNextWalkIn() {
+    _pendingIdempotencyKey = null;
+    _pendingGuestOverride = null;
     final now = _clockNow();
     state = ManualBookingWizardState(
       selectedDateKey: formatJakartaDateKey(now),
@@ -504,6 +541,12 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
       selectedSlotLabel: state.selectedSlotLabel,
     );
 
+    if (cleanOverride != _pendingGuestOverride) {
+      _pendingIdempotencyKey = null;
+      _pendingGuestOverride = cleanOverride;
+    }
+    final idempotencyKey = _pendingIdempotencyKey ??= _generateIdempotencyKey();
+
     final (:primary, :additional) = selectPrimaryAndAdditional(selectedServices);
     final request = BookingRequest(
       tenantId: context.barbershop.id,
@@ -519,12 +562,15 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
       preferredBarberId: state.isSmartDispatch ? null : state.selectedBarberId,
       paymentMethod: state.paymentMethod,
       bookingType: 'walk_in',
+      idempotencyKey: idempotencyKey,
     );
 
     final link = _ref.keepAlive();
     state = state.copyWith(isSubmitting: true, clearError: true);
     try {
       final result = await _ref.read(partnerQueueRepositoryProvider).createWalkInBooking(request);
+      _pendingIdempotencyKey = null;
+      _pendingGuestOverride = null;
       _ref
         ..invalidate(partnerDashboardSummaryProvider)
         ..invalidate(partnerLiveQueueBoardProvider)
@@ -534,6 +580,10 @@ class ManualBookingWizardController extends StateNotifier<ManualBookingWizardSta
       }
       return result;
     } on BookingFailure catch (e) {
+      if (e.code != 'booking_rpc_failed' && e.code != 'booking_failed') {
+        _pendingIdempotencyKey = null;
+        _pendingGuestOverride = null;
+      }
       if (mounted) {
         state = state.copyWith(isSubmitting: false, errorMessage: e.message);
       }

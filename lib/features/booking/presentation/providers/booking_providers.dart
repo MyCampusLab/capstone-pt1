@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/providers/app_providers.dart';
@@ -113,6 +115,16 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
 
   final BookingRepository _repository;
   static const int maxSelectedServices = 11; // 1 primary + 10 additional (book-queue cap)
+  static final Random _secureRandom = Random.secure();
+  String? _pendingIdempotencyKey;
+
+  static String _generateIdempotencyKey() {
+    final buf = StringBuffer('bk-');
+    for (var i = 0; i < 16; i++) {
+      buf.write(_secureRandom.nextInt(256).toRadixString(16).padLeft(2, '0'));
+    }
+    return buf.toString();
+  }
 
   void toggleService(String serviceId) {
     final next = Set<String>.of(state.selectedServiceIds);
@@ -129,6 +141,7 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
       }
       next.add(serviceId);
     }
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       selectedServiceIds: Set<String>.unmodifiable(next),
       serviceNotes: Map<String, String>.unmodifiable(nextNotes),
@@ -139,6 +152,8 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
 
   void setServiceNote(String serviceId, String note) {
     final cleaned = sanitizeNoteText(note, maxChars: 120);
+    if ((state.serviceNotes[serviceId] ?? '') == cleaned) return;
+    _pendingIdempotencyKey = null;
     final next = Map<String, String>.of(state.serviceNotes);
     if (cleaned.isEmpty) {
       next.remove(serviceId);
@@ -149,10 +164,17 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
   }
 
   void setGeneralNote(String note) {
-    state = state.copyWith(generalNote: sanitizeNoteText(note));
+    final cleaned = sanitizeNoteText(note);
+    if (state.generalNote == cleaned) return;
+    _pendingIdempotencyKey = null;
+    state = state.copyWith(generalNote: cleaned);
   }
 
   void selectSmartDispatch() {
+    if (state.isSmartDispatch && state.selectedBarberId == null && state.selectedSlotLabel == null) {
+      return;
+    }
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       isSmartDispatch: true,
       clearSelectedBarber: true,
@@ -163,9 +185,16 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
   }
 
   void selectFavoriteMode({String? defaultBarberId}) {
+    final nextBarber = state.selectedBarberId ?? defaultBarberId;
+    if (!state.isSmartDispatch &&
+        state.selectedBarberId == nextBarber &&
+        state.selectedSlotLabel == null) {
+      return;
+    }
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       isSmartDispatch: false,
-      selectedBarberId: state.selectedBarberId ?? defaultBarberId,
+      selectedBarberId: nextBarber,
       clearSelectedSlot: true,
       agreedPolicy: false,
       clearError: true,
@@ -173,6 +202,12 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
   }
 
   void selectBarber(String barberId) {
+    if (!state.isSmartDispatch &&
+        state.selectedBarberId == barberId &&
+        state.selectedSlotLabel == null) {
+      return;
+    }
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       isSmartDispatch: false,
       selectedBarberId: barberId,
@@ -184,6 +219,7 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
 
   void selectDate(String dateKey) {
     if (dateKey == state.selectedDateKey) return;
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       selectedDateKey: dateKey,
       clearSelectedSlot: true,
@@ -193,6 +229,8 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
   }
 
   void selectSlot(String? label) {
+    if (state.selectedSlotLabel == label) return;
+    _pendingIdempotencyKey = null;
     state = state.copyWith(
       selectedSlotLabel: label,
       clearSelectedSlot: label == null,
@@ -202,6 +240,8 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
 
   void setPaymentMethod(String method) {
     if (method != 'qris' && method != 'transfer_manual') return;
+    if (state.paymentMethod == method) return;
+    _pendingIdempotencyKey = null;
     state = state.copyWith(paymentMethod: method, clearError: true);
   }
 
@@ -275,6 +315,8 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
         ? user.fullName.trim()
         : ((user.email ?? 'Pelanggan').split('@').first);
 
+    final idempotencyKey = _pendingIdempotencyKey ??= _generateIdempotencyKey();
+
     final request = BookingRequest(
       tenantId: context.barbershop.id,
       serviceId: primary.id,
@@ -288,15 +330,21 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
       isSmartDispatch: state.isSmartDispatch,
       preferredBarberId: state.isSmartDispatch ? null : state.selectedBarberId,
       paymentMethod: state.paymentMethod,
+      idempotencyKey: idempotencyKey,
     );
 
     state = state.copyWith(isSubmitting: true, clearError: true);
     try {
       final result = await _repository.createOnlineBooking(request);
+      _pendingIdempotencyKey = null;
       if (!mounted) return result;
       state = state.copyWith(isSubmitting: false);
       return result;
     } on BookingFailure catch (e) {
+      // Keep idempotency key on ambiguous/transient failures so retry replays safely.
+      if (e.code != 'booking_rpc_failed' && e.code != 'booking_failed') {
+        _pendingIdempotencyKey = null;
+      }
       if (mounted) {
         state = state.copyWith(isSubmitting: false, errorMessage: e.message);
       }

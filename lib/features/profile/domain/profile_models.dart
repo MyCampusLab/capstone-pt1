@@ -88,6 +88,18 @@ class ProfileFailure implements Exception {
           code: 'file_too_large',
           message: 'Ukuran foto maksimal 1,8 MB.',
         ),
+      'invalid_image_format' => const ProfileFailure(
+          code: 'invalid_image_format',
+          message: 'Format gambar tidak didukung. Gunakan JPG, PNG, atau WEBP.',
+        ),
+      'invalid_phone' => const ProfileFailure(
+          code: 'invalid_phone',
+          message: 'Format nomor telepon tidak valid.',
+        ),
+      'forbidden' => const ProfileFailure(
+          code: 'forbidden',
+          message: 'Anda tidak memiliki izin untuk mengubah data ini.',
+        ),
       'network_error' => const ProfileFailure(
           code: 'network_error',
           message: 'Koneksi internet bermasalah. Periksa jaringan lalu coba lagi.',
@@ -102,9 +114,25 @@ class ProfileFailure implements Exception {
   factory ProfileFailure.fromError(Object error) {
     if (error is ProfileFailure) return error;
     if (error is PostgrestException) {
-      final msg = '${error.message} ${error.code ?? ''}'.toLowerCase();
+      final msg = '${error.message} ${error.details ?? ''} ${error.code ?? ''}'.toLowerCase();
       if (msg.contains('account_suspended')) return ProfileFailure.fromCode('account_suspended');
-      if (error.code == '42501') return ProfileFailure.fromCode('unauthenticated');
+      if (error.code == '42501') {
+        if (msg.contains('unauthenticated') || msg.contains('jwt')) {
+          return ProfileFailure.fromCode('unauthenticated');
+        }
+        return ProfileFailure.fromCode('forbidden');
+      }
+      if (error.code == '22023' || error.code == '23514') {
+        if (msg.contains('invalid_phone') || msg.contains('phone')) {
+          return ProfileFailure.fromCode('invalid_phone');
+        }
+        if (msg.contains('invalid_rating') || msg.contains('stars')) {
+          return ProfileFailure.fromCode('invalid_rating');
+        }
+        if (msg.contains('invalid_name') || msg.contains('full_name')) {
+          return ProfileFailure.fromCode('invalid_name');
+        }
+      }
       return ProfileFailure.fromCode('profile_error');
     }
     if (error is StorageException) {

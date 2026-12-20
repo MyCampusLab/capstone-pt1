@@ -19,6 +19,7 @@ export interface BookQueueAtomicParams {
   p_payment_method: "qris" | "cash" | "transfer_manual";
   p_expires_minutes: number;
   p_buffer_minutes: number;
+  p_idempotency_key: string | null;
 }
 
 export interface BookQueueDeps {
@@ -32,6 +33,7 @@ export interface BookQueueDeps {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9._:-]{8,128}$/;
 const MAX_ADDITIONAL_SERVICES = 10;
 const MAX_ADDITIONAL_SERVICES_BYTES = 4096;
 
@@ -88,6 +90,16 @@ export function createBookQueueHandler(deps: BookQueueDeps) {
       return jsonResponse({ error: auth.error }, auth.status);
     }
     const user = auth.user;
+
+    const rawIdempotencyKey = req.headers.get("Idempotency-Key");
+    let idempotencyKey: string | null = null;
+    if (rawIdempotencyKey !== null) {
+      const trimmedKey = rawIdempotencyKey.trim();
+      if (!IDEMPOTENCY_KEY_RE.test(trimmedKey)) {
+        return jsonResponse({ error: "invalid_idempotency_key" }, 400);
+      }
+      idempotencyKey = trimmedKey;
+    }
 
     let body: Record<string, unknown>;
     try {
@@ -148,7 +160,8 @@ export function createBookQueueHandler(deps: BookQueueDeps) {
     } catch {
       return jsonResponse({ error: "invalid_queue_date" }, 400);
     }
-    if (queueDateRaw < todayJakarta) {
+    // Allow RPC replay check before past-date rejection when Idempotency-Key is supplied (midnight rollover).
+    if (idempotencyKey === null && queueDateRaw < todayJakarta) {
       return jsonResponse({ error: "past_queue_date_not_allowed" }, 400);
     }
 
@@ -194,6 +207,7 @@ export function createBookQueueHandler(deps: BookQueueDeps) {
       p_payment_method: paymentMethod,
       p_expires_minutes: 15,
       p_buffer_minutes: 5,
+      p_idempotency_key: idempotencyKey,
     });
 
     if (rpcError || !rpcData) {
@@ -209,10 +223,16 @@ export function createBookQueueHandler(deps: BookQueueDeps) {
           return jsonResponse({ error: "tenant_closed" }, 409);
         }
       }
+      if (rpcError?.code === "23505" && errMsg.includes("idempotency_key_conflict")) {
+        return jsonResponse({ error: "idempotency_key_conflict" }, 409);
+      }
       if (rpcError?.code === "P0002") {
         return jsonResponse({ error: "resource_not_found", detail: errMsg }, 404);
       }
       if (rpcError?.code === "22023") {
+        if (errMsg.includes("invalid_idempotency_key")) {
+          return jsonResponse({ error: "invalid_idempotency_key" }, 400);
+        }
         if (errMsg.startsWith("invalid_tenant_qris")) {
           return jsonResponse({ error: "invalid_tenant_qris", detail: errMsg }, 422);
         }
@@ -225,13 +245,20 @@ export function createBookQueueHandler(deps: BookQueueDeps) {
     }
 
     const serverLatencyMs = Number(Math.max(0, perfNow() - t0).toFixed(2));
+    const isReplay = rpcData.idempotent_replay === true;
+    const extraHeaders: Record<string, string> = {
+      "X-Booking-Latency-Ms": String(serverLatencyMs),
+    };
+    if (isReplay) {
+      extraHeaders["X-Idempotent-Replay"] = "true";
+    }
     return jsonResponse(
       {
         ...rpcData,
         server_latency_ms: serverLatencyMs,
       },
-      201,
-      { "X-Booking-Latency-Ms": String(serverLatencyMs) },
+      isReplay ? 200 : 201,
+      extraHeaders,
     );
   };
 }

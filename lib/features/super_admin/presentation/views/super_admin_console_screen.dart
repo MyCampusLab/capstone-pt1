@@ -159,41 +159,20 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
   }
 
   Future<void> _confirmToggleTenant(SuperAdminTenantItem tenant, bool nextActive) async {
-    final confirmed = await _runWithModalGuard<bool>(
-      () => showDialog<bool>(
+    final outcome = await _runWithModalGuard<({bool confirmed, String? reason})>(
+      () => showDialog<({bool confirmed, String? reason})>(
         context: context,
-        builder: (dialogContext) => AppModalDialog(
-          title: nextActive ? 'Aktifkan Kembali Toko?' : 'Suspend Toko Mitra?',
-          content: Text(
-            nextActive
-                ? 'Toko ${tenant.name} akan kembali tampil di aplikasi pelanggan dan staf dapat beroperasi.'
-                : 'Toko ${tenant.name} akan ditutup otomatis dan staf tidak bisa memproses antrean baru selama disuspend.',
-            style: AppTypography.body,
-          ),
-          actions: [
-            TextButton(
-              style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Batal'),
-            ),
-            ElevatedButton(
-              key: const Key('sa_confirm_tenant_toggle_btn'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: nextActive ? AppColors.success : _errorSnackBg,
-                foregroundColor: nextActive ? AppColors.background : AppColors.textPrimary,
-                minimumSize: const Size(0, 48),
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(nextActive ? 'Aktifkan' : 'Ya, Suspend'),
-            ),
-          ],
+        builder: (_) => _TenantToggleConfirmDialog(
+          tenantName: tenant.name,
+          nextActive: nextActive,
         ),
       ),
     );
-    if (!(confirmed ?? false) || !mounted) return;
+    if (outcome == null || !outcome.confirmed || !mounted) return;
     await ref.read(superAdminActionProvider.notifier).setTenantActive(
           tenantId: tenant.id,
           isActive: nextActive,
+          reason: outcome.reason,
         );
   }
 
@@ -449,6 +428,87 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
           ),
         ),
       ),
+    );
+  }
+}
+
+class _TenantToggleConfirmDialog extends StatefulWidget {
+  const _TenantToggleConfirmDialog({
+    required this.tenantName,
+    required this.nextActive,
+  });
+
+  final String tenantName;
+  final bool nextActive;
+
+  @override
+  State<_TenantToggleConfirmDialog> createState() => _TenantToggleConfirmDialogState();
+}
+
+class _TenantToggleConfirmDialogState extends State<_TenantToggleConfirmDialog> {
+  final TextEditingController _reasonCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _reasonCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nextActive = widget.nextActive;
+    return AppModalDialog(
+      title: nextActive ? 'Aktifkan Kembali Toko?' : 'Suspend Toko Mitra?',
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              nextActive
+                  ? 'Toko ${widget.tenantName} akan kembali tampil di aplikasi pelanggan dan staf dapat beroperasi.'
+                  : 'Toko ${widget.tenantName} akan ditutup otomatis dan staf tidak bisa memproses antrean baru selama disuspend.',
+              style: AppTypography.body,
+            ),
+            if (!nextActive) ...[
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('sa_suspend_reason_field'),
+                controller: _reasonCtrl,
+                maxLength: 300,
+                maxLines: 2,
+                style: AppTypography.body,
+                decoration: const InputDecoration(
+                  hintText: 'Alasan suspend (opsional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+          onPressed: () => Navigator.of(context).pop((confirmed: false, reason: null)),
+          child: const Text('Batal'),
+        ),
+        ElevatedButton(
+          key: const Key('sa_confirm_tenant_toggle_btn'),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: nextActive ? AppColors.success : _errorSnackBg,
+            foregroundColor: nextActive ? AppColors.background : AppColors.textPrimary,
+            minimumSize: const Size(0, 48),
+          ),
+          onPressed: () {
+            final clean = _reasonCtrl.text.trim();
+            Navigator.of(context).pop(
+              (confirmed: true, reason: nextActive || clean.isEmpty ? null : clean),
+            );
+          },
+          child: Text(nextActive ? 'Aktifkan' : 'Ya, Suspend'),
+        ),
+      ],
     );
   }
 }
