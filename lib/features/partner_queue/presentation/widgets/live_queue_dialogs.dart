@@ -328,7 +328,8 @@ Future<void> showQueueItemDetailSheet(
                     tabular: true,
                   ),
                 if (item.notes != null) _DetailRow(label: 'Catatan', value: item.notes!),
-                if (item.cancellationReason != null)
+                if (item.cancellationReason != null &&
+                    (item.status == 'cancelled' || item.status == 'cancellation_requested'))
                   _DetailRow(label: 'Alasan Batal', value: item.cancellationReason!),
                 const SizedBox(height: 12),
                 ElevatedButton(

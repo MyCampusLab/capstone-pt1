@@ -50,7 +50,7 @@ class SupabaseCustomerBookingsRepository implements CustomerBookingsRepository {
       'actual_end_time, actual_duration, checkin_qr_token, expires_at, '
       'cancellation_reason, refund_amount, refund_admin_fee, refund_status, '
       'refund_note, refund_proof_path, created_at, updated_at, payment_id, '
-      'payment_method, unique_code, payment_amount, payment_status, proof_locked, '
+      'payment_method, unique_code, payment_amount, payment_received_amount, payment_status, proof_locked, '
       'payment_rejection_reason, payment_verified_at, payment_expires_at, '
       'rating_id, rating_stars, rating_feedback, rating_created_at';
 

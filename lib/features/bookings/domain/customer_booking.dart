@@ -170,6 +170,7 @@ class CustomerBooking {
     this.paymentRejectionReason,
     this.paymentVerifiedAt,
     this.paymentExpiresAt,
+    this.paymentReceivedAmount,
     this.rating,
     this.updatedAt,
   });
@@ -250,6 +251,9 @@ class CustomerBooking {
       paymentMethod: PaymentMethodType.fromRaw(map['payment_method']?.toString()),
       paymentStatus: PaymentStatus.fromRaw(map['payment_status']?.toString()),
       paymentAmount: _numToDouble(map['payment_amount']),
+      paymentReceivedAmount: map['payment_received_amount'] == null
+          ? null
+          : _numToDouble(map['payment_received_amount']),
       uniqueCode: _numToInt(map['unique_code']),
       proofLocked: map['proof_locked'] == true,
       paymentRejectionReason: _cleanStr(map['payment_rejection_reason']),
@@ -299,6 +303,7 @@ class CustomerBooking {
   final PaymentMethodType paymentMethod;
   final PaymentStatus paymentStatus;
   final double paymentAmount;
+  final double? paymentReceivedAmount;
   final int uniqueCode;
   final bool proofLocked;
   final String? paymentRejectionReason;
@@ -308,7 +313,11 @@ class CustomerBooking {
   final DateTime createdAt;
   final DateTime? updatedAt;
 
-  double get effectiveTotalAmount => paymentAmount > 0 ? paymentAmount : chargedPrice;
+  double get effectiveTotalAmount {
+    final received = paymentReceivedAmount ?? 0;
+    if (received > 0) return received;
+    return paymentAmount > 0 ? paymentAmount : chargedPrice;
+  }
 
   DateTime? get effectiveExpiresAt => paymentExpiresAt ?? expiresAt;
 

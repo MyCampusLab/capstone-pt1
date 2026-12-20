@@ -81,20 +81,26 @@ class RefundInfoCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _RefundRow(label: 'Total Dibayar', value: formatRupiah(booking.effectiveTotalAmount)),
-          const SizedBox(height: 6),
-          _RefundRow(
-            label: 'Potongan Admin (10%)',
-            value: '-${formatRupiah(adminFee)}',
-            valueColor: AppColors.warning,
-          ),
-          const Divider(color: AppColors.border, height: 18),
-          _RefundRow(
-            label: 'Estimasi Dana Kembali',
-            value: formatRupiah(refundNet),
-            valueColor: AppColors.success,
-            bold: true,
-          ),
+          if (booking.refundStatus != 'rejected') ...[
+            _RefundRow(label: 'Total Dibayar', value: formatRupiah(booking.effectiveTotalAmount)),
+            const SizedBox(height: 6),
+            _RefundRow(
+              label: 'Potongan Admin (10%)',
+              value: '-${formatRupiah(adminFee)}',
+              valueColor: AppColors.warning,
+            ),
+            const Divider(color: AppColors.border, height: 18),
+            _RefundRow(
+              label: 'Estimasi Dana Kembali',
+              value: formatRupiah(refundNet),
+              valueColor: AppColors.success,
+              bold: true,
+            ),
+          ] else
+            Text(
+              'Pengajuan refund ditolak oleh pihak barbershop. Tiket Anda kembali aktif.',
+              style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+            ),
           if (booking.cancellationReason != null) ...[
             const SizedBox(height: 10),
             Text(

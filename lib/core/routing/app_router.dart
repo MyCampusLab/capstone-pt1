@@ -24,6 +24,7 @@ import 'package:geges_smartbarber/features/notifications/presentation/views/noti
 import 'package:geges_smartbarber/features/partner/presentation/views/admin_dashboard_screen.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_gate.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
+import 'package:geges_smartbarber/features/partner_cancellations/presentation/views/cancellation_requests_screen.dart';
 import 'package:geges_smartbarber/features/partner_payments/presentation/views/payment_verification_screen.dart';
 import 'package:geges_smartbarber/features/partner_queue/presentation/views/live_queue_screen.dart';
 import 'package:geges_smartbarber/features/partner_queue/presentation/views/manual_booking_screen.dart';
@@ -318,12 +319,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.partnerCancellations,
-        builder: (_, __) => const PartnerModuleComingSoonScreen(
-          title: 'Request Batal',
-          description:
-              'Pengelolaan pengajuan refund 10% dan unggah bukti pengembalian dana akan aktif pada Tahap 3.4.',
-          ownerOnly: false,
-        ),
+        builder: (_, __) => const CancellationRequestsScreen(),
       ),
       GoRoute(
         path: AppRoutes.partnerManualBooking,
