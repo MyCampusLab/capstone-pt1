@@ -132,5 +132,21 @@ void main() {
       expect(find.text('Belum Ada Antrean'), findsOneWidget);
       expect(find.byType(GoogleMarkIcon), findsOneWidget);
     });
+
+    testWidgets('BrandLogoMark paints distinct customer and partner marks', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const Row(
+            children: [
+              BrandLogoMark.customer(size: 72),
+              BrandLogoMark.partner(size: 72),
+            ],
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Logo Geges SmartBarber'), findsOneWidget);
+      expect(find.bySemanticsLabel('Logo SmartBarber Partner'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

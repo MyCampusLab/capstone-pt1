@@ -93,10 +93,14 @@ class BookingHistoryCard extends StatelessWidget {
                         fontFeatures: AppTypography.tabular,
                       ),
                     ),
-                    Text(
-                      monthStr,
-                      style: AppTypography.microBadge.copyWith(
-                        color: AppColors.primary,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        monthStr,
+                        maxLines: 1,
+                        style: AppTypography.microBadge.copyWith(
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                   ],

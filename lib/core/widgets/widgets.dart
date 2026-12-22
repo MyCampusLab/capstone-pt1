@@ -7,5 +7,6 @@ export 'package:geges_smartbarber/core/widgets/app_network_image.dart';
 export 'package:geges_smartbarber/core/widgets/app_shimmer.dart';
 export 'package:geges_smartbarber/core/widgets/app_state_views.dart';
 export 'package:geges_smartbarber/core/widgets/app_status_badge.dart';
+export 'package:geges_smartbarber/core/widgets/brand_logo_mark.dart';
 export 'package:geges_smartbarber/core/widgets/google_mark_icon.dart';
 export 'package:geges_smartbarber/core/widgets/offline_status_banner.dart';

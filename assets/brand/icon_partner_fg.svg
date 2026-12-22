@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 432 432" width="432" height="432">
+  <g transform="translate(216 216) scale(0.55) translate(-256 -256)">
+    <polygon fill="#151C23" stroke="#CFA76E" stroke-width="16" stroke-linejoin="miter"
+      points="154,68 358,68 444,154 444,358 358,444 154,444 68,358 68,154"/>
+    <g transform="translate(256 256) scale(0.66) translate(-256 -256)">
+      <path fill="#EEF2F5" d="
+        M 364.50 158.31
+        A 146 146 0 1 0 384.99 324.40
+        L 411.99 274.00
+        L 242.00 274.00
+        L 216.00 324.40
+        L 308.13 324.40
+        A 86 86 0 1 1 319.91 198.45
+        Z
+      "/>
+      <polygon fill="#CFA76E" points="248,238 446,218 424,256 232,256"/>
+      <polygon fill="#E2C191" points="232,256 424,256 412,274 242,274"/>
+      <polygon fill="#CFA76E" points="64,274 114,252 118,274"/>
+    </g>
+    <circle cx="401" cy="111" r="14" fill="#10B981" stroke="#0E1318" stroke-width="6"/>
+  </g>
+</svg>

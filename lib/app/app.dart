@@ -71,8 +71,8 @@ class _GegesSmartBarberAppState extends ConsumerState<GegesSmartBarberApp> {
     return MaterialApp.router(
       title: flavor.displayName,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.dark(isPartner: flavor.isPartner),
+      darkTheme: AppTheme.dark(isPartner: flavor.isPartner),
       themeMode: ThemeMode.dark,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,

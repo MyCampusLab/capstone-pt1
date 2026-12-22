@@ -3,18 +3,27 @@ import 'package:flutter/material.dart';
 class AppColors {
   const AppColors._();
 
-  static const Color primary = Color(0xFFC3A47B);
-  static const Color primaryLight = Color(0xFFD6BC97);
-  static const Color primaryDark = Color(0xFFA68558);
+  // Warm obsidian & brushed brass tokens (Customer flagship app).
+  static const Color primary = Color(0xFFCFA76E);
+  static const Color primaryLight = Color(0xFFE2C191);
+  static const Color primaryDark = Color(0xFFA6824E);
 
-  static const Color background = Color(0xFF0C0A09);
-  static const Color surface = Color(0xFF1C1917);
-  static const Color surfaceElevated = Color(0xFF292524);
-  static const Color border = Color(0xFF44403C);
+  static const Color background = Color(0xFF0B0A09);
+  static const Color surface = Color(0xFF161412);
+  static const Color surfaceElevated = Color(0xFF221F1D);
+  static const Color border = Color(0xFF332F2B);
+  static const Color controlBorder = Color(0xFF47423D);
 
-  static const Color textPrimary = Color(0xFFFAFAF9);
-  static const Color textSecondary = Color(0xFFE7E5E4);
-  static const Color textMuted = Color(0xFF9E9E9E);
+  // Cool carbon-steel operational tokens (Partner B2B app).
+  static const Color partnerBackground = Color(0xFF0E1318);
+  static const Color partnerSurface = Color(0xFF151C23);
+  static const Color partnerSurfaceElevated = Color(0xFF1E2731);
+  static const Color partnerBorder = Color(0xFF2A3644);
+  static const Color partnerControlBorder = Color(0xFF3D4E60);
+
+  static const Color textPrimary = Color(0xFFF7F4EE);
+  static const Color textSecondary = Color(0xFFDBD6CE);
+  static const Color textMuted = Color(0xFF9C968D);
 
   static const Color success = Color(0xFF10B981);
   static const Color warning = Color(0xFFF59E0B);
@@ -24,15 +33,16 @@ class AppColors {
   static const Color info = Color(0xFF3B82F6);
   static const Color infoText = Color(0xFF60A5FA);
 
-  static const Color activeTicketBg = Color(0xFF241E17);
-  static const Color splashBackground = Color(0xFF000000);
+  static const Color activeTicketBg = Color(0xFF1E1913);
+  static const Color splashBackground = Color(0xFF0B0A09);
 
+  // Flattened tonal step kept for legacy callers pending Gelombang Desain 2.
   static const LinearGradient heroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF2E2419),
-      Color(0xFF1C1917),
+      Color(0xFF1E1913),
+      Color(0xFF161412),
     ],
   );
 }

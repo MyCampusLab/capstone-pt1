@@ -161,41 +161,31 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
     final infoText = actionState.infoMessage;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Center(
-                child: Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.heroGradient,
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.45),
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.content_cut_rounded,
-                    color: AppColors.primary,
-                    size: 34,
-                  ),
+                child: BrandLogoMark(
+                  isPartner: isPartner,
+                  size: 76,
                 ),
               ),
               const SizedBox(height: 16),
               Center(
-                child: AppStatusBadge(
-                  label: isPartner ? 'PORTAL MITRA B2B' : 'PORTAL PELANGGAN',
-                  tone: AppBadgeTone.primary,
-                  showDot: true,
+                child: Text(
+                  isPartner ? 'PORTAL MITRA B2B' : 'PORTAL PELANGGAN',
+                  style: AppTypography.microBadge.copyWith(
+                    color: AppColors.primaryLight,
+                    letterSpacing: 1.4,
+                  ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 8),
               Text(
                 flavor.displayName,
                 textAlign: TextAlign.center,

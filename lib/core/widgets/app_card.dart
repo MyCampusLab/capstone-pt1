@@ -22,21 +22,22 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final borderRadius = BorderRadius.circular(radius);
-    final bg = backgroundColor ?? (highlighted ? AppColors.activeTicketBg : AppColors.surface);
+    final bg = backgroundColor ??
+        (highlighted
+            ? Color.alphaBlend(AppColors.primary.withValues(alpha: 0.08), scheme.surface)
+            : scheme.surface);
     final borderColor = highlighted
-        ? AppColors.primary.withValues(alpha: 0.6)
-        : AppColors.border;
+        ? AppColors.primary.withValues(alpha: 0.55)
+        : scheme.outline;
 
     final content = Container(
       padding: padding,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: borderRadius,
-        border: Border.all(
-          color: borderColor,
-          width: highlighted ? 1.5 : 1,
-        ),
+        border: Border.all(color: borderColor),
       ),
       child: child,
     );

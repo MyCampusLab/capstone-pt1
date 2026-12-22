@@ -637,7 +637,6 @@ class _ShiftToggleCard extends StatelessWidget {
 
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      radius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -831,7 +830,6 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
     return AppCard(
       key: const Key('bc_hero_in_service'),
       highlighted: true,
-      radius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -984,7 +982,6 @@ class _NextGuestHeroCard extends StatelessWidget {
     return AppCard(
       key: const Key('bc_hero_ready'),
       highlighted: true,
-      radius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1103,7 +1100,6 @@ class _EmptyChairHeroCard extends StatelessWidget {
     return AppCard(
       key: const Key('bc_hero_empty'),
       highlighted: true,
-      radius: 16,
       child: Column(
         children: [
           const Icon(Icons.chair_outlined, size: 40, color: AppColors.primary),

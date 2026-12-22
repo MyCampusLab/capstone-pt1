@@ -6,6 +6,7 @@ import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/app_loading_indicator.dart';
+import 'package:geges_smartbarber/core/widgets/brand_logo_mark.dart';
 import 'package:geges_smartbarber/features/auth/domain/user_role.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
 import 'package:go_router/go_router.dart';
@@ -29,12 +30,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 520),
     );
-    _scale = Tween<double>(begin: 0.88, end: 1).animate(
+    _scale = Tween<double>(begin: 0.94, end: 1).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic),
     );
-    _fade = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     unawaited(_controller.forward());
 
     final delay = ref.read(splashDelayProvider);
@@ -82,63 +83,56 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.splashBackground,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                radius: 0.65,
-                colors: [
-                  AppColors.primary.withValues(alpha: 0.08),
-                  AppColors.splashBackground,
-                ],
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Spacer(),
+            FadeTransition(
+              opacity: _fade,
+              child: ScaleTransition(
+                scale: _scale,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const BrandLogoMark.customer(size: 92, showFrame: false),
+                    const SizedBox(height: 18),
+                    Text(
+                      'GEGES',
+                      style: AppTypography.wordmark.copyWith(
+                        fontSize: 28,
+                        letterSpacing: 3.6,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'SMARTBARBER',
+                      style: AppTypography.microBadge.copyWith(
+                        fontSize: 12,
+                        color: AppColors.primaryLight,
+                        letterSpacing: 3.2,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Antrean & Kasir Barbershop',
+                      style: AppTypography.helper.copyWith(
+                        color: AppColors.textMuted,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          SafeArea(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Spacer(),
-                FadeTransition(
-                  opacity: _fade,
-                  child: ScaleTransition(
-                    scale: _scale,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset(
-                          'assets/images/ivon_high.png',
-                          width: 90,
-                          height: 90,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(height: 20),
-                        const Text('SMARTBARBER', style: AppTypography.wordmark),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Ekosistem Antrean & Kasir Multi-Tenant',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.primaryLight,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 40),
-                  child: AppLoadingIndicator(),
-                ),
-              ],
+            const Spacer(),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 40),
+              child: AppLoadingIndicator(),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

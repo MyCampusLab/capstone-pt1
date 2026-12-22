@@ -118,7 +118,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: summaryAsync.when(
           loading: () => const Center(child: AppLoadingIndicator()),
@@ -268,6 +268,11 @@ class _DashboardTopBar extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 2),
+          child: BrandLogoMark.partner(size: 38),
+        ),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,10 +282,11 @@ class _DashboardTopBar extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: AppTypography.displayFamily,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
                   height: 1.15,
-                  letterSpacing: 0.4,
+                  letterSpacing: 0.2,
                   color: AppColors.textPrimary,
                 ),
               ),
