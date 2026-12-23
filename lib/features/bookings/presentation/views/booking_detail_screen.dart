@@ -16,8 +16,6 @@ import 'package:geges_smartbarber/features/bookings/presentation/widgets/refund_
 import 'package:geges_smartbarber/features/customer/presentation/providers/customer_providers.dart';
 import 'package:go_router/go_router.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class BookingDetailScreen extends ConsumerStatefulWidget {
   const BookingDetailScreen({
     required this.reservationId,
@@ -43,7 +41,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: isError ? _errorSnackBg : AppColors.surfaceElevated,
+          backgroundColor: isError ? AppColors.dangerSolid : AppColors.surfaceElevated,
         ),
       );
   }
@@ -335,14 +333,7 @@ class _ActionButtonsSection extends StatelessWidget {
           key: const Key('detail_withdraw_refund_btn'),
           onPressed: isSubmitting ? null : onWithdrawRefund,
           icon: isSubmitting
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.primary,
-                  ),
-                )
+              ? const AppLoadingIndicator.button()
               : const Icon(Icons.undo_rounded, size: 20),
           label: const Text('Tarik Pengajuan'),
         ),
@@ -355,18 +346,11 @@ class _ActionButtonsSection extends StatelessWidget {
           key: const Key('detail_request_refund_btn'),
           onPressed: isSubmitting ? null : onRequestRefund,
           style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFFCA5A5),
+            foregroundColor: AppColors.dangerText,
             side: BorderSide(color: AppColors.danger.withValues(alpha: 0.55)),
           ),
           icon: isSubmitting
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: AppColors.primary,
-                  ),
-                )
+              ? const AppLoadingIndicator.button()
               : const Icon(Icons.assignment_return_outlined, size: 20),
           label: const Text('Minta Refund 10%'),
         ),
@@ -379,7 +363,7 @@ class _ActionButtonsSection extends StatelessWidget {
           key: const Key('detail_cancel_unpaid_btn'),
           onPressed: isSubmitting ? null : onCancelUnpaid,
           style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFFCA5A5),
+            foregroundColor: AppColors.dangerText,
             side: BorderSide(color: AppColors.danger.withValues(alpha: 0.55)),
           ),
           icon: const Icon(Icons.cancel_outlined, size: 20),

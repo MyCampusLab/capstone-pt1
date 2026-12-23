@@ -5,10 +5,14 @@ import 'package:geges_smartbarber/core/theme/app_typography.dart';
 class AppTheme {
   const AppTheme._();
 
-  static const double cardRadius = 16;
-  static const double bannerRadius = 14;
+  static const double microRadius = 6;
+  static const double chipRadius = 8;
   static const double controlRadius = 10;
+  static const double tileRadius = 12;
+  static const double bannerRadius = 14;
+  static const double cardRadius = 16;
   static const double sheetRadius = 20;
+  static const double pillRadius = 999;
 
   static ThemeData dark({bool isPartner = false}) {
     final bg = isPartner ? AppColors.partnerBackground : AppColors.background;
@@ -41,6 +45,17 @@ class AppTheme {
       scaffoldBackgroundColor: bg,
       canvasColor: bg,
       dividerColor: border,
+      dividerTheme: DividerThemeData(
+        color: border,
+        thickness: 1,
+        space: 1,
+      ),
+      tabBarTheme: TabBarThemeData(
+        indicatorColor: AppColors.primary,
+        labelColor: AppColors.primaryLight,
+        unselectedLabelColor: AppColors.textMuted,
+        dividerColor: border,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: bg,
         foregroundColor: AppColors.textPrimary,

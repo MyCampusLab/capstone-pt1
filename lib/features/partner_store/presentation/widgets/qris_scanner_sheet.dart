@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/emvco_qris_validator.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -97,7 +98,7 @@ class _QrisScannerSheetBodyState extends State<_QrisScannerSheetBody> with Widge
                 height: 4,
                 decoration: BoxDecoration(
                   color: context.appBorder,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                 ),
               ),
             ),
@@ -121,7 +122,7 @@ class _QrisScannerSheetBodyState extends State<_QrisScannerSheetBody> with Widge
             ),
             const SizedBox(height: 12),
             ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
               child: SizedBox(
                 height: maxHeight,
                 child: MobileScanner(

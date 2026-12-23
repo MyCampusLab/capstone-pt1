@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
@@ -66,7 +67,7 @@ class ProfileScreen extends ConsumerWidget {
               key: const Key('locale_option_id'),
               tileColor: AppColors.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                 side: BorderSide(
                   color: currentCode == 'id' ? AppColors.primary : AppColors.border,
                 ),
@@ -82,7 +83,7 @@ class ProfileScreen extends ConsumerWidget {
               key: const Key('locale_option_en'),
               tileColor: AppColors.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                 side: BorderSide(
                   color: currentCode == 'en' ? AppColors.primary : AppColors.border,
                 ),
@@ -189,7 +190,7 @@ class ProfileScreen extends ConsumerWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                     ),
                     child: const Icon(Icons.storefront_rounded, color: AppColors.primary),
                   ),

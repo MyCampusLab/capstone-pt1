@@ -343,6 +343,19 @@ class _StaggeredRevealState extends State<StaggeredReveal>
 class AppRouteTransitions {
   const AppRouteTransitions._();
 
+  static final Animatable<double> _customerOpacity =
+      CurveTween(curve: AppMotion.customerCurve);
+  static final Animatable<double> _partnerOpacity =
+      CurveTween(curve: AppMotion.partnerCurve);
+  static final Animatable<Offset> _customerSlide = Tween<Offset>(
+    begin: const Offset(0.045, 0),
+    end: Offset.zero,
+  ).chain(CurveTween(curve: AppMotion.customerCurve));
+  static final Animatable<double> _partnerScale = Tween<double>(
+    begin: 0.985,
+    end: 1,
+  ).chain(CurveTween(curve: AppMotion.partnerCurve));
+
   static CustomTransitionPage<T> buildPage<T>({
     required LocalKey key,
     required Widget child,
@@ -367,30 +380,25 @@ class AppRouteTransitions {
         if (AppMotion.reduceMotion(context)) {
           return pageChild;
         }
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: isPartner ? AppMotion.partnerCurve : AppMotion.customerCurve,
-          reverseCurve: Curves.easeInCubic,
+        final opacity = animation.drive(
+          isPartner ? _partnerOpacity : _customerOpacity,
         );
         if (fadeOnly) {
-          return FadeTransition(opacity: curved, child: pageChild);
+          return FadeTransition(opacity: opacity, child: pageChild);
         }
         if (isPartner) {
           return FadeTransition(
-            opacity: curved,
+            opacity: opacity,
             child: ScaleTransition(
-              scale: Tween<double>(begin: 0.985, end: 1).animate(curved),
+              scale: animation.drive(_partnerScale),
               child: pageChild,
             ),
           );
         }
         return FadeTransition(
-          opacity: curved,
+          opacity: opacity,
           child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.045, 0),
-              end: Offset.zero,
-            ).animate(curved),
+            position: animation.drive(_customerSlide),
             child: pageChild,
           ),
         );

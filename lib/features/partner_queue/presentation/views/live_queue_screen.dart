@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -326,7 +327,7 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                       border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
                     ),
                     child: Text(
@@ -644,7 +645,7 @@ class _LiveQueueItemCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                   border: Border.all(color: AppColors.primary.withValues(alpha: 0.45)),
                 ),
                 child: Text(
@@ -758,15 +759,9 @@ class _LiveQueueItemCard extends StatelessWidget {
             Divider(height: 1, color: context.appBorder),
             const SizedBox(height: 10),
             if (isBusy)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: AppLoadingIndicator(size: 24),
               )
             else
               Wrap(
@@ -924,13 +919,13 @@ class _TinyInfoPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(AppTheme.chipRadius),
           border: Border.all(color: color.withValues(alpha: 0.4)),
         ),
         child: Text(
           label,
           style: AppTypography.microBadge.copyWith(
-            fontSize: 11,
+            fontSize: 12,
             color: AppColors.textPrimary,
             fontFeatures: tabular ? AppTypography.tabular : null,
           ),

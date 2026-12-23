@@ -335,7 +335,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               color: active
                                   ? accentRuleColor
                                   : context.appBorder,
-                              borderRadius: BorderRadius.circular(2),
+                              borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                             ),
                           );
                         }),

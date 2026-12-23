@@ -79,9 +79,10 @@ class AppTypography {
 
   static const TextStyle microBadge = TextStyle(
     fontFamily: bodyFamily,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: FontWeight.w700,
-    letterSpacing: 0.4,
+    height: 1.2,
+    letterSpacing: 0.35,
   );
 
   static const TextStyle tabularMetric = TextStyle(

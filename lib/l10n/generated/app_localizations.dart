@@ -407,7 +407,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentSuccessDesc.
   ///
   /// In id, this message translates to:
-  /// **'Terima kasih! Pembayaran Anda telah kami terima dan pesanan Anda sedang diproses.'**
+  /// **'Terima kasih! Pembayaran kamu sudah kami terima dan pesananmu sedang diproses.'**
   String get paymentSuccessDesc;
 
   /// No description provided for @backToHome.
@@ -635,7 +635,7 @@ abstract class AppLocalizations {
   /// No description provided for @troubleshootContent.
   ///
   /// In id, this message translates to:
-  /// **'Jika Anda melihat pesan reCAPTCHA atau Developer Error, periksa langkah-langkah berikut:\n- Pastikan SHA-1 debug/release ditambahkan ke Firebase Console\n- Ganti google-services.json bila diperlukan dan rebuild aplikasi\n- Untuk masalah reCAPTCHA, coba login dengan email/password sebagai fallback\n- App Check dapat diabaikan pada development atau dikonfigurasi untuk production'**
+  /// **'Jika muncul error Google Sign-In atau Developer Error, periksa langkah berikut:\n- Pastikan SHA-1 debug/release sudah terdaftar di OAuth Android Client\n- Periksa konfigurasi google-services.json bila diperlukan lalu rebuild aplikasi\n- Sebagai fallback, masuk menggunakan email dan kata sandi'**
   String get troubleshootContent;
 
   /// No description provided for @btnClose.
@@ -647,7 +647,7 @@ abstract class AppLocalizations {
   /// No description provided for @shopClosed.
   ///
   /// In id, this message translates to:
-  /// **'TUTUP / CLOSED'**
+  /// **'Tutup'**
   String get shopClosed;
 
   /// No description provided for @noResultsFor.
@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveChangesBtn.
   ///
   /// In id, this message translates to:
-  /// **'SIMPAN PERUBAHAN'**
+  /// **'Simpan Perubahan'**
   String get saveChangesBtn;
 
   /// No description provided for @errPickImage.
@@ -1079,13 +1079,13 @@ abstract class AppLocalizations {
   /// No description provided for @btnNext.
   ///
   /// In id, this message translates to:
-  /// **'LANJUT'**
+  /// **'Lanjut'**
   String get btnNext;
 
   /// No description provided for @btnBookNow.
   ///
   /// In id, this message translates to:
-  /// **'BOOK NOW'**
+  /// **'Pesan Sekarang'**
   String get btnBookNow;
 
   /// No description provided for @confirmBookingTitle.
@@ -1355,7 +1355,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnResumePayment.
   ///
   /// In id, this message translates to:
-  /// **'LANJUTKAN PEMBAYARAN'**
+  /// **'Lanjutkan Pembayaran'**
   String get btnResumePayment;
 
   /// No description provided for @registrationIncompleteTitle.
@@ -1493,7 +1493,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnLogoutLoginAdmin.
   ///
   /// In id, this message translates to:
-  /// **'LOGOUT & LOGIN SEBAGAI ADMIN'**
+  /// **'Keluar & Masuk sebagai Admin'**
   String get btnLogoutLoginAdmin;
 
   /// No description provided for @contactAdmin.
@@ -1547,7 +1547,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnPayNow.
   ///
   /// In id, this message translates to:
-  /// **'BAYAR SEKARANG'**
+  /// **'Bayar Sekarang'**
   String get btnPayNow;
 
   /// No description provided for @contactSupport.
@@ -1607,13 +1607,13 @@ abstract class AppLocalizations {
   /// No description provided for @profilePartnerPromoTitle.
   ///
   /// In id, this message translates to:
-  /// **'Daftarkan Barbershop Anda'**
+  /// **'Daftarkan Barbershop Kamu'**
   String get profilePartnerPromoTitle;
 
   /// No description provided for @profilePartnerPromoDesc.
   ///
   /// In id, this message translates to:
-  /// **'Digitalisasi antrean & QRIS toko Anda gratis sebagai mitra UMKM.'**
+  /// **'Digitalisasi antrean & QRIS tokomu gratis sebagai mitra UMKM.'**
   String get profilePartnerPromoDesc;
 
   /// No description provided for @profileMenuQueueHistory.
@@ -1643,7 +1643,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSignOutBody.
   ///
   /// In id, this message translates to:
-  /// **'Anda perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.'**
+  /// **'Kamu perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.'**
   String get profileSignOutBody;
 
   /// No description provided for @profileSignOutAction.

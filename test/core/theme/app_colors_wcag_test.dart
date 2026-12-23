@@ -134,5 +134,16 @@ void main() {
         greaterThanOrEqualTo(4.5),
       );
     });
+
+    test('semantic banner surfaces and light-paper QR ink pairs pass AA >= 4.5:1', () {
+      expect(_contrastRatio(AppColors.success, AppColors.successSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.textPrimary, AppColors.successSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.warning, AppColors.warningSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.textPrimary, AppColors.warningSurface), greaterThanOrEqualTo(4.5));
+
+      expect(_contrastRatio(AppColors.qrInk, Colors.white), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.qrInkMuted, Colors.white), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.qrDangerInk, Colors.white), greaterThanOrEqualTo(4.5));
+    });
   });
 }

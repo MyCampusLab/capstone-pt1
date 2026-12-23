@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -112,7 +113,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: context.appBorder,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                     ),
                   ),
                 ),
@@ -129,7 +130,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                   child: ListTile(
                     key: const Key('sr_export_csv_tile'),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                       side: BorderSide(color: context.appBorder),
                     ),
                     leading: const Icon(Icons.table_chart_outlined, color: AppColors.primary),
@@ -147,7 +148,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                   child: ListTile(
                     key: const Key('sr_copy_summary_tile'),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                       side: BorderSide(color: context.appBorder),
                     ),
                     leading: const Icon(Icons.copy_rounded, color: AppColors.primary),
@@ -306,7 +307,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         color: AppColors.danger.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                         border: Border.all(color: AppColors.danger.withValues(alpha: 0.55)),
                       ),
                       child: Text(
@@ -398,7 +399,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                             style: AppTypography.tabularMetric.copyWith(
                               fontSize: 28,
                               color: s.netRevenue < 0
-                                  ? const Color(0xFFF87171)
+                                  ? AppColors.dangerText
                                   : AppColors.primaryLight,
                             ),
                           ),
@@ -418,7 +419,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                           _MetricLine(
                             label: 'Total Pengeluaran',
                             value: formatRupiah(s.totalExpenses),
-                            valueColor: const Color(0xFFF87171),
+                            valueColor: AppColors.dangerText,
                           ),
                         ] else ...[
                           Row(
@@ -442,7 +443,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                           _MetricLine(
                             label: 'Total Pengeluaran Operasional',
                             value: '- ${formatRupiah(s.totalExpenses)}',
-                            valueColor: const Color(0xFFF87171),
+                            valueColor: AppColors.dangerText,
                           ),
                         ],
                       ],
@@ -455,7 +456,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: AppColors.warning.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                         border: Border.all(color: AppColors.warning.withValues(alpha: 0.5)),
                       ),
                       child: Row(
@@ -534,7 +535,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                             margin: const EdgeInsets.only(bottom: 10),
                             decoration: BoxDecoration(
                               color: AppColors.warning.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                             ),
                             child: Text(
                               'Menampilkan 500 pengeluaran terbaru. Total laba bersih tetap dihitung dari seluruh data.',
@@ -596,7 +597,7 @@ class _MetricChip extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: context.appSurfaceElevated,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppTheme.controlRadius),
           border: Border.all(color: context.appBorder),
         ),
         child: Column(
@@ -678,7 +679,7 @@ class _DailyRowTile extends StatelessWidget {
                     formatRupiah(row.netRevenue),
                     maxLines: 1,
                     style: AppTypography.cardTitle.copyWith(
-                      color: row.netRevenue < 0 ? const Color(0xFFF87171) : AppColors.primaryLight,
+                      color: row.netRevenue < 0 ? AppColors.dangerText : AppColors.primaryLight,
                       fontFeatures: AppTypography.tabular,
                     ),
                   ),
@@ -728,7 +729,7 @@ class _ExpenseRowTile extends StatelessWidget {
                 Text(
                   formatRupiah(expense.amount),
                   style: AppTypography.cardTitle.copyWith(
-                    color: const Color(0xFFF87171),
+                    color: AppColors.dangerText,
                     fontFeatures: AppTypography.tabular,
                   ),
                 ),
@@ -748,15 +749,11 @@ class _ExpenseRowTile extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             onPressed: canMutate && !isDeleting ? onDelete : null,
             icon: isDeleting
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const AppLoadingIndicator.button(size: 16)
                 : const Icon(
                     Icons.delete_outline_rounded,
                     size: 18,
-                    color: Color(0xFFF87171),
+                    color: AppColors.dangerText,
                   ),
           ),
         ],

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -259,11 +260,7 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
                   onPressed: canEdit ? () => unawaited(_save(profile)) : null,
                   style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
                   icon: actionState.isSaving
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoadingIndicator.button()
                       : const Icon(Icons.save_outlined, size: 18),
                   label: Text(actionState.isSaving ? 'Menyimpan...' : 'Simpan Profil Akun'),
                 ),
@@ -324,7 +321,7 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         color: AppColors.dangerSolid,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                       ),
                       child: Text(
                         _inlineError!,
@@ -502,8 +499,8 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
                           key: const Key('pa_signout_btn'),
                           onPressed: actionState.isSaving ? null : () => unawaited(_confirmSignOut()),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFFF87171),
-                            side: const BorderSide(color: Color(0xFFF87171)),
+                            foregroundColor: AppColors.dangerText,
+                            side: const BorderSide(color: AppColors.dangerText),
                             minimumSize: const Size(double.infinity, 48),
                           ),
                           icon: const Icon(Icons.logout_rounded, size: 18),

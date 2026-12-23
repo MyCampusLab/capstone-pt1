@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -18,9 +19,6 @@ import 'package:geges_smartbarber/features/payment/presentation/widgets/payment_
 import 'package:geges_smartbarber/features/payment/presentation/widgets/payment_status_header.dart';
 import 'package:geges_smartbarber/features/payment/presentation/widgets/payment_success_view.dart';
 import 'package:go_router/go_router.dart';
-
-// Dark red keeps #FAFAF9 text at 6.19:1 contrast (passes WCAG 2.1 AA >= 4.5:1).
-const Color _errorSnackBg = Color(0xFFB91C1C);
 
 class PaymentScreen extends ConsumerStatefulWidget {
   const PaymentScreen({
@@ -132,7 +130,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: isError ? _errorSnackBg : AppColors.surfaceElevated,
+          backgroundColor: isError ? AppColors.dangerSolid : AppColors.surfaceElevated,
         ),
       );
   }
@@ -192,7 +190,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               const SizedBox(height: 16),
               ListTile(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                   side: const BorderSide(color: AppColors.border),
                 ),
                 tileColor: AppColors.surface,
@@ -204,7 +202,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               const SizedBox(height: 10),
               ListTile(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                   side: const BorderSide(color: AppColors.border),
                 ),
                 tileColor: AppColors.surface,
@@ -416,7 +414,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppTheme.microRadius),
                 ),
                 child: Text(
                   session.ticketNumber,
@@ -435,14 +433,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                   ? null
                   : () => unawaited(controller.checkStatus()),
               icon: actionState.isCheckingStatus
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.primary,
-                      ),
-                    )
+                  ? const AppLoadingIndicator.button()
                   : const Icon(Icons.refresh_rounded),
             ),
           ],
@@ -871,7 +862,7 @@ class _ProofUploadSection extends StatelessWidget {
           if (picked != null) ...[
             const SizedBox(height: 12),
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.tileRadius),
               child: Stack(
                 children: [
                   Image.memory(
@@ -897,7 +888,7 @@ class _ProofUploadSection extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.background.withValues(alpha: 0.88),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppTheme.chipRadius),
                       ),
                       child: Text(
                         picked.sizeLabelKb,
@@ -933,7 +924,7 @@ class _ProofUploadSection extends StatelessWidget {
           ] else if (awaiting && (session.proofSignedUrl?.isNotEmpty ?? false)) ...[
             const SizedBox(height: 12),
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.tileRadius),
               child: AppNetworkImage(
                 url: session.proofSignedUrl,
                 height: 180,
@@ -947,7 +938,7 @@ class _ProofUploadSection extends StatelessWidget {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppColors.danger.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                 border: Border.all(color: AppColors.danger.withValues(alpha: 0.45)),
               ),
               child: Row(
@@ -1001,14 +992,7 @@ class _PaymentBottomBar extends StatelessWidget {
       child = ElevatedButton.icon(
         onPressed: actionState.isCheckingStatus ? null : onCheckStatus,
         icon: actionState.isCheckingStatus
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.primary,
-                ),
-              )
+            ? const AppLoadingIndicator.button()
             : const Icon(Icons.sync_rounded, size: 20),
         label: Text(actionState.isCheckingStatus ? 'Memeriksa...' : 'Cek Status Sekarang'),
       );
@@ -1037,14 +1021,7 @@ class _PaymentBottomBar extends StatelessWidget {
       child = ElevatedButton.icon(
         onPressed: actionState.isUploading ? null : onSubmitProof,
         icon: actionState.isUploading
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.primary,
-                ),
-              )
+            ? const AppLoadingIndicator.button()
             : const Icon(Icons.cloud_upload_rounded, size: 20),
         label: Text(
           actionState.isUploading ? 'Mengirim Bukti...' : 'Kirim Bukti Pembayaran',

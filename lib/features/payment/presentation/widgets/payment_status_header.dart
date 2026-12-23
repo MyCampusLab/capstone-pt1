@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
@@ -26,7 +27,7 @@ class PaymentStatusHeader extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: AppColors.info.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.tileRadius),
               ),
               child: const Icon(
                 Icons.assignment_return_rounded,
@@ -72,7 +73,7 @@ class PaymentStatusHeader extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: AppColors.info.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.tileRadius),
               ),
               child: const Icon(
                 Icons.hourglass_top_rounded,
@@ -121,7 +122,7 @@ class PaymentStatusHeader extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.danger.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
           border: Border.all(color: AppColors.danger.withValues(alpha: 0.5)),
         ),
         child: Column(
@@ -162,7 +163,7 @@ class PaymentStatusHeader extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.danger.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
           border: Border.all(color: AppColors.danger.withValues(alpha: 0.55)),
         ),
         child: Row(

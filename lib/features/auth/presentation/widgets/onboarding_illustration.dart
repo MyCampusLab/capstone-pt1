@@ -60,11 +60,11 @@ class OnboardingIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final glowColor = _isPartner
-        ? const Color(0xFF10B981).withValues(alpha: 0.14)
+        ? AppColors.success.withValues(alpha: 0.14)
         : AppColors.primary.withValues(alpha: 0.18);
     final edgeTint = _isPartner
-        ? const Color(0xFF1E293B).withValues(alpha: 0.35)
-        : const Color(0xFF1A1612).withValues(alpha: 0.45);
+        ? AppColors.partnerSurfaceElevated.withValues(alpha: 0.35)
+        : AppColors.activeTicketBg.withValues(alpha: 0.45);
 
     return Semantics(
       image: true,

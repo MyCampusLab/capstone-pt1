@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/super_admin/domain/super_admin_models.dart';
@@ -175,7 +176,7 @@ class _MiniTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: context.appBackground,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppTheme.chipRadius),
         border: Border.all(color: context.appBorder),
       ),
       child: Row(
@@ -183,7 +184,7 @@ class _MiniTag extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: AppColors.textSecondary),
           const SizedBox(width: 4),
-          Text(label, style: AppTypography.helper.copyWith(fontSize: 11)),
+          Text(label, style: AppTypography.helper),
         ],
       ),
     );

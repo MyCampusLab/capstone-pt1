@@ -351,7 +351,7 @@ class _ServiceStep extends StatelessWidget {
           Text(
             errorMessage!,
             style: AppTypography.helper.copyWith(
-              color: const Color(0xFFF87171),
+              color: AppColors.dangerText,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -491,7 +491,7 @@ class _SelectableServiceCardState extends State<_SelectableServiceCard> {
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(AppTheme.chipRadius),
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Text(
@@ -702,7 +702,7 @@ class _BarberStep extends StatelessWidget {
                                     url: barber.avatarUrl,
                                     width: 70,
                                     height: 70,
-                                    borderRadius: BorderRadius.circular(35),
+                                    borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                                     fallbackIcon: Icons.person_rounded,
                                   ),
                                 ),
@@ -816,7 +816,7 @@ class _DispatchModeCard extends StatelessWidget {
                   color: selected
                       ? AppColors.primary
                       : AppColors.surfaceElevated,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                 ),
                 child: Icon(
                   icon,
@@ -947,16 +947,16 @@ class _ScheduleStep extends StatelessWidget {
                 color: isSelected
                     ? AppColors.primary
                     : (isDayOff ? AppColors.surface : AppColors.surfaceElevated),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                 child: InkWell(
                   key: Key('booking_day_$index'),
                   onTap: () => onSelectDate(dateKey),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                   child: Container(
                     width: 68,
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                       border: Border.all(
                         color: isSelected
                             ? AppColors.primary
@@ -1006,7 +1006,7 @@ class _ScheduleStep extends StatelessWidget {
                               color: isSelected
                                   ? AppColors.background
                                   : (isDayOff
-                                      ? const Color(0xFFF87171)
+                                      ? AppColors.dangerText
                                       : AppColors.textSecondary),
                             ),
                           ),
@@ -1101,18 +1101,18 @@ class _ScheduleStep extends StatelessWidget {
                     : (slot.isAvailable
                         ? AppColors.surface
                         : AppColors.background),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                 child: InkWell(
                   key: Key('booking_slot_${slot.label}'),
                   onTap: !slot.isAvailable
                       ? null
                       : () => onSelectSlot(isSelected ? null : slot.label),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                   child: Container(
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                       border: Border.all(
                         color: isSelected
                             ? AppColors.primary

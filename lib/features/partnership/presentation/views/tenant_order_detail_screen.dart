@@ -11,8 +11,6 @@ import 'package:geges_smartbarber/features/partnership/domain/tenant_application
 import 'package:geges_smartbarber/features/partnership/presentation/providers/partnership_providers.dart';
 import 'package:geges_smartbarber/features/profile/presentation/providers/profile_providers.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class TenantOrderDetailScreen extends ConsumerWidget {
   const TenantOrderDetailScreen({
     required this.applicationId,
@@ -45,7 +43,7 @@ class TenantOrderDetailScreen extends ConsumerWidget {
           ElevatedButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _errorSnackBg,
+              backgroundColor: AppColors.dangerSolid,
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(0, 44),
             ),
@@ -67,7 +65,7 @@ class TenantOrderDetailScreen extends ConsumerWidget {
         ..showSnackBar(
           const SnackBar(
             content: Text('Tidak dapat membuka WhatsApp bantuan di perangkat ini.'),
-            backgroundColor: _errorSnackBg,
+            backgroundColor: AppColors.dangerSolid,
           ),
         );
     }
@@ -91,13 +89,13 @@ class TenantOrderDetailScreen extends ConsumerWidget {
       if (err != null && err != previous?.errorMessage) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(err), backgroundColor: _errorSnackBg));
+          ..showSnackBar(SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid));
         ref.read(partnershipActionProvider.notifier).clearMessages();
       }
     });
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(title: const Text('Detail Pengajuan Mitra')),
       body: SafeArea(
         child: appAsync.when(
@@ -146,7 +144,7 @@ class TenantOrderDetailScreen extends ConsumerWidget {
                         const SizedBox(height: 2),
                         Text(app.legalName!, style: AppTypography.helper),
                       ],
-                      const Divider(color: AppColors.border, height: 22),
+                      Divider(color: context.appBorder, height: 22),
                       _InfoRow(label: 'Pemilik', value: app.ownerName),
                       const SizedBox(height: 6),
                       _InfoRow(label: 'Email Admin', value: app.ownerEmail),
@@ -158,7 +156,7 @@ class TenantOrderDetailScreen extends ConsumerWidget {
                         const SizedBox(height: 6),
                         _InfoRow(label: 'NPWP', value: app.taxId!),
                       ],
-                      const Divider(color: AppColors.border, height: 22),
+                      Divider(color: context.appBorder, height: 22),
                       _InfoRow(
                         label: 'Biaya Paket',
                         value: formatRupiah(app.packagePrice),
@@ -240,7 +238,7 @@ class TenantOrderDetailScreen extends ConsumerWidget {
                         ? null
                         : () => unawaited(_confirmCancel(context, ref)),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFFCA5A5),
+                      foregroundColor: AppColors.dangerText,
                       side: BorderSide(color: AppColors.danger.withValues(alpha: 0.55)),
                     ),
                     icon: const Icon(Icons.cancel_outlined, size: 20),

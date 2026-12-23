@@ -51,7 +51,7 @@ class AdminQueueCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: AppColors.primary,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.chipRadius),
                 ),
                 child: Text(
                   ticketNumber,

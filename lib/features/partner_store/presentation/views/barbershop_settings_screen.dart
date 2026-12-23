@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/emvco_qris_validator.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
@@ -589,11 +590,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                   onPressed: canEdit ? () => unawaited(_save(settings)) : null,
                   style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
                   icon: actionState.isBusyFor('save_settings')
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoadingIndicator.button()
                       : const Icon(Icons.save_outlined, size: 18),
                   label: Text(
                     actionState.isBusyFor('save_settings')
@@ -660,7 +657,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         color: AppColors.danger.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                         border: Border.all(color: AppColors.danger.withValues(alpha: 0.55)),
                       ),
                       child: Text(
@@ -676,7 +673,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         color: AppColors.dangerSolid,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                       ),
                       child: Text(
                         _inlineError!,
@@ -772,7 +769,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                         ),
                         const SizedBox(height: 12),
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                           child: SizedBox(
                             height: 110,
                             width: double.infinity,
@@ -1227,7 +1224,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                               color: qrisCheck.isValid
                                   ? AppColors.success.withValues(alpha: 0.14)
                                   : AppColors.danger.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                               border: Border.all(
                                 color: qrisCheck.isValid
                                     ? AppColors.success.withValues(alpha: 0.5)
@@ -1318,7 +1315,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: context.appSurfaceElevated,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                             border: Border.all(color: context.appBorder),
                           ),
                           child: SelectableText(
@@ -1349,7 +1346,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: context.appSurfaceElevated,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                             border: Border.all(color: context.appBorder),
                           ),
                           child: Text(
@@ -1396,9 +1393,9 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                                   ? () => unawaited(_confirmRotateSecret(live.id))
                                   : null,
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFFF87171),
+                                foregroundColor: AppColors.dangerText,
                                 side: BorderSide(
-                                  color: canEdit ? const Color(0xFFF87171) : context.appBorder,
+                                  color: canEdit ? AppColors.dangerText : context.appBorder,
                                 ),
                                 minimumSize: const Size(0, 48),
                               ),

@@ -117,10 +117,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     final bgColor =
         isPartner ? AppColors.partnerBackground : AppColors.background;
     final glowColor = isPartner
-        ? const Color(0xFF10B981).withValues(alpha: 0.10)
+        ? AppColors.success.withValues(alpha: 0.10)
         : AppColors.primary.withValues(alpha: 0.14);
     final secondaryGlow = isPartner
-        ? const Color(0xFF3B82F6).withValues(alpha: 0.08)
+        ? AppColors.info.withValues(alpha: 0.08)
         : Colors.transparent;
 
     return Scaffold(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/features/super_admin/domain/super_admin_models.dart';
@@ -100,7 +101,7 @@ class _BroadcastSheetBodyState extends State<_BroadcastSheetBody> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: context.appBorder,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                   ),
                 ),
               ),
@@ -118,8 +119,8 @@ class _BroadcastSheetBodyState extends State<_BroadcastSheetBody> {
                   padding: const EdgeInsets.all(10),
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFB91C1C),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.dangerSolid,
+                    borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                   ),
                   child: Text(
                     _inlineError!,

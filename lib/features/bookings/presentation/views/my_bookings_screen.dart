@@ -12,8 +12,6 @@ import 'package:geges_smartbarber/features/bookings/presentation/widgets/booking
 import 'package:geges_smartbarber/features/customer/presentation/providers/customer_providers.dart';
 import 'package:go_router/go_router.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class MyBookingsScreen extends ConsumerWidget {
   const MyBookingsScreen({super.key});
 
@@ -40,7 +38,7 @@ class MyBookingsScreen extends ConsumerWidget {
           ..showSnackBar(
             SnackBar(
               content: Text(message),
-              backgroundColor: ok ? AppColors.surfaceElevated : _errorSnackBg,
+              backgroundColor: ok ? AppColors.surfaceElevated : AppColors.dangerSolid,
             ),
           );
         notifier.clearMessages();

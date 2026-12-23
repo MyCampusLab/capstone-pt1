@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -335,7 +336,7 @@ class _KeepAliveTabListState extends State<_KeepAliveTabList>
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                       border: Border.all(color: AppColors.warning.withValues(alpha: 0.5)),
                     ),
                     child: Text(
@@ -437,14 +438,7 @@ class _ActiveQrisCard extends StatelessWidget {
               style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
               onPressed: disableActions ? null : onVerify,
               child: isBusy
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: AppColors.primaryLight,
-                      ),
-                    )
+                  ? const AppLoadingIndicator.button(size: 20, strokeWidth: 2.2, color: AppColors.primaryLight)
                   : const Text('Konfirmasi Lunas Manual'),
             ),
           ),
@@ -511,7 +505,7 @@ class _UnmatchedNotificationCard extends StatelessWidget {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: context.appSurfaceElevated,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppTheme.controlRadius),
               ),
               child: Text(
                 item.rawMessage!,
@@ -539,14 +533,7 @@ class _UnmatchedNotificationCard extends StatelessWidget {
                   style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
                   onPressed: disableActions ? null : onReconcile,
                   child: isBusy
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.2,
-                            color: AppColors.primaryLight,
-                          ),
-                        )
+                      ? const AppLoadingIndicator.button(size: 20, strokeWidth: 2.2, color: AppColors.primaryLight)
                       : const Text('Cocokkan'),
                 ),
               ),
@@ -612,7 +599,7 @@ class _ManualProofCard extends ConsumerWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: context.appSurfaceElevated,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.tileRadius),
               ),
               child: const Text(
                 'Path bukti pembayaran belum tersedia.',
@@ -625,7 +612,7 @@ class _ManualProofCard extends ConsumerWidget {
                 height: 160,
                 decoration: BoxDecoration(
                   color: context.appSurfaceElevated,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                 ),
                 child: const Center(child: AppLoadingIndicator()),
               ),
@@ -634,7 +621,7 @@ class _ManualProofCard extends ConsumerWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: context.appSurfaceElevated,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                 ),
                 child: Row(
                   children: [
@@ -659,7 +646,7 @@ class _ManualProofCard extends ConsumerWidget {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: context.appSurfaceElevated,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                     ),
                     child: const Text(
                       'Foto bukti tidak ditemukan di penyimpanan.',
@@ -673,9 +660,9 @@ class _ManualProofCard extends ConsumerWidget {
                   child: Material(
                     key: Key('pv_proof_preview_${item.paymentId}'),
                     color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                       onTap: () => unawaited(
                         showProofZoomDialog(context, imageUrl: url, item: item),
                       ),
@@ -685,7 +672,7 @@ class _ManualProofCard extends ConsumerWidget {
                             url: url,
                             width: double.infinity,
                             height: 170,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                           ),
                           Positioned(
                             right: 8,
@@ -694,7 +681,7 @@ class _ManualProofCard extends ConsumerWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
                                 color: context.appBackground.withValues(alpha: 0.85),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                                 border: Border.all(color: context.appBorder),
                               ),
                               child: const Row(
@@ -709,7 +696,7 @@ class _ManualProofCard extends ConsumerWidget {
                                   Text(
                                     'Perbesar',
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.textPrimary,
                                     ),
@@ -747,14 +734,7 @@ class _ManualProofCard extends ConsumerWidget {
                   style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
                   onPressed: disableActions ? null : onVerify,
                   child: isBusy
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.2,
-                            color: AppColors.primaryLight,
-                          ),
-                        )
+                      ? const AppLoadingIndicator.button(size: 20, strokeWidth: 2.2, color: AppColors.primaryLight)
                       : const Text('VERIFIKASI'),
                 ),
               ),
@@ -802,7 +782,7 @@ class _AmountBreakdown extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: context.appSurfaceElevated,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.tileRadius),
       ),
       child: Row(
         children: [

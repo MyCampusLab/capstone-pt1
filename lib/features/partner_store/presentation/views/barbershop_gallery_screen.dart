@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
@@ -179,7 +180,7 @@ class _BarbershopGalleryScreenState extends ConsumerState<BarbershopGalleryScree
                               margin: const EdgeInsets.only(bottom: 12),
                               decoration: BoxDecoration(
                                 color: AppColors.danger.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                                 border: Border.all(
                                   color: AppColors.danger.withValues(alpha: 0.55),
                                 ),
@@ -286,7 +287,7 @@ class _GalleryGridTile extends StatelessWidget {
         key: Key('bg_tile_${photo.id}'),
         decoration: BoxDecoration(
           color: context.appSurface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
           border: Border.all(color: context.appBorder),
         ),
         clipBehavior: Clip.antiAlias,
@@ -342,15 +343,11 @@ class _GalleryGridTile extends StatelessWidget {
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   onPressed: canMutate && !isDeleting ? onDelete : null,
                   icon: isDeleting
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoadingIndicator.button(size: 16)
                       : const Icon(
                           Icons.delete_outline_rounded,
                           size: 18,
-                          color: Color(0xFFF87171),
+                          color: AppColors.dangerText,
                         ),
                 ),
               ],

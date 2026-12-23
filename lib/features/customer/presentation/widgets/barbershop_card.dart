@@ -109,7 +109,7 @@ class BarbershopCard extends StatelessWidget {
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             color: AppColors.background,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                           ),
                           child: AppStatusBadge(
                             label: shop.isOpen ? 'BUKA' : 'TUTUP',
@@ -151,7 +151,7 @@ class BarbershopCard extends StatelessWidget {
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.background.withValues(alpha: 0.88),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(AppTheme.microRadius),
                               border: Border.all(color: AppColors.border),
                             ),
                             child: Row(
@@ -253,7 +253,7 @@ class BarbershopCard extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.background,
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(AppTheme.microRadius),
                                 border: Border.all(color: AppColors.border),
                               ),
                               child: Text(
@@ -272,7 +272,7 @@ class BarbershopCard extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.primary.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(6),
+                                borderRadius: BorderRadius.circular(AppTheme.microRadius),
                                 border: Border.all(
                                   color: AppColors.primary.withValues(alpha: 0.45),
                                 ),
@@ -403,7 +403,7 @@ class _BarbershopBackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const bg = Color(0xFF1A1714);
+    const bg = AppColors.surface;
     canvas
       ..save()
       ..clipRect(Offset.zero & size)

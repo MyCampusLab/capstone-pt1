@@ -97,7 +97,7 @@ class ActiveTicketBanner extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: AppColors.primary,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(AppTheme.microRadius),
                             ),
                             child: Text(
                               'TIKET',

@@ -285,7 +285,7 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: AppColors.textMuted,
                       ),

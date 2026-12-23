@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 
 class BookingStepperHeader extends StatelessWidget {
@@ -88,7 +89,7 @@ class _StepDot extends StatelessWidget {
                 : Text(
                     '${index + 1}',
                     style: AppTypography.microBadge.copyWith(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: fg,
                       fontFeatures: AppTypography.tabular,
                     ),
@@ -115,7 +116,7 @@ class _StepDot extends StatelessWidget {
     if (onTap == null) return content;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(AppTheme.pillRadius),
       child: content,
     );
   }

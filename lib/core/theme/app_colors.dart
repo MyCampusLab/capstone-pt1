@@ -26,12 +26,20 @@ class AppColors {
   static const Color textMuted = Color(0xFF9C968D);
 
   static const Color success = Color(0xFF10B981);
+  static const Color successSurface = Color(0xFF052E16);
   static const Color warning = Color(0xFFF59E0B);
+  static const Color warningSurface = Color(0xFF451A03);
   static const Color danger = Color(0xFFEF4444);
   static const Color dangerText = Color(0xFFF87171);
+  // Dark red keeps textPrimary (#F7F4EE) at 5.89:1 contrast (WCAG AA >= 4.5:1).
   static const Color dangerSolid = Color(0xFFB91C1C);
   static const Color info = Color(0xFF3B82F6);
   static const Color infoText = Color(0xFF60A5FA);
+
+  // Light-paper QR/QRIS ink tokens (always rendered on Colors.white).
+  static const Color qrInk = Color(0xFF0C0A09);
+  static const Color qrInkMuted = Color(0xFF57534E);
+  static const Color qrDangerInk = Color(0xFF991B1B);
 
   static const Color activeTicketBg = Color(0xFF1E1913);
   static const Color splashBackground = Color(0xFF0B0A09);

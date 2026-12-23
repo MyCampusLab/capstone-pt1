@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -227,7 +228,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                     height: 4,
                     decoration: BoxDecoration(
                       color: context.appBorder,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                     ),
                   ),
                 ),
@@ -263,7 +264,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: context.appSurfaceElevated,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                       border: Border.all(color: context.appBorder),
                     ),
                     child: Text(
@@ -347,7 +348,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                 const SizedBox(height: 8),
                 if (image != null) ...[
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                     child: Image.memory(
                       image.bytes,
                       key: const Key('cr_picked_proof_preview'),
@@ -427,7 +428,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: AppColors.dangerSolid,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     ),
                     child: Text(
                       _inlineError!,
@@ -457,7 +458,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: AppColors.warning.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                             border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
                           ),
                           child: Text(
@@ -482,8 +483,8 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                         key: const Key('cr_reject_btn'),
                         onPressed: () => unawaited(_handleReject()),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFF87171),
-                          side: const BorderSide(color: Color(0xFFF87171)),
+                          foregroundColor: AppColors.dangerText,
+                          side: const BorderSide(color: AppColors.dangerText),
                           minimumSize: const Size(0, 48),
                         ),
                         icon: const Icon(Icons.block_rounded, size: 18),
@@ -596,7 +597,7 @@ Future<void> showRefundProofZoomDialog(
                         fit: BoxFit.contain,
                         width: double.infinity,
                         height: double.infinity,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                         fallbackIcon: Icons.broken_image_outlined,
                       ),
                     ),

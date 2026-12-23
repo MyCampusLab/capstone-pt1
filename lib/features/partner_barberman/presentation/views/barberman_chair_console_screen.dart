@@ -436,7 +436,7 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
                     const SizedBox(height: 12),
                     const _InlineBanner(
                       key: Key('bc_tenant_closed_banner'),
-                      backgroundColor: Color(0xFF451A03),
+                      backgroundColor: AppColors.warningSurface,
                       borderColor: AppColors.warning,
                       icon: Icons.storefront_outlined,
                       text: 'Status toko sedang tutup. Anda tetap dapat menyelesaikan antrean aktif.',
@@ -573,13 +573,13 @@ class _ChairHeaderStrip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
             color: AppColors.primary,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppTheme.microRadius),
           ),
           child: Text(
             console.barber.chairLabel,
             style: TextStyle(
               color: context.appOnAccent,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.4,
             ),
@@ -628,7 +628,7 @@ class _InlineBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.tileRadius),
         border: borderColor == null ? null : Border.all(color: borderColor!),
       ),
       child: Row(
@@ -724,7 +724,7 @@ class _ShiftToggleCard extends StatelessWidget {
                             'Shift terkunci saat sedang melayani pelanggan. Selesaikan layanan terlebih dahulu.',
                             style: AppTypography.helper.copyWith(
                               color: AppColors.primaryLight,
-                              fontSize: 11,
+                              fontSize: 12,
                             ),
                           ),
                         ),
@@ -841,7 +841,7 @@ class _KpiTile extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppTypography.helper.copyWith(
               color: AppColors.textSecondary,
-              fontSize: 11,
+              fontSize: 12,
             ),
           ),
           if (caption != null) ...[
@@ -851,7 +851,7 @@ class _KpiTile extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: AppTypography.helper.copyWith(fontSize: 11),
+              style: AppTypography.helper,
             ),
           ],
         ],
@@ -953,7 +953,7 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                   child: LinearProgressIndicator(
                     key: const Key('bc_progress_bar'),
                     value: clampedProgress,
@@ -970,7 +970,7 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
                     style: AppTypography.helper.copyWith(
                       color: ratio > 1.2 ? AppColors.dangerText : AppColors.warning,
                       fontWeight: FontWeight.w700,
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                   ),
                 ],
@@ -994,11 +994,7 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
               ),
             ),
             icon: isFinishingThis
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const AppLoadingIndicator.button()
                 : const Icon(Icons.check_circle_outline_rounded),
             label: Text(
               isFinishingThis ? 'MENYIMPAN...' : 'SELESAI POTONG',
@@ -1113,11 +1109,7 @@ class _NextGuestHeroCard extends StatelessWidget {
               ),
             ),
             icon: isStartingThis
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const AppLoadingIndicator.button()
                 : const Icon(Icons.play_arrow_rounded),
             label: Text(
               isStartingThis ? 'MEMULAI...' : 'MULAI POTONG',
@@ -1135,11 +1127,7 @@ class _NextGuestHeroCard extends StatelessWidget {
                 onPressed: canCall ? onCall : null,
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                 icon: isCallingThis
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const AppLoadingIndicator.button(size: 16)
                     : const Icon(Icons.campaign_outlined, size: 18),
                 label: Text(_callButtonLabel(item, cooldownLeft, isCallingThis)),
               ),
@@ -1282,11 +1270,7 @@ class _UpcomingQueueCard extends StatelessWidget {
                 onPressed: canCall ? onCall : null,
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                 icon: isCallingThis
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
+                    ? const AppLoadingIndicator.button(size: 16)
                     : const Icon(Icons.campaign_outlined, size: 18),
                 label: Text(_callButtonLabel(item, cooldownLeft, isCallingThis)),
               ),
@@ -1308,11 +1292,7 @@ class _UpcomingQueueCard extends StatelessWidget {
                   onPressed: (console.canOperate && !isBusy) ? onRestore : null,
                   style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                   icon: isRestoringThis
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoadingIndicator.button(size: 16)
                       : const Icon(Icons.replay_rounded, size: 18),
                   label: const Text('Kembalikan ke Antrean'),
                 ),
@@ -1326,11 +1306,7 @@ class _UpcomingQueueCard extends StatelessWidget {
                       minimumSize: const Size(0, 48),
                     ),
                     icon: isStartingThis
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const AppLoadingIndicator.button(size: 16)
                         : const Icon(Icons.play_arrow_rounded, size: 18),
                     label: Text(isStartingThis ? 'Memulai...' : 'Mulai Potong'),
                   ),
@@ -1402,7 +1378,7 @@ class _ServiceAndNoteChips extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppTheme.chipRadius),
               border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
             ),
             child: Text(
@@ -1430,7 +1406,7 @@ class _TicketPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: context.appSurfaceElevated,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppTheme.microRadius),
         border: Border.all(color: context.appBorder),
       ),
       child: Text(
@@ -1458,7 +1434,7 @@ class _MetaChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: context.appBackground,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppTheme.microRadius),
         border: Border.all(color: context.appBorder),
       ),
       child: Text(

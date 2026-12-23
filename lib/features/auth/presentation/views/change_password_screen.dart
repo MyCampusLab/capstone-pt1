@@ -120,13 +120,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     color: AppColors.danger.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     border: Border.all(
-                      color: const Color(0xFFF87171).withValues(alpha: 0.45),
+                      color: AppColors.dangerText.withValues(alpha: 0.45),
                     ),
                   ),
                   child: Text(
                     errorText,
                     style: AppTypography.helper.copyWith(
-                      color: const Color(0xFFF87171),
+                      color: AppColors.dangerText,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

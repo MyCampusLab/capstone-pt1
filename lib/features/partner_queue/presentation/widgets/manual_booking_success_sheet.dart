@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -175,7 +176,7 @@ class _ManualBookingSuccessSheetState extends ConsumerState<_ManualBookingSucces
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                     ),
                     child: QrImageView(
                       key: const Key('mb_success_qris_image'),
@@ -189,7 +190,7 @@ class _ManualBookingSuccessSheetState extends ConsumerState<_ManualBookingSucces
                           child: Text(
                             'QRIS tidak dapat ditampilkan.\nGunakan nominal pas atau Transfer.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Color(0xFF991B1B), fontSize: 12),
+                            style: TextStyle(color: AppColors.qrDangerInk, fontSize: 12),
                           ),
                         ),
                       ),
@@ -209,7 +210,7 @@ class _ManualBookingSuccessSheetState extends ConsumerState<_ManualBookingSucces
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: AppColors.warning.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
                   ),
                   child: const Text(
@@ -224,7 +225,7 @@ class _ManualBookingSuccessSheetState extends ConsumerState<_ManualBookingSucces
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: AppColors.dangerSolid,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                   ),
                   child: Text(
                     _error!,
@@ -243,11 +244,7 @@ class _ManualBookingSuccessSheetState extends ConsumerState<_ManualBookingSucces
                     minimumSize: const Size(0, 48),
                   ),
                   icon: _isMarkingPaid
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoadingIndicator.button()
                       : const Icon(Icons.verified_rounded),
                   label: Text(_isMarkingPaid ? 'Memproses...' : 'Tandai Sudah Lunas'),
                 ),

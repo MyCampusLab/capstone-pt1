@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -11,8 +12,6 @@ import 'package:geges_smartbarber/features/auth/presentation/providers/auth_prov
 import 'package:geges_smartbarber/features/partnership/domain/tenant_application.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/providers/partnership_providers.dart';
 import 'package:go_router/go_router.dart';
-
-const Color _errorSnackBg = Color(0xFFB91C1C);
 
 class TenantRegistrationScreen extends ConsumerStatefulWidget {
   const TenantRegistrationScreen({super.key});
@@ -155,7 +154,7 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
       if (err != null && err != previous?.errorMessage) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(err), backgroundColor: _errorSnackBg));
+          ..showSnackBar(SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid));
         ref.read(partnershipActionProvider.notifier).clearMessages();
       }
     });
@@ -173,7 +172,7 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.appBackground,
         appBar: AppBar(
           title: const Text('Daftar Mitra Barbershop'),
           leading: IconButton(
@@ -198,9 +197,9 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
         bottomNavigationBar: SafeArea(
           child: Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              border: Border(top: BorderSide(color: AppColors.border)),
+            decoration: BoxDecoration(
+              color: context.appSurface,
+              border: Border(top: BorderSide(color: context.appBorder)),
             ),
             child: SizedBox(
               width: double.infinity,
@@ -222,9 +221,9 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
               // 3-step gold header
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(bottom: BorderSide(color: AppColors.border)),
+                decoration: BoxDecoration(
+                  color: context.appSurface,
+                  border: Border(bottom: BorderSide(color: context.appBorder)),
                 ),
                 child: Row(
                   children: [
@@ -238,13 +237,13 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
                               height: 24,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
-                                color: i <= _step ? AppColors.primary : AppColors.surfaceElevated,
+                                color: i <= _step ? AppColors.primary : context.appSurfaceElevated,
                                 shape: BoxShape.circle,
                               ),
                               child: Text(
                                 '${i + 1}',
                                 style: AppTypography.helper.copyWith(
-                                  color: i <= _step ? AppColors.background : AppColors.textMuted,
+                                  color: i <= _step ? context.appOnAccent : AppColors.textMuted,
                                   fontWeight: FontWeight.w800,
                                   fontFeatures: AppTypography.tabular,
                                 ),
@@ -279,7 +278,7 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
                         margin: const EdgeInsets.only(bottom: 14),
                         decoration: BoxDecoration(
                           color: AppColors.danger.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                           border: Border.all(color: AppColors.danger.withValues(alpha: 0.45)),
                         ),
                         child: Text(
@@ -390,7 +389,7 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
                         key: const Key('reg_terms_checkbox'),
                         value: _agreedTerms,
                         activeColor: AppColors.primary,
-                        checkColor: AppColors.background,
+                        checkColor: context.appOnAccent,
                         contentPadding: EdgeInsets.zero,
                         controlAffinity: ListTileControlAffinity.leading,
                         onChanged: (value) => setState(() {

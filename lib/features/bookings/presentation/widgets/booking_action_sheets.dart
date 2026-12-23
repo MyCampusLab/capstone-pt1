@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -27,7 +28,7 @@ Future<bool> showCancelUnpaidDialog(
           onPressed: () => Navigator.of(dialogContext).pop(true),
           style: ElevatedButton.styleFrom(
             minimumSize: const Size(0, 44),
-            backgroundColor: const Color(0xFFB91C1C),
+            backgroundColor: AppColors.dangerSolid,
             foregroundColor: AppColors.textPrimary,
           ),
           child: const Text('Ya, Batalkan'),
@@ -122,7 +123,7 @@ class _RefundRequestFormState extends State<_RefundRequestForm> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
               border: Border.all(color: AppColors.border),
             ),
             child: Column(
@@ -255,7 +256,7 @@ class _BookingRatingFormState extends State<_BookingRatingForm> {
             Text(
               _validationError!,
               textAlign: TextAlign.center,
-              style: AppTypography.helper.copyWith(color: const Color(0xFFFCA5A5)),
+              style: AppTypography.helper.copyWith(color: AppColors.dangerText),
             ),
           const SizedBox(height: 12),
           TextField(

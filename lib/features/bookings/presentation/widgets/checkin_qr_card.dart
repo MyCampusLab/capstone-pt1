@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -82,7 +83,7 @@ class CheckInQrCard extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColors.danger.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                 border: Border.all(color: AppColors.danger.withValues(alpha: 0.45)),
               ),
               child: const Text(
@@ -97,7 +98,7 @@ class CheckInQrCard extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -109,11 +110,11 @@ class CheckInQrCard extends StatelessWidget {
                       backgroundColor: Colors.white,
                       eyeStyle: const QrEyeStyle(
                         eyeShape: QrEyeShape.square,
-                        color: Color(0xFF0C0A09),
+                        color: AppColors.qrInk,
                       ),
                       dataModuleStyle: const QrDataModuleStyle(
                         dataModuleShape: QrDataModuleShape.square,
-                        color: Color(0xFF0C0A09),
+                        color: AppColors.qrInk,
                       ),
                       errorStateBuilder: (_, __) => const SizedBox(
                         width: 180,
@@ -125,7 +126,7 @@ class CheckInQrCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF991B1B),
+                              color: AppColors.qrDangerInk,
                             ),
                           ),
                         ),
@@ -135,9 +136,9 @@ class CheckInQrCard extends StatelessWidget {
                     Text(
                       'Check-in ${formatTimeWib(booking.estimatedStartTime.subtract(const Duration(minutes: 10)))}',
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1C1917),
+                        color: AppColors.qrInk,
                         fontFeatures: AppTypography.tabular,
                       ),
                     ),
@@ -150,7 +151,7 @@ class CheckInQrCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: _toneBg(phaseTone),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.tileRadius),
               border: Border.all(color: _toneBorder(phaseTone)),
             ),
             child: Row(
@@ -175,10 +176,10 @@ class CheckInQrCard extends StatelessWidget {
   }
 
   Color _toneFg(AppBadgeTone tone) => switch (tone) {
-        AppBadgeTone.success => const Color(0xFF6EE7B7),
-        AppBadgeTone.warning => const Color(0xFFFCD34D),
-        AppBadgeTone.danger => const Color(0xFFFCA5A5),
-        AppBadgeTone.info => const Color(0xFF93C5FD),
+        AppBadgeTone.success => AppColors.success,
+        AppBadgeTone.warning => AppColors.warning,
+        AppBadgeTone.danger => AppColors.dangerText,
+        AppBadgeTone.info => AppColors.infoText,
         _ => AppColors.primaryLight,
       };
 

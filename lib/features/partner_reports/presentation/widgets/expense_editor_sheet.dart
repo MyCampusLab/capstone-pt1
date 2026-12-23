@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -169,7 +170,7 @@ class _ExpenseEditorSheetBodyState extends ConsumerState<_ExpenseEditorSheetBody
                     height: 4,
                     decoration: BoxDecoration(
                       color: context.appBorder,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                     ),
                   ),
                 ),
@@ -236,7 +237,7 @@ class _ExpenseEditorSheetBodyState extends ConsumerState<_ExpenseEditorSheetBody
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: AppColors.dangerSolid,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     ),
                     child: Text(
                       _inlineError!,

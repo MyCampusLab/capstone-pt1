@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/super_admin/domain/super_admin_models.dart';
@@ -77,7 +78,7 @@ class _TenantHealthTabState extends State<TenantHealthTab> {
                   key: const Key('sa_kpi_suspended_tenants'),
                   label: 'Disuspend',
                   value: '${widget.kpis.suspendedTenants}',
-                  accent: const Color(0xFFF87171),
+                  accent: AppColors.dangerText,
                 ),
               ),
             ],
@@ -153,7 +154,7 @@ class _TenantKpiTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.helper.copyWith(color: AppColors.textSecondary, fontSize: 11),
+            style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -199,7 +200,7 @@ class _TenantCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: context.appBackground,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppTheme.chipRadius),
                   border: Border.all(color: context.appBorder),
                 ),
                 child: Text(
@@ -207,7 +208,7 @@ class _TenantCard extends StatelessWidget {
                   style: AppTypography.helper.copyWith(
                     color: tenant.hasQris ? AppColors.success : AppColors.warning,
                     fontWeight: FontWeight.w700,
-                    fontSize: 11,
+                    fontSize: 12,
                   ),
                 ),
               ),
@@ -220,13 +221,13 @@ class _TenantCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
               color: context.appBackground,
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppTheme.microRadius),
             ),
             child: Text(
               tenant.slug,
               style: const TextStyle(
                 fontFamily: AppTypography.monoFamily,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primaryLight,
               ),
@@ -262,7 +263,7 @@ class _TenantCard extends StatelessWidget {
                 tenant.isActive ? 'Status Toko Aktif' : 'Status Toko Disuspend',
                 style: AppTypography.body.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: tenant.isActive ? AppColors.success : const Color(0xFFF87171),
+                  color: tenant.isActive ? AppColors.success : AppColors.dangerText,
                 ),
               ),
               value: tenant.isActive,

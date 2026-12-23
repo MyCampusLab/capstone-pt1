@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -254,7 +255,7 @@ class _RequestTabList extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                       border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
                     ),
                     child: Text(
@@ -293,7 +294,7 @@ class _PendingCancellationCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: AppColors.warning.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
                   ),
                   child: Text(
@@ -356,11 +357,7 @@ class _PendingCancellationCard extends StatelessWidget {
               onPressed: isBusy ? null : onReview,
               style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
               icon: isBusy
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const AppLoadingIndicator.button(size: 16)
                   : const Icon(Icons.rate_review_outlined, size: 18),
               label: Text(isBusy ? 'Memproses...' : 'Tinjau & Proses'),
             ),
@@ -435,11 +432,7 @@ class _HistoryCancellationCard extends StatelessWidget {
               onPressed: (isLoadingProof || disableProofButtons) ? null : onViewProof,
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
               icon: isLoadingProof
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const AppLoadingIndicator.button(size: 16)
                   : const Icon(Icons.image_search_rounded, size: 18),
               label: Text(isLoadingProof ? 'Memuat Bukti...' : 'Lihat Bukti Refund'),
             ),

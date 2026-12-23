@@ -27,16 +27,16 @@ class SpecialOrdersScreen extends ConsumerWidget {
     final appsAsync = ref.watch(myApplicationsStreamProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text('Status Kemitraan'),
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.border)),
+          decoration: BoxDecoration(
+            color: context.appSurface,
+            border: Border(top: BorderSide(color: context.appBorder)),
           ),
           child: SizedBox(
             width: double.infinity,
@@ -59,7 +59,7 @@ class SpecialOrdersScreen extends ConsumerWidget {
           ),
           data: (apps) => RefreshIndicator(
             color: AppColors.primary,
-            backgroundColor: AppColors.surfaceElevated,
+            backgroundColor: context.appSurfaceElevated,
             onRefresh: () async {
               ref.invalidate(myApplicationsStreamProvider);
               await ref

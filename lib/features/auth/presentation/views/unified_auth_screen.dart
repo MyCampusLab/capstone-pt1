@@ -537,11 +537,11 @@ class _ModeTabs extends StatelessWidget {
           selected: selected,
           child: Material(
             color: selected ? AppColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
             child: InkWell(
               key: key,
               onTap: () => onChanged(target),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppTheme.controlRadius),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
@@ -618,7 +618,7 @@ class _StatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isError ? const Color(0xFFF87171) : AppColors.success;
+    final color = isError ? AppColors.dangerText : AppColors.success;
     final bg = (isError ? AppColors.danger : AppColors.success).withValues(alpha: 0.12);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

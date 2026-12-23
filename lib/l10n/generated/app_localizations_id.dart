@@ -166,7 +166,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get paymentSuccessDesc =>
-      'Terima kasih! Pembayaran Anda telah kami terima dan pesanan Anda sedang diproses.';
+      'Terima kasih! Pembayaran kamu sudah kami terima dan pesananmu sedang diproses.';
 
   @override
   String get backToHome => 'Kembali ke Beranda';
@@ -291,13 +291,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get troubleshootContent =>
-      'Jika Anda melihat pesan reCAPTCHA atau Developer Error, periksa langkah-langkah berikut:\n- Pastikan SHA-1 debug/release ditambahkan ke Firebase Console\n- Ganti google-services.json bila diperlukan dan rebuild aplikasi\n- Untuk masalah reCAPTCHA, coba login dengan email/password sebagai fallback\n- App Check dapat diabaikan pada development atau dikonfigurasi untuk production';
+      'Jika muncul error Google Sign-In atau Developer Error, periksa langkah berikut:\n- Pastikan SHA-1 debug/release sudah terdaftar di OAuth Android Client\n- Periksa konfigurasi google-services.json bila diperlukan lalu rebuild aplikasi\n- Sebagai fallback, masuk menggunakan email dan kata sandi';
 
   @override
   String get btnClose => 'Tutup';
 
   @override
-  String get shopClosed => 'TUTUP / CLOSED';
+  String get shopClosed => 'Tutup';
 
   @override
   String noResultsFor(String query) {
@@ -351,7 +351,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get invalidEmail => 'Email tidak valid';
 
   @override
-  String get saveChangesBtn => 'SIMPAN PERUBAHAN';
+  String get saveChangesBtn => 'Simpan Perubahan';
 
   @override
   String errPickImage(String error) {
@@ -535,10 +535,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get totalEst => 'Total Estimasi';
 
   @override
-  String get btnNext => 'LANJUT';
+  String get btnNext => 'Lanjut';
 
   @override
-  String get btnBookNow => 'BOOK NOW';
+  String get btnBookNow => 'Pesan Sekarang';
 
   @override
   String get confirmBookingTitle => 'Konfirmasi Booking';
@@ -683,7 +683,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Bukti diterima. Admin sedang memverifikasi data Anda.';
 
   @override
-  String get btnResumePayment => 'LANJUTKAN PEMBAYARAN';
+  String get btnResumePayment => 'Lanjutkan Pembayaran';
 
   @override
   String get registrationIncompleteTitle => 'Pendaftaran Belum Selesai';
@@ -757,7 +757,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Gunakan akun ini untuk login ke Aplikasi Admin:';
 
   @override
-  String get btnLogoutLoginAdmin => 'LOGOUT & LOGIN SEBAGAI ADMIN';
+  String get btnLogoutLoginAdmin => 'Keluar & Masuk sebagai Admin';
 
   @override
   String get contactAdmin => 'Hubungi Admin';
@@ -785,7 +785,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get viewRefundProof => 'Lihat Bukti Refund';
 
   @override
-  String get btnPayNow => 'BAYAR SEKARANG';
+  String get btnPayNow => 'Bayar Sekarang';
 
   @override
   String get contactSupport => 'Hubungi Bantuan / Komplain';
@@ -816,11 +816,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileChooseLanguage => 'Pilih Bahasa';
 
   @override
-  String get profilePartnerPromoTitle => 'Daftarkan Barbershop Anda';
+  String get profilePartnerPromoTitle => 'Daftarkan Barbershop Kamu';
 
   @override
   String get profilePartnerPromoDesc =>
-      'Digitalisasi antrean & QRIS toko Anda gratis sebagai mitra UMKM.';
+      'Digitalisasi antrean & QRIS tokomu gratis sebagai mitra UMKM.';
 
   @override
   String get profileMenuQueueHistory => 'Riwayat Antrean';
@@ -836,7 +836,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profileSignOutBody =>
-      'Anda perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.';
+      'Kamu perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.';
 
   @override
   String get profileSignOutAction => 'Keluar';

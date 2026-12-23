@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
@@ -385,7 +386,7 @@ class _InactiveTenantWarning extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.danger.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppTheme.tileRadius),
           border: Border.all(color: AppColors.danger.withValues(alpha: 0.55)),
         ),
         child: Text(
@@ -431,18 +432,14 @@ class _MassOffSummaryCard extends StatelessWidget {
               key: const Key('bm_mass_off_btn'),
               onPressed: enabled ? onMassOff : null,
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFFF87171),
+                foregroundColor: AppColors.dangerText,
                 side: BorderSide(
-                  color: enabled ? const Color(0xFFF87171) : context.appBorder,
+                  color: enabled ? AppColors.dangerText : context.appBorder,
                 ),
                 minimumSize: const Size(0, 48),
               ),
               icon: isBusy
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const AppLoadingIndicator.button(size: 16)
                   : const Icon(Icons.beach_access_outlined, size: 18),
               label: const Text('Libur Massal'),
             ),
@@ -624,20 +621,16 @@ class _BarberCard extends StatelessWidget {
                   key: Key('bm_deactivate_btn_${barber.id}'),
                   onPressed: canMutate && barber.canDeactivate && !isBusy ? onDeactivate : null,
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFF87171),
+                    foregroundColor: AppColors.dangerText,
                     side: BorderSide(
                       color: canMutate && barber.canDeactivate
-                          ? const Color(0xFFF87171)
+                          ? AppColors.dangerText
                           : context.appBorder,
                     ),
                     minimumSize: const Size(0, 48),
                   ),
                   icon: isBusy
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoadingIndicator.button(size: 16)
                       : const Icon(Icons.person_off_outlined, size: 18),
                   label: const Text('Nonaktifkan'),
                 ),
@@ -651,11 +644,7 @@ class _BarberCard extends StatelessWidget {
                     minimumSize: const Size(0, 48),
                   ),
                   icon: isBusy
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoadingIndicator.button(size: 16)
                       : const Icon(Icons.restore_rounded, size: 18),
                   label: const Text('Aktifkan Kembali'),
                 ),

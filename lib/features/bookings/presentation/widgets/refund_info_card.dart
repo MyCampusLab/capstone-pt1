@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -127,10 +128,10 @@ class RefundInfoCard extends StatelessWidget {
               label: 'Buka pratinjau bukti pengembalian dana',
               child: InkWell(
                 key: const Key('booking_refund_proof_thumb'),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                 onTap: () => _openProofZoom(context, proofUrl),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                   child: AppNetworkImage(
                     url: proofUrl,
                     height: 160,

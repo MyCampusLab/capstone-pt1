@@ -289,13 +289,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get troubleshootContent =>
-      'If you see a reCAPTCHA or Developer Error message, check the following steps:\n- Ensure SHA-1 debug/release is added to Firebase Console\n- Replace google-services.json if necessary and rebuild the app\n- For reCAPTCHA issues, try logging in with email/password as fallback\n- App Check can be ignored in development or configured for production';
+      'If you see a Google Sign-In or Developer Error message, check these steps:\n- Ensure debug/release SHA-1 is registered in your Android OAuth client\n- Update google-services.json if needed and rebuild the app\n- As a fallback, sign in with email and password';
 
   @override
   String get btnClose => 'Close';
 
   @override
-  String get shopClosed => 'CLOSED';
+  String get shopClosed => 'Closed';
 
   @override
   String noResultsFor(String query) {
@@ -348,7 +348,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidEmail => 'Invalid email';
 
   @override
-  String get saveChangesBtn => 'SAVE CHANGES';
+  String get saveChangesBtn => 'Save Changes';
 
   @override
   String errPickImage(String error) {
@@ -530,10 +530,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalEst => 'Total Estimate';
 
   @override
-  String get btnNext => 'NEXT';
+  String get btnNext => 'Next';
 
   @override
-  String get btnBookNow => 'BOOK NOW';
+  String get btnBookNow => 'Book Now';
 
   @override
   String get confirmBookingTitle => 'Confirm Booking';
@@ -679,7 +679,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Proof received. Admin is verifying your data.';
 
   @override
-  String get btnResumePayment => 'RESUME PAYMENT';
+  String get btnResumePayment => 'Resume Payment';
 
   @override
   String get registrationIncompleteTitle => 'Registration Incomplete';
@@ -752,7 +752,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminAccountDesc => 'Use this account to log in to the Admin App:';
 
   @override
-  String get btnLogoutLoginAdmin => 'LOGOUT & LOGIN AS ADMIN';
+  String get btnLogoutLoginAdmin => 'Sign Out & Sign In as Admin';
 
   @override
   String get contactAdmin => 'Contact Admin';
@@ -780,7 +780,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewRefundProof => 'View Refund Proof';
 
   @override
-  String get btnPayNow => 'PAY NOW';
+  String get btnPayNow => 'Pay Now';
 
   @override
   String get contactSupport => 'Contact Help / Complaint';

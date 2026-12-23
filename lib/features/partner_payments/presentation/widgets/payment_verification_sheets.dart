@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -75,7 +76,7 @@ Future<void> showProofZoomDialog(
                       fit: BoxFit.contain,
                       width: double.infinity,
                       height: double.infinity,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                     ),
                   ),
                 ),
@@ -118,7 +119,7 @@ Future<bool> showVerifyPaymentDialog(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: context.appSurface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(AppTheme.tileRadius),
               border: Border.all(color: context.appBorder),
             ),
             child: Column(
@@ -372,7 +373,7 @@ class _ReconcileSheetBodyState extends State<_ReconcileSheetBody> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppColors.warning.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                   border: Border.all(color: AppColors.warning.withValues(alpha: 0.5)),
                 ),
                 child: Row(
@@ -453,14 +454,14 @@ class _CandidateTile extends StatelessWidget {
       child: Material(
         key: Key('pv_candidate_${item.reservationId}'),
         color: selected ? context.appHighlightSurface : context.appSurface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
               border: Border.all(
                 color: selected ? AppColors.primary : context.appBorder,
                 width: selected ? 1.5 : 1,

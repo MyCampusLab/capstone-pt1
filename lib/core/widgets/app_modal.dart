@@ -62,7 +62,7 @@ Future<T?> showAppBottomSheet<T>({
               height: 4,
               decoration: BoxDecoration(
                 color: sheetContext.appBorder,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppTheme.pillRadius),
               ),
             ),
             const SizedBox(height: 16),

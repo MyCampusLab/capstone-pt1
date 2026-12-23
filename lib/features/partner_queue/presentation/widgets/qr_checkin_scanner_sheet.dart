@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -123,7 +124,7 @@ class _QrCheckInScannerSheetState extends ConsumerState<QrCheckInScannerSheet> {
     final customBuilder = widget.scannerBuilder;
     if (customBuilder != null) {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
         child: SizedBox(
           height: 220,
           width: double.infinity,
@@ -139,7 +140,7 @@ class _QrCheckInScannerSheetState extends ConsumerState<QrCheckInScannerSheet> {
     if (controller == null) return const SizedBox.shrink();
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
       child: SizedBox(
         height: 240,
         width: double.infinity,
@@ -225,7 +226,7 @@ class _QrCheckInScannerSheetState extends ConsumerState<QrCheckInScannerSheet> {
                 height: 4,
                 decoration: BoxDecoration(
                   color: context.appBorder,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                 ),
               ),
             ),
@@ -256,7 +257,7 @@ class _QrCheckInScannerSheetState extends ConsumerState<QrCheckInScannerSheet> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.success.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                   border: Border.all(color: AppColors.success.withValues(alpha: 0.55)),
                 ),
                 child: Column(
@@ -341,7 +342,7 @@ class _QrCheckInScannerSheetState extends ConsumerState<QrCheckInScannerSheet> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppColors.dangerSolid,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                   ),
                   child: Row(
                     children: [
@@ -415,7 +416,7 @@ class _CameraOverlayButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: context.appBackground.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppTheme.pillRadius),
         child: IconButton(
           tooltip: tooltip,
           onPressed: onPressed,

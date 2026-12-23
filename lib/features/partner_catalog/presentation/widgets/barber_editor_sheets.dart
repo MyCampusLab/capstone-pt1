@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -296,7 +297,7 @@ class _BarberFormSheetBodyState extends ConsumerState<_BarberFormSheetBody> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: context.appBorder,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                     ),
                   ),
                 ),
@@ -622,7 +623,7 @@ class _BarberFormSheetBodyState extends ConsumerState<_BarberFormSheetBody> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: AppColors.dangerSolid,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     ),
                     child: Text(
                       _inlineError!,
@@ -804,7 +805,7 @@ class _BarberScheduleSheetBodyState extends ConsumerState<_BarberScheduleSheetBo
                     height: 4,
                     decoration: BoxDecoration(
                       color: context.appBorder,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                     ),
                   ),
                 ),
@@ -881,7 +882,7 @@ class _BarberScheduleSheetBodyState extends ConsumerState<_BarberScheduleSheetBo
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
                             color: context.appSurfaceElevated,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                             border: Border.all(color: context.appBorder),
                           ),
                           child: Row(
@@ -922,7 +923,7 @@ class _BarberScheduleSheetBodyState extends ConsumerState<_BarberScheduleSheetBo
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                       border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
                     ),
                     child: Text(
@@ -939,7 +940,7 @@ class _BarberScheduleSheetBodyState extends ConsumerState<_BarberScheduleSheetBo
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: AppColors.dangerSolid,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     ),
                     child: Text(
                       _inlineError!,
@@ -1083,7 +1084,7 @@ class _BarberPricesSheetBodyState extends ConsumerState<_BarberPricesSheetBody> 
                     height: 4,
                     decoration: BoxDecoration(
                       color: context.appBorder,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                     ),
                   ),
                 ),
@@ -1171,7 +1172,7 @@ class _BarberPricesSheetBodyState extends ConsumerState<_BarberPricesSheetBody> 
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: context.appSurfaceElevated,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                       border: Border.all(color: context.appBorder),
                     ),
                     child: Column(
@@ -1218,7 +1219,7 @@ class _BarberPricesSheetBodyState extends ConsumerState<_BarberPricesSheetBody> 
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: AppColors.dangerSolid,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     ),
                     child: Text(
                       _inlineError!,

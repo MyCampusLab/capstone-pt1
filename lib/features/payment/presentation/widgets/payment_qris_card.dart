@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -60,7 +61,7 @@ class PaymentQrisCard extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColors.warning.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                 border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
               ),
               child: Row(
@@ -90,7 +91,7 @@ class PaymentQrisCard extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -103,16 +104,16 @@ class PaymentQrisCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF1C1917),
+                          color: AppColors.qrInk,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Tiket ${session.ticketNumber}',
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF57534E),
+                          color: AppColors.qrInkMuted,
                           fontFeatures: AppTypography.tabular,
                         ),
                       ),
@@ -123,11 +124,11 @@ class PaymentQrisCard extends StatelessWidget {
                         backgroundColor: Colors.white,
                         eyeStyle: const QrEyeStyle(
                           eyeShape: QrEyeShape.square,
-                          color: Color(0xFF0C0A09),
+                          color: AppColors.qrInk,
                         ),
                         dataModuleStyle: const QrDataModuleStyle(
                           dataModuleShape: QrDataModuleShape.square,
-                          color: Color(0xFF0C0A09),
+                          color: AppColors.qrInk,
                         ),
                         errorStateBuilder: (_, __) => const SizedBox(
                           width: 180,
@@ -139,7 +140,7 @@ class PaymentQrisCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF991B1B),
+                                color: AppColors.qrDangerInk,
                               ),
                             ),
                           ),
@@ -151,7 +152,7 @@ class PaymentQrisCard extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF0C0A09),
+                          color: AppColors.qrInk,
                           fontFeatures: AppTypography.tabular,
                         ),
                       ),
@@ -169,11 +170,7 @@ class PaymentQrisCard extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: isSavingQr ? null : onSaveQrImage,
                   icon: isSavingQr
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const AppLoadingIndicator.button(size: 16)
                       : const Icon(Icons.download_rounded, size: 18),
                   label: Text(isSavingQr ? 'Menyimpan...' : 'Simpan Gambar QRIS'),
                 ),

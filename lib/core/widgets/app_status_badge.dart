@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 
 enum AppBadgeTone {
@@ -71,7 +72,9 @@ class AppStatusBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(compact ? 8 : 20),
+        borderRadius: BorderRadius.circular(
+          compact ? AppTheme.chipRadius : AppTheme.pillRadius,
+        ),
         border: Border.all(color: border),
       ),
       child: Row(

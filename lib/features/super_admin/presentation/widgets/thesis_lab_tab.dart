@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/super_admin/domain/super_admin_models.dart';
@@ -288,14 +289,7 @@ class _ThesisLabContent extends StatelessWidget {
                 minimumSize: const Size(180, 48),
               ),
               icon: isExportingCsv
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.textSecondary,
-                      ),
-                    )
+                  ? const AppLoadingIndicator.button(size: 16, color: AppColors.textSecondary)
                   : const Icon(Icons.download_rounded, size: 18),
               label: Text(
                 isExportingCsv ? 'Menyiapkan...' : 'Ekspor CSV Bab 4',
@@ -310,14 +304,7 @@ class _ThesisLabContent extends StatelessWidget {
                 minimumSize: const Size(120, 48),
               ),
               icon: isCopyingCsv
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.textSecondary,
-                      ),
-                    )
+                  ? const AppLoadingIndicator.button(size: 16, color: AppColors.textSecondary)
                   : const Icon(Icons.copy_rounded, size: 18),
               label: const Text('Salin CSV'),
             ),
@@ -341,7 +328,7 @@ class _ThesisLabContent extends StatelessWidget {
                     ts.tenantSlug,
                     style: const TextStyle(
                       fontFamily: AppTypography.monoFamily,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textMuted,
                     ),
@@ -397,13 +384,13 @@ class _ThesisPassBanner extends StatelessWidget {
       icon = Icons.science_outlined;
       text = 'BELUM ADA SAMPEL SELESAI — Lakukan pengujian layanan untuk menghitung MAE & MAPE.';
     } else if (accuracy.passesThesisTarget) {
-      bg = const Color(0xFF052E16);
+      bg = AppColors.successSurface;
       border = AppColors.success;
       fg = AppColors.success;
       icon = Icons.verified_rounded;
       text = 'LULUS TARGET SKRIPSI — MAE < 4.0 mnt & MAPE < 15.0% tercapai.';
     } else {
-      bg = const Color(0xFF451A03);
+      bg = AppColors.warningSurface;
       border = AppColors.warning;
       fg = AppColors.warning;
       icon = Icons.tune_rounded;
@@ -415,7 +402,7 @@ class _ThesisPassBanner extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.tileRadius),
         border: Border.all(color: border),
       ),
       child: Row(
@@ -459,7 +446,7 @@ class _LabMetricCard extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.helper.copyWith(color: AppColors.textSecondary, fontSize: 11),
+            style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 4),
           FittedBox(
@@ -479,7 +466,7 @@ class _LabMetricCard extends StatelessWidget {
             sublabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.helper.copyWith(fontSize: 11),
+            style: AppTypography.helper,
           ),
         ],
       ),
@@ -504,7 +491,7 @@ class _VariancePill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: context.appBackground,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
         border: Border.all(color: accent.withValues(alpha: 0.45)),
       ),
       child: Column(
@@ -512,13 +499,13 @@ class _VariancePill extends StatelessWidget {
         children: [
           Text(
             title,
-            style: AppTypography.helper.copyWith(color: accent, fontWeight: FontWeight.w700, fontSize: 11),
+            style: AppTypography.helper.copyWith(color: accent, fontWeight: FontWeight.w700),
           ),
           Text(
             'σ² ${bucket.varianceMinutesSq.toStringAsFixed(1)} · ${bucket.totalCuts} potong',
             style: AppTypography.helper.copyWith(
               color: AppColors.textSecondary,
-              fontSize: 11,
+              fontSize: 12,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -568,7 +555,7 @@ class _BarberWorkloadBar extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         ClipRRect(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppTheme.pillRadius),
           child: LinearProgressIndicator(
             value: ratio,
             minHeight: 8,
@@ -594,7 +581,7 @@ class _StatMini extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTypography.helper.copyWith(fontSize: 11)),
+        Text(label, style: AppTypography.helper),
         Text(
           value,
           style: AppTypography.body.copyWith(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -126,14 +127,14 @@ class NotificationsScreen extends ConsumerWidget {
                       return Material(
                         key: Key('notification_item_${item.id}'),
                         color: item.isRead ? AppColors.surface : AppColors.activeTicketBg,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
                           onTap: () => unawaited(_onTapItem(context, ref, item)),
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(AppTheme.cardRadius),
                               border: Border.all(
                                 color: item.isRead
                                     ? AppColors.border
@@ -148,7 +149,7 @@ class NotificationsScreen extends ConsumerWidget {
                                   height: 40,
                                   decoration: BoxDecoration(
                                     color: color.withValues(alpha: 0.14),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                                   ),
                                   child: Icon(icon, color: color, size: 20),
                                 ),

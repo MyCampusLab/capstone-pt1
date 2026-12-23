@@ -50,7 +50,7 @@ class AppFileUploadCard extends StatelessWidget {
                     height: 40,
                     decoration: BoxDecoration(
                       color: context.appSurfaceElevated,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     ),
                     child: Icon(
                       isLocked
@@ -81,7 +81,7 @@ class AppFileUploadCard extends StatelessWidget {
               if (uploadProgress != null && uploadProgress!.isFinite) ...[
                 const SizedBox(height: 12),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppTheme.microRadius),
                   child: LinearProgressIndicator(
                     value: uploadProgress!.clamp(0.0, 1.0),
                     minHeight: 6,

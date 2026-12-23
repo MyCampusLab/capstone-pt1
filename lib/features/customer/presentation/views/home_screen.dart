@@ -201,7 +201,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 constraints: const BoxConstraints(minWidth: 20),
                                 decoration: BoxDecoration(
                                   color: AppColors.dangerSolid,
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                                   border: Border.all(
                                     color: AppColors.background,
                                     width: 1.5,

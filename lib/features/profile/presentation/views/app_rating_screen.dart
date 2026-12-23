@@ -7,8 +7,6 @@ import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/profile/presentation/providers/profile_providers.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class AppRatingScreen extends ConsumerStatefulWidget {
   const AppRatingScreen({super.key});
 
@@ -47,7 +45,7 @@ class _AppRatingScreenState extends ConsumerState<AppRatingScreen> {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(content: Text(err), backgroundColor: _errorSnackBg),
+            SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid),
           );
         ref.read(profileActionProvider.notifier).clearMessages();
       }

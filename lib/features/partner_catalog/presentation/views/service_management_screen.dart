@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
@@ -309,7 +310,7 @@ class _ServiceTabList extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppColors.danger.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                   border: Border.all(color: AppColors.danger.withValues(alpha: 0.55)),
                 ),
                 child: Text(
@@ -464,18 +465,14 @@ class _ServiceCard extends StatelessWidget {
                     key: Key('sm_archive_btn_${service.id}'),
                     onPressed: canArchive ? onArchive : null,
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFF87171),
+                      foregroundColor: AppColors.dangerText,
                       side: BorderSide(
-                        color: canArchive ? const Color(0xFFF87171) : context.appBorder,
+                        color: canArchive ? AppColors.dangerText : context.appBorder,
                       ),
                       minimumSize: const Size(0, 48),
                     ),
                     icon: isBusy
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const AppLoadingIndicator.button(size: 16)
                         : const Icon(Icons.archive_outlined, size: 18),
                     label: const Text('Arsipkan'),
                   )
@@ -489,11 +486,7 @@ class _ServiceCard extends StatelessWidget {
                       minimumSize: const Size(0, 48),
                     ),
                     icon: isBusy
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const AppLoadingIndicator.button(size: 16)
                         : const Icon(Icons.unarchive_outlined, size: 18),
                     label: const Text('Aktifkan'),
                   ),

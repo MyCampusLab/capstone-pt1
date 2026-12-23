@@ -148,7 +148,7 @@ class BarbershopDetailScreen extends ConsumerWidget {
                                 ? Icons.favorite_rounded
                                 : Icons.favorite_border_rounded,
                             color: isFavorite
-                                ? const Color(0xFFF87171)
+                                ? AppColors.dangerText
                                 : AppColors.textPrimary,
                             size: 20,
                           ),
@@ -193,7 +193,7 @@ class BarbershopDetailScreen extends ConsumerWidget {
                               DecoratedBox(
                                 decoration: BoxDecoration(
                                   color: AppColors.background,
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                                 ),
                                 child: AppStatusBadge(
                                   label: shop.isOpen ? 'BUKA' : 'TUTUP',
@@ -475,7 +475,7 @@ class _AboutTab extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceElevated,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppTheme.chipRadius),
                         border: Border.all(color: AppColors.border),
                       ),
                       child: Text(
@@ -510,7 +510,7 @@ class _AboutTab extends StatelessWidget {
                         child: InkWell(
                           key: Key('detail_social_${action.label.toLowerCase()}'),
                           onTap: () => onLaunchUri(action.uri),
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -577,7 +577,7 @@ class _WeekdayRow extends StatelessWidget {
       decoration: isToday
           ? BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppTheme.chipRadius),
               border: Border.all(color: AppColors.primary.withValues(alpha: 0.35)),
             )
           : null,
@@ -705,7 +705,7 @@ class _ServicesTab extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppTheme.chipRadius),
                           border: Border.all(color: AppColors.border),
                         ),
                         child: Text(
@@ -733,7 +733,7 @@ class _ServicesTab extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.warning.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(AppTheme.chipRadius),
                         border: Border.all(
                           color: AppColors.warning.withValues(alpha: 0.4),
                         ),
@@ -812,7 +812,7 @@ class _AlbumTab extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: AppColors.surface.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTheme.tileRadius),
                       border: Border.all(color: AppColors.border),
                     ),
                     child: Text(

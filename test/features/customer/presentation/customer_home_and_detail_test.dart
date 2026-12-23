@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -908,5 +909,65 @@ void main() {
       expect(booked, 1);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'CustomerShellScreen dock stays overflow-free at 320x640 with 1.4x textScale and updates selected Semantics',
+      (tester) async {
+        tester.view.physicalSize = const Size(320, 640);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+        addTearDown(() {
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          _buildApp(
+            authRepo: authRepo,
+            discoveryRepo: discoveryRepo,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final handle = tester.ensureSemantics();
+        try {
+          final dock = find.byKey(const Key('customer_nav_dock'));
+          final homeItem = find.descendant(of: dock, matching: find.text('Beranda'));
+          final queueItem = find.descendant(of: dock, matching: find.text('Antrean'));
+          final profileItem = find.descendant(of: dock, matching: find.text('Profil'));
+
+          expect(
+            tester.getSemantics(homeItem).flagsCollection.isSelected,
+            Tristate.isTrue,
+          );
+          expect(
+            tester.getSemantics(queueItem).flagsCollection.isSelected,
+            Tristate.isFalse,
+          );
+
+          await tester.tap(queueItem);
+          await tester.pumpAndSettle();
+          expect(
+            tester.getSemantics(homeItem).flagsCollection.isSelected,
+            Tristate.isFalse,
+          );
+          expect(
+            tester.getSemantics(queueItem).flagsCollection.isSelected,
+            Tristate.isTrue,
+          );
+
+          await tester.tap(profileItem);
+          await tester.pumpAndSettle();
+          expect(
+            tester.getSemantics(profileItem).flagsCollection.isSelected,
+            Tristate.isTrue,
+          );
+        } finally {
+          handle.dispose();
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

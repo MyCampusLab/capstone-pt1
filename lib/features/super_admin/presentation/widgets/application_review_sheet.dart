@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -216,7 +217,7 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: context.appBorder,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                     ),
                   ),
                 ),
@@ -244,8 +245,8 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                     padding: const EdgeInsets.all(10),
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFB91C1C),
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppColors.dangerSolid,
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                     ),
                     child: Text(
                       _inlineError!,
@@ -340,7 +341,7 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                         key: const Key('sa_reject_app_btn'),
                         onPressed: _reject,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFB91C1C),
+                          backgroundColor: AppColors.dangerSolid,
                           foregroundColor: AppColors.textPrimary,
                           minimumSize: const Size(120, 48),
                         ),
@@ -458,7 +459,7 @@ class _KycDocPreview extends StatelessWidget {
                     children: [
                       Text(
                         'Gagal memuat dokumen KYC.',
-                        style: AppTypography.helper.copyWith(color: const Color(0xFFF87171)),
+                        style: AppTypography.helper.copyWith(color: AppColors.dangerText),
                       ),
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
@@ -508,7 +509,7 @@ class _KycDocPreview extends StatelessWidget {
                     GestureDetector(
                       onTap: () => unawaited(onOpenZoom(title, signedUrl)),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
                         child: SizedBox(
                           height: 180,
                           width: double.infinity,
@@ -527,9 +528,9 @@ class _KycDocPreview extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    const Text(
                       'Ketuk gambar untuk membuka tampilan zoom penuh.',
-                      style: AppTypography.helper.copyWith(fontSize: 11),
+                      style: AppTypography.helper,
                     ),
                   ],
                 );

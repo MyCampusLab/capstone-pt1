@@ -3,14 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 import 'package:geges_smartbarber/features/profile/presentation/providers/profile_providers.dart';
 import 'package:go_router/go_router.dart';
-
-const Color _errorSnackBg = Color(0xFFB91C1C);
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -62,7 +61,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ListTile(
               tileColor: AppColors.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                 side: const BorderSide(color: AppColors.border),
               ),
               leading: const Icon(Icons.photo_camera_rounded, color: AppColors.primary),
@@ -73,7 +72,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             ListTile(
               tileColor: AppColors.surface,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
                 side: const BorderSide(color: AppColors.border),
               ),
               leading: const Icon(Icons.photo_library_rounded, color: AppColors.primary),
@@ -117,7 +116,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(content: Text(err), backgroundColor: _errorSnackBg),
+            SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid),
           );
         ref.read(profileActionProvider.notifier).clearMessages();
       }
@@ -146,14 +145,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               key: const Key('edit_profile_save_btn'),
               onPressed: actionState.isSaving ? null : () => unawaited(_save()),
               icon: actionState.isSaving
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.primary,
-                      ),
-                    )
+                  ? const AppLoadingIndicator.button()
                   : const Icon(Icons.save_outlined, size: 20),
               label: Text(actionState.isSaving ? 'Menyimpan...' : 'Simpan Perubahan'),
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/super_admin/domain/super_admin_models.dart';
@@ -58,7 +59,7 @@ class _TenantStaffBodyState extends State<_TenantStaffBody> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: context.appBorder,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                   ),
                 ),
               ),
@@ -142,11 +143,11 @@ class _TenantStaffBodyState extends State<_TenantStaffBody> {
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: member.isSuspended
                                         ? AppColors.success
-                                        : const Color(0xFFF87171),
+                                        : AppColors.dangerText,
                                     side: BorderSide(
                                       color: member.isSuspended
                                           ? AppColors.success
-                                          : const Color(0xFFF87171),
+                                          : AppColors.dangerText,
                                     ),
                                     minimumSize: const Size(0, 48),
                                   ),

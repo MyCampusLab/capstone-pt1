@@ -223,7 +223,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
                 height: 4,
                 decoration: BoxDecoration(
                   color: active ? AppColors.primary : AppColors.border,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppTheme.pillRadius),
                 ),
               );
             }),
@@ -251,7 +251,7 @@ class _PromoBackdropPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const bg = Color(0xFF191613);
+    const bg = AppColors.surface;
     canvas
       ..save()
       ..clipRect(Offset.zero & size)
