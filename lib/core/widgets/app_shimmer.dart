@@ -9,22 +9,26 @@ class AppShimmerBox extends StatelessWidget {
     required this.height,
     super.key,
     this.borderRadius = const BorderRadius.all(Radius.circular(AppTheme.controlRadius)),
+    this.baseColor = AppColors.surface,
+    this.highlightColor = AppColors.surfaceElevated,
   });
 
   final double width;
   final double height;
   final BorderRadius borderRadius;
+  final Color baseColor;
+  final Color highlightColor;
 
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: AppColors.surface,
-      highlightColor: AppColors.surfaceElevated,
+      baseColor: baseColor,
+      highlightColor: highlightColor,
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: baseColor,
           borderRadius: borderRadius,
         ),
       ),
@@ -35,6 +39,9 @@ class AppShimmerBox extends StatelessWidget {
 class BarbershopCardSkeleton extends StatelessWidget {
   const BarbershopCardSkeleton({super.key});
 
+  static const Color _base = AppColors.surfaceElevated;
+  static const Color _highlight = AppColors.border;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -43,21 +50,109 @@ class BarbershopCardSkeleton extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppTheme.cardRadius),
         border: Border.all(color: AppColors.border),
       ),
-      padding: const EdgeInsets.all(16),
+      clipBehavior: Clip.antiAlias,
       child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppShimmerBox(
             width: double.infinity,
-            height: 160,
-            borderRadius: BorderRadius.all(Radius.circular(14)),
+            height: 176,
+            borderRadius: BorderRadius.zero,
+            baseColor: _base,
+            highlightColor: _highlight,
           ),
-          SizedBox(height: 14),
-          AppShimmerBox(width: 180, height: 18),
-          SizedBox(height: 8),
-          AppShimmerBox(width: double.infinity, height: 14),
-          SizedBox(height: 16),
-          AppShimmerBox(width: double.infinity, height: 48),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppShimmerBox(
+                  width: 190,
+                  height: 20,
+                  baseColor: _base,
+                  highlightColor: _highlight,
+                ),
+                SizedBox(height: 8),
+                AppShimmerBox(
+                  width: double.infinity,
+                  height: 14,
+                  baseColor: _base,
+                  highlightColor: _highlight,
+                ),
+                SizedBox(height: 6),
+                AppShimmerBox(
+                  width: 210,
+                  height: 13,
+                  baseColor: _base,
+                  highlightColor: _highlight,
+                ),
+                SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    AppShimmerBox(
+                      width: 72,
+                      height: 24,
+                      borderRadius: BorderRadius.all(Radius.circular(6)),
+                      baseColor: _base,
+                      highlightColor: _highlight,
+                    ),
+                    AppShimmerBox(
+                      width: 86,
+                      height: 24,
+                      borderRadius: BorderRadius.all(Radius.circular(6)),
+                      baseColor: _base,
+                      highlightColor: _highlight,
+                    ),
+                    AppShimmerBox(
+                      width: 64,
+                      height: 24,
+                      borderRadius: BorderRadius.all(Radius.circular(6)),
+                      baseColor: _base,
+                      highlightColor: _highlight,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 14),
+                Divider(height: 1, thickness: 1, color: AppColors.border),
+                SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppShimmerBox(
+                            width: 68,
+                            height: 11,
+                            baseColor: _base,
+                            highlightColor: _highlight,
+                          ),
+                          SizedBox(height: 6),
+                          AppShimmerBox(
+                            width: 96,
+                            height: 18,
+                            baseColor: _base,
+                            highlightColor: _highlight,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Flexible(
+                      child: AppShimmerBox(
+                        width: 136,
+                        height: 48,
+                        baseColor: _base,
+                        highlightColor: _highlight,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -26,10 +26,20 @@ void main() {
                 width: 80,
                 height: 80,
               ),
+              AppNetworkImage(
+                url: '',
+                width: 120,
+                height: 60,
+                fallback: ColoredBox(
+                  color: Colors.black,
+                  child: Center(child: Text('CUSTOM FALLBACK')),
+                ),
+              ),
             ],
           ),
         ),
       );
+      expect(find.text('CUSTOM FALLBACK'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

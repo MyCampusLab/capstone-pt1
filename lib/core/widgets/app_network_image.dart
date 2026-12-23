@@ -12,6 +12,7 @@ class AppNetworkImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.borderRadius = BorderRadius.zero,
     this.fallbackIcon = Icons.storefront_rounded,
+    this.fallback,
   });
 
   final String? url;
@@ -20,6 +21,7 @@ class AppNetworkImage extends StatelessWidget {
   final BoxFit fit;
   final BorderRadius borderRadius;
   final IconData fallbackIcon;
+  final Widget? fallback;
 
   bool get _isValidHttpUrl {
     final value = url?.trim() ?? '';
@@ -38,11 +40,11 @@ class AppNetworkImage extends StatelessWidget {
     final memWidth = (safeWidth != null && safeWidth > 0) ? (safeWidth * dpr).round() : null;
     final memHeight = (safeHeight != null && safeHeight > 0) ? (safeHeight * dpr).round() : null;
 
-    Widget fallback() => ColoredBox(
+    Widget defaultFallback() => ColoredBox(
           color: AppColors.surfaceElevated,
           child: SizedBox(
-            width: layoutWidth,
-            height: layoutHeight,
+            width: safeWidth,
+            height: safeHeight,
             child: Center(
               child: Icon(
                 fallbackIcon,
@@ -52,6 +54,20 @@ class AppNetworkImage extends StatelessWidget {
             ),
           ),
         );
+
+    Widget buildFallback() {
+      final resolved = fallback ?? defaultFallback();
+      if (safeWidth != null && safeHeight != null) {
+        return SizedBox(width: safeWidth, height: safeHeight, child: resolved);
+      }
+      return LayoutBuilder(
+        builder: (context, constraints) => SizedBox(
+          width: safeWidth ?? (constraints.hasBoundedWidth ? constraints.maxWidth : null),
+          height: safeHeight ?? (constraints.hasBoundedHeight ? constraints.maxHeight : null),
+          child: resolved,
+        ),
+      );
+    }
 
     final child = _isValidHttpUrl
         ? CachedNetworkImage(
@@ -68,9 +84,9 @@ class AppNetworkImage extends StatelessWidget {
                 borderRadius: borderRadius,
               ),
             ),
-            errorWidget: (context, _, __) => fallback(),
+            errorWidget: (context, _, __) => buildFallback(),
           )
-        : fallback();
+        : buildFallback();
 
     return ClipRRect(
       borderRadius: borderRadius,

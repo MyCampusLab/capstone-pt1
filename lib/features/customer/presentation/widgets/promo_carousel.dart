@@ -108,7 +108,7 @@ class _PromoCarouselState extends State<PromoCarousel> {
             border: Border.all(color: AppColors.border),
           ),
           child: ClipRRect(
-            borderRadius: radius,
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius - 1),
             child: NotificationListener<ScrollNotification>(
               onNotification: (notification) {
                 if (notification is ScrollStartNotification &&
@@ -126,67 +126,82 @@ class _PromoCarouselState extends State<PromoCarousel> {
                 onPageChanged: (index) => setState(() => _currentIndex = index),
                 itemBuilder: (context, index) {
                   final banner = widget.banners[index];
+                  final semanticLabel = banner.subtitle != null && banner.subtitle!.isNotEmpty
+                      ? '${banner.title}. ${banner.subtitle}'
+                      : banner.title;
                   return Semantics(
                     button: widget.onTapBanner != null,
-                    label: banner.title,
-                    child: GestureDetector(
-                      onTap: widget.onTapBanner == null
-                          ? null
-                          : () => widget.onTapBanner!(banner),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          AppNetworkImage(
-                            url: banner.imageUrl,
-                            width: double.infinity,
-                            height: 160,
-                            fallbackIcon: Icons.local_offer_outlined,
-                          ),
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                stops: const [0.15, 0.55, 1.0],
-                                colors: [
-                                  Colors.transparent,
-                                  AppColors.background.withValues(alpha: 0.58),
-                                  AppColors.background.withValues(alpha: 0.94),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            left: 16,
-                            right: 16,
-                            bottom: 16,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  banner.title,
-                                  style: AppTypography.cardTitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                if (banner.subtitle != null &&
-                                    banner.subtitle!.isNotEmpty) ...[
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    banner.subtitle!,
-                                    style: AppTypography.helper.copyWith(
-                                      color: AppColors.textSecondary,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
+                    excludeSemantics: true,
+                    label: semanticLabel,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        AppNetworkImage(
+                          url: banner.imageUrl,
+                          width: double.infinity,
+                          height: 160,
+                          fallback: const _PromoFallbackBackdrop(),
+                        ),
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              stops: const [0.0, 0.38, 0.72, 1.0],
+                              colors: [
+                                Colors.transparent,
+                                AppColors.background.withValues(alpha: 0.62),
+                                AppColors.background.withValues(alpha: 0.85),
+                                AppColors.background.withValues(alpha: 0.96),
                               ],
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        Positioned(
+                          left: 16,
+                          right: 16,
+                          bottom: 16,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 22,
+                                height: 2,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                banner.title,
+                                style: AppTypography.cardTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              if (banner.subtitle != null &&
+                                  banner.subtitle!.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  banner.subtitle!,
+                                  style: AppTypography.helper.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (widget.onTapBanner != null)
+                          Positioned.fill(
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: InkWell(
+                                onTap: () => widget.onTapBanner!(banner),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   );
                 },
@@ -205,10 +220,10 @@ class _PromoCarouselState extends State<PromoCarousel> {
                 duration: const Duration(milliseconds: 220),
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: active ? 20 : 6,
-                height: 6,
+                height: 4,
                 decoration: BoxDecoration(
                   color: active ? AppColors.primary : AppColors.border,
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(2),
                 ),
               );
             }),
@@ -217,4 +232,67 @@ class _PromoCarouselState extends State<PromoCarousel> {
       ],
     );
   }
+}
+
+class _PromoFallbackBackdrop extends StatelessWidget {
+  const _PromoFallbackBackdrop();
+
+  @override
+  Widget build(BuildContext context) {
+    return const CustomPaint(
+      painter: _PromoBackdropPainter(),
+      child: SizedBox.expand(),
+    );
+  }
+}
+
+class _PromoBackdropPainter extends CustomPainter {
+  const _PromoBackdropPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const bg = Color(0xFF191613);
+    canvas
+      ..save()
+      ..clipRect(Offset.zero & size)
+      ..drawRect(Offset.zero & size, Paint()..color = bg);
+
+    final linePaint = Paint()
+      ..color = AppColors.primary.withValues(alpha: 0.14)
+      ..strokeWidth = 1;
+    const step = 28.0;
+    for (var x = -size.height; x < size.width + size.height; x += step) {
+      canvas.drawLine(
+        Offset(x, size.height),
+        Offset(x + size.height, 0),
+        linePaint,
+      );
+    }
+
+    final framePaint = Paint()
+      ..color = AppColors.primary.withValues(alpha: 0.42)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final topRight = Path()
+      ..moveTo(size.width - 36, 16)
+      ..lineTo(size.width - 16, 16)
+      ..lineTo(size.width - 16, 36);
+    final bottomLeft = Path()
+      ..moveTo(16, size.height - 36)
+      ..lineTo(16, size.height - 16)
+      ..lineTo(36, size.height - 16);
+
+    canvas
+      ..drawPath(topRight, framePaint)
+      ..drawPath(bottomLeft, framePaint)
+      ..drawCircle(
+        Offset(size.width - 32, 32),
+        3,
+        Paint()..color = AppColors.primary.withValues(alpha: 0.55),
+      )
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _PromoBackdropPainter oldDelegate) => false;
 }

@@ -35,14 +35,4 @@ class AppColors {
 
   static const Color activeTicketBg = Color(0xFF1E1913);
   static const Color splashBackground = Color(0xFF0B0A09);
-
-  // Flattened tonal step kept for legacy callers pending Gelombang Desain 2.
-  static const LinearGradient heroGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [
-      Color(0xFF1E1913),
-      Color(0xFF161412),
-    ],
-  );
 }

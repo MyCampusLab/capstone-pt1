@@ -10,6 +10,7 @@ import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/customer/domain/barbershop.dart';
 import 'package:geges_smartbarber/features/customer/presentation/providers/customer_providers.dart';
+import 'package:geges_smartbarber/features/customer/presentation/widgets/barbershop_card.dart';
 import 'package:go_router/go_router.dart';
 
 class BarbershopDetailScreen extends ConsumerWidget {
@@ -165,6 +166,7 @@ class BarbershopDetailScreen extends ConsumerWidget {
                             url: shop.heroImageUrl,
                             width: double.infinity,
                             height: 300,
+                            fallback: BarbershopPhotoFallback(shopName: shop.name),
                           ),
                         ),
                         DecoratedBox(

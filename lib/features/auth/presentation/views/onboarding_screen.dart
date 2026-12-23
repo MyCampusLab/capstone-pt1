@@ -4,18 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
+import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
+import 'package:geges_smartbarber/features/auth/presentation/widgets/onboarding_illustration.dart';
 import 'package:go_router/go_router.dart';
 
 class _OnboardingSlide {
   const _OnboardingSlide({
-    required this.icon,
+    required this.variant,
+    required this.eyebrow,
     required this.title,
     required this.subtitle,
   });
 
-  final IconData icon;
+  final OnboardingArtVariant variant;
+  final String eyebrow;
   final String title;
   final String subtitle;
 }
@@ -30,19 +35,22 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const List<_OnboardingSlide> _slides = [
     _OnboardingSlide(
-      icon: Icons.schedule_rounded,
+      variant: OnboardingArtVariant.precisionQueue,
+      eyebrow: 'ESTIMASI FUZZY SUGENO',
       title: 'BEBAS REPOT',
       subtitle:
           'Estimasi durasi potong berbasis Fuzzy Sugeno membantu Anda datang tepat waktu tanpa antre lama di lokasi.',
     ),
     _OnboardingSlide(
-      icon: Icons.storefront_rounded,
+      variant: OnboardingArtVariant.partnerNetwork,
+      eyebrow: '3 MITRA TEGAL',
       title: 'JARINGAN KEMITRAAN',
       subtitle:
           'Hadir bersama Febrian Barbershop, RR Barber Studio, dan Stupid Culture Barbershop di Tegal.',
     ),
     _OnboardingSlide(
-      icon: Icons.auto_awesome_rounded,
+      variant: OnboardingArtVariant.smartDispatch,
+      eyebrow: 'DISPATCH & QR H-10',
       title: 'SISTEM CERDAS',
       subtitle:
           'Pembagian kapster adil Smart Dispatch, QRIS dinamis 15 menit, dan tiket check-in QR H-10.',
@@ -97,15 +105,31 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: TextButton(
-                  onPressed: _submitting ? null : () => unawaited(_finishOnboarding()),
-                  child: const Text('Lewati'),
-                ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 12, 4),
+              child: Row(
+                children: [
+                  const BrandLogoMark.customer(size: 32),
+                  const SizedBox(width: 10),
+                  Text(
+                    '0${_index + 1} / 0${_slides.length}',
+                    style: AppTypography.microBadge.copyWith(
+                      color: AppColors.textMuted,
+                      fontFeatures: AppTypography.tabular,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: _submitting ? null : () => unawaited(_finishOnboarding()),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(64, 48),
+                    ),
+                    child: const Text('Lewati'),
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -115,79 +139,110 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 onPageChanged: (value) => setState(() => _index = value),
                 itemBuilder: (context, idx) {
                   final slide = _slides[idx];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 160,
-                          height: 160,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: AppColors.heroGradient,
-                            border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.45),
-                              width: 1.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.18),
-                                blurRadius: 36,
+                  return LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: (constraints.maxHeight - 32).clamp(0, double.infinity),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: double.infinity,
+                              height: (constraints.maxHeight * 0.46).clamp(170, 260),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                                border: Border.all(color: AppColors.border),
                               ),
-                            ],
-                          ),
-                          child: Icon(
-                            slide.icon,
-                            size: 68,
-                            color: AppColors.primary,
-                          ),
+                              clipBehavior: Clip.antiAlias,
+                              child: OnboardingIllustration(variant: slide.variant),
+                            ),
+                            const SizedBox(height: 28),
+                            Row(
+                              children: [
+                                Container(
+                                  width: 24,
+                                  height: 2,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Text(
+                                    slide.eyebrow,
+                                    style: AppTypography.microBadge.copyWith(
+                                      color: AppColors.primaryLight,
+                                      letterSpacing: 1.2,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              slide.title,
+                              style: AppTypography.display.copyWith(
+                                fontSize: 28,
+                                height: 1.08,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              slide.subtitle,
+                              style: AppTypography.body.copyWith(
+                                color: AppColors.textSecondary,
+                                fontSize: 14.5,
+                                height: 1.55,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 40),
-                        Text(
-                          slide.title,
-                          style: AppTypography.display.copyWith(letterSpacing: 1.5),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          slide.subtitle,
-                          style: AppTypography.body.copyWith(
-                            color: AppColors.textMuted,
-                            fontSize: 15,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+                      ),
                     ),
                   );
                 },
               ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_slides.length, (i) {
-                final active = i == _index;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: active ? 24 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: active ? AppColors.primary : AppColors.border,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                );
-              }),
-            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _submitting ? null : _next,
-                  child: Text(isLast ? 'MULAI SEKARANG' : 'LANJUTKAN'),
-                ),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Semantics(
+                    label: 'Halaman ${_index + 1} dari ${_slides.length}',
+                    child: ExcludeSemantics(
+                      child: Row(
+                        children: List.generate(_slides.length, (i) {
+                          final active = i == _index;
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            margin: const EdgeInsets.only(right: 6),
+                            width: active ? 28 : 10,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: active ? AppColors.primary : AppColors.border,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: _submitting ? null : _next,
+                      child: Text(isLast ? 'MULAI SEKARANG' : 'LANJUTKAN'),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

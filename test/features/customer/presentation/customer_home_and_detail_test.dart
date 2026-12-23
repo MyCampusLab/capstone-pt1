@@ -8,12 +8,14 @@ import 'package:geges_smartbarber/core/config/app_flavor.dart';
 import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_router.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/data/auth_repository.dart';
 import 'package:geges_smartbarber/features/auth/data/onboarding_storage.dart';
 import 'package:geges_smartbarber/features/auth/domain/auth_user.dart';
 import 'package:geges_smartbarber/features/auth/domain/user_role.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
+import 'package:geges_smartbarber/features/auth/presentation/widgets/onboarding_illustration.dart';
 import 'package:geges_smartbarber/features/customer/data/customer_discovery_repository.dart';
 import 'package:geges_smartbarber/features/customer/data/location_service.dart';
 import 'package:geges_smartbarber/features/customer/domain/active_ticket.dart';
@@ -21,6 +23,8 @@ import 'package:geges_smartbarber/features/customer/domain/barbershop.dart';
 import 'package:geges_smartbarber/features/customer/domain/location_state.dart';
 import 'package:geges_smartbarber/features/customer/domain/promo_banner.dart';
 import 'package:geges_smartbarber/features/customer/presentation/providers/customer_providers.dart';
+import 'package:geges_smartbarber/features/customer/presentation/widgets/active_ticket_banner.dart';
+import 'package:geges_smartbarber/features/customer/presentation/widgets/barbershop_card.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockAuthRepository extends Mock implements AuthRepository {}
@@ -631,6 +635,257 @@ void main() {
         find.byKey(const Key('detail_book_button')),
       );
       expect(bookButton.onPressed, isNull);
+    });
+  });
+
+  group('Gelombang Desain 2 components', () {
+    testWidgets('OnboardingIllustration renders all 3 variants with distinct semantics', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark(),
+          home: const Scaffold(
+            body: Column(
+              children: [
+                Expanded(child: OnboardingIllustration(variant: OnboardingArtVariant.precisionQueue)),
+                Expanded(child: OnboardingIllustration(variant: OnboardingArtVariant.partnerNetwork)),
+                Expanded(child: OnboardingIllustration(variant: OnboardingArtVariant.smartDispatch)),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        find.bySemanticsLabel(
+          'Ilustrasi dial estimasi waktu Fuzzy Sugeno dan gunting cukur presisi',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Ilustrasi jaringan tiga mitra barbershop di Tegal dengan tiang cukur kuningan',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Ilustrasi tiket antrean QR berperforasi dan penyeimbang beban tiga kursi Smart Dispatch',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('ActiveTicketBanner handles urgencies, tap, and 320px at 1.3x textScale without overflow', (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      var taps = 0;
+      final urgencies = <(ActiveTicket, String, String)>[
+        (
+          ActiveTicket(
+            id: 'q-wait',
+            tenantId: 't-febrian',
+            tenantName: 'Febrian Barbershop',
+            ticketNumber: 'S-00',
+            status: 'waiting',
+            barberName: 'Febrian (Febri)',
+            chairNumber: 1,
+            serviceName: 'Cut Only',
+            estimatedDuration: 20,
+            estimatedStartTime: _fixedNow.add(const Duration(minutes: 20)),
+          ),
+          'BELUM BAYAR',
+          'Bayar Sekarang',
+        ),
+        (
+          ActiveTicket(
+            id: 'q-verify',
+            tenantId: 't-febrian',
+            tenantName: 'Febrian Barbershop',
+            ticketNumber: 'S-02',
+            status: 'waiting',
+            paymentStatus: 'proof_submitted',
+            barberName: 'Febrian (Febri)',
+            chairNumber: 2,
+            serviceName: 'Cut Only',
+            estimatedDuration: 25,
+            estimatedStartTime: _fixedNow.add(const Duration(minutes: 25)),
+          ),
+          'MENUNGGU VERIFIKASI',
+          'Lihat Detail',
+        ),
+        (
+          ActiveTicket(
+            id: 'q-cancel',
+            tenantId: 't-febrian',
+            tenantName: 'Febrian Barbershop',
+            ticketNumber: 'S-03',
+            status: 'cancellation_requested',
+            barberName: 'Ferdi',
+            chairNumber: 2,
+            serviceName: 'Keratin',
+            estimatedDuration: 80,
+            estimatedStartTime: _fixedNow.add(const Duration(minutes: 30)),
+          ),
+          'MENUNGGU REFUND',
+          'Lihat Detail',
+        ),
+        (
+          ActiveTicket(
+            id: 'q-up',
+            tenantId: 't-febrian',
+            tenantName: 'Febrian Barbershop',
+            ticketNumber: 'S-04',
+            status: 'checked_in',
+            barberName: 'Ferdi',
+            chairNumber: 2,
+            serviceName: 'Cut Only',
+            estimatedDuration: 20,
+            estimatedStartTime: _fixedNow.add(const Duration(minutes: 40)),
+          ),
+          'CHECK-IN H-10',
+          'QR Check-in',
+        ),
+        (
+          _activeTicket,
+          'WAKTUNYA CHECK-IN',
+          'QR Check-in',
+        ),
+        (
+          ActiveTicket(
+            id: 'q-in',
+            tenantId: 't-febrian',
+            tenantName: 'Febrian Barbershop',
+            ticketNumber: 'S-05',
+            status: 'in_service',
+            barberName: 'Febrian (Febri)',
+            chairNumber: 1,
+            serviceName: 'Cut Only',
+            estimatedDuration: 20,
+            estimatedStartTime: _fixedNow,
+          ),
+          'SEDANG DICUKUR',
+          'QR Check-in',
+        ),
+        (
+          ActiveTicket(
+            id: 'q-hold',
+            tenantId: 't-febrian',
+            tenantName: 'Febrian Barbershop',
+            ticketNumber: 'S-06',
+            status: 'on_hold',
+            barberName: 'Febrian (Febri)',
+            chairNumber: 1,
+            serviceName: 'Cut Only',
+            estimatedDuration: 20,
+            estimatedStartTime: _fixedNow.subtract(const Duration(minutes: 20)),
+          ),
+          'LAPOR KASIR',
+          'QR Check-in',
+        ),
+      ];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark(),
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final entry in urgencies) ...[
+                      ActiveTicketBanner(
+                        ticket: entry.$1,
+                        now: _fixedNow,
+                        onTap: () => taps++,
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      for (final entry in urgencies) {
+        expect(find.text(entry.$2), findsOneWidget);
+        expect(find.text(entry.$3), findsWidgets);
+      }
+
+      await tester.tap(find.text('S-00'));
+      await tester.pump();
+      expect(taps, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('BarbershopCard renders starting price, initials fallback, +1 chip, closed state, and fits 320px at 1.3x', (tester) async {
+      tester.view.physicalSize = const Size(320, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      var booked = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark(),
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+            child: Scaffold(
+              body: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    BarbershopCard(
+                      shop: _febrianShop,
+                      isFavorite: true,
+                      distanceKm: 1.4,
+                      onTap: () {},
+                      onBookTap: () => booked++,
+                    ),
+                    const SizedBox(height: 16),
+                    BarbershopCard(
+                      shop: _rrShopClosed,
+                      isFavorite: false,
+                      onTap: () {},
+                      onBookTap: () => booked++,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('FB'), findsOneWidget);
+      expect(tester.widget<Text>(find.text('FB')).style?.decoration, TextDecoration.none);
+      expect(find.text('Rp 5.000'), findsOneWidget);
+      expect(find.text('+1 lainnya'), findsOneWidget);
+      expect(find.text('1.4 km'), findsOneWidget);
+      expect(find.text('Pesan Sekarang'), findsOneWidget);
+      expect(find.text('Tutup'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Barbershop favorit')), findsOneWidget);
+
+      await tester.tap(find.text('Pesan Sekarang'));
+      await tester.pump();
+      expect(booked, 1);
+      expect(tester.takeException(), isNull);
     });
   });
 }

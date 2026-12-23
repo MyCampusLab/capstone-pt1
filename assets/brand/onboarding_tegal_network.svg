@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" fill="none">
+  <rect width="320" height="240" fill="#161412"/>
+
+  <!-- Architectural horizon and registration ticks -->
+  <line x1="24" y1="196" x2="296" y2="196" stroke="#332F2B" stroke-width="1.5"/>
+  <path d="M 24 38 L 24 24 L 38 24" stroke="#332F2B" stroke-width="1.5"/>
+  <path d="M 282 24 L 296 24 L 296 38" stroke="#332F2B" stroke-width="1.5"/>
+
+  <!-- Dashed 3-node Tegal network routes (zero overlap with barber pole) -->
+  <path d="M 82 146 L 114 134" stroke="#CFA76E" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <path d="M 206 108 L 240 86" stroke="#CFA76E" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <path d="M 60 172 L 60 210 L 260 210 L 260 98" stroke="#47423D" stroke-width="1.2" stroke-dasharray="3 4"/>
+  <polygon points="160,205 165,210 160,215 155,210" fill="#CFA76E"/>
+
+  <!-- Center main barbershop architectural facade -->
+  <rect x="114" y="88" width="92" height="108" fill="#1E1B18" stroke="#332F2B" stroke-width="1.5"/>
+  <!-- Upper cornice and brass accent bar -->
+  <rect x="108" y="68" width="104" height="20" rx="2" fill="#221F1D" stroke="#47423D" stroke-width="1.5"/>
+  <line x1="108" y1="73" x2="212" y2="73" stroke="#CFA76E" stroke-width="2.5"/>
+  <!-- Awning stripes -->
+  <path d="M 114 88 L 127 88 L 127 104 L 114 104 Z" fill="#CFA76E"/>
+  <path d="M 127 88 L 140 88 L 140 104 L 127 104 Z" fill="#221F1D"/>
+  <path d="M 140 88 L 153 88 L 153 104 L 140 104 Z" fill="#CFA76E"/>
+  <path d="M 153 88 L 167 88 L 167 104 L 153 104 Z" fill="#221F1D"/>
+  <path d="M 167 88 L 180 88 L 180 104 L 167 104 Z" fill="#CFA76E"/>
+  <path d="M 180 88 L 193 88 L 193 104 L 180 104 Z" fill="#221F1D"/>
+  <path d="M 193 88 L 206 88 L 206 104 L 193 104 Z" fill="#CFA76E"/>
+  <line x1="114" y1="104" x2="206" y2="104" stroke="#E2C191" stroke-width="1.2"/>
+
+  <!-- Shopfront glass panes and door -->
+  <rect x="123" y="116" width="27" height="44" rx="2" fill="#161412" stroke="#47423D" stroke-width="1.2"/>
+  <line x1="127" y1="122" x2="143" y2="138" stroke="#2D2926" stroke-width="1.5"/>
+  <rect x="170" y="116" width="27" height="44" rx="2" fill="#161412" stroke="#47423D" stroke-width="1.2"/>
+  <line x1="174" y1="122" x2="190" y2="138" stroke="#2D2926" stroke-width="1.5"/>
+  <!-- Door -->
+  <rect x="154" y="128" width="12" height="68" fill="#161412" stroke="#CFA76E" stroke-width="1.2"/>
+  <circle cx="162.5" cy="162" r="1.4" fill="#E2C191"/>
+  <!-- Lower wainscoting panels -->
+  <rect x="123" y="168" width="27" height="22" fill="#161412" stroke="#332F2B" stroke-width="1"/>
+  <rect x="170" y="168" width="27" height="22" fill="#161412" stroke="#332F2B" stroke-width="1"/>
+
+  <!-- Mounted brass barber pole on right facade flank (cleanly below right route) -->
+  <rect x="212" y="128" width="12" height="5" rx="2" fill="#CFA76E"/>
+  <rect x="212" y="177" width="12" height="5" rx="2" fill="#CFA76E"/>
+  <rect x="213.5" y="133" width="9" height="44" fill="#221F1D" stroke="#47423D" stroke-width="1"/>
+  <polygon points="213.5,141 222.5,134 222.5,140 213.5,147" fill="#CFA76E"/>
+  <polygon points="213.5,154 222.5,147 222.5,153 213.5,160" fill="#F7F4EE"/>
+  <polygon points="213.5,167 222.5,160 222.5,166 213.5,173" fill="#CFA76E"/>
+  <!-- Mounting brackets -->
+  <line x1="206" y1="130.5" x2="212" y2="130.5" stroke="#47423D" stroke-width="2"/>
+  <line x1="206" y1="179.5" x2="212" y2="179.5" stroke="#47423D" stroke-width="2"/>
+
+  <!-- Center live indicator -->
+  <circle cx="212" cy="68" r="7" fill="#161412"/>
+  <circle cx="212" cy="68" r="4.5" fill="#10B981"/>
+
+  <!-- Partner Node Left -->
+  <polygon points="48,128 72,128 82,138 82,162 72,172 48,172 38,162 38,138" fill="#221F1D" stroke="#CFA76E" stroke-width="1.6"/>
+  <path d="M 49 156 L 49 147 L 60 140 L 71 147 L 71 156 Z" fill="#161412" stroke="#F7F4EE" stroke-width="1.4" stroke-linejoin="round"/>
+  <rect x="55" y="149.5" width="4" height="6" fill="#CFA76E"/>
+  <circle cx="78" cy="134" r="5" fill="#161412"/>
+  <circle cx="78" cy="134" r="3" fill="#10B981"/>
+
+  <!-- Partner Node Right -->
+  <polygon points="248,54 272,54 282,64 282,88 272,98 248,98 238,88 238,64" fill="#221F1D" stroke="#CFA76E" stroke-width="1.6"/>
+  <path d="M 249 82 L 249 73 L 260 66 L 271 73 L 271 82 Z" fill="#161412" stroke="#F7F4EE" stroke-width="1.4" stroke-linejoin="round"/>
+  <rect x="261" y="75.5" width="4" height="6" fill="#CFA76E"/>
+  <circle cx="278" cy="60" r="5" fill="#161412"/>
+  <circle cx="278" cy="60" r="3" fill="#10B981"/>
+</svg>

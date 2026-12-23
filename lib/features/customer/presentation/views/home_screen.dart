@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/customer/domain/barbershop.dart';
@@ -82,6 +83,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final now = ref.watch(clockNowProvider)();
 
     final isSearching = query.isNotEmpty;
+    final loadedShopsCount = shopsAsync.valueOrNull?.length ?? 0;
+    final controlButtonStyle = IconButton.styleFrom(
+      backgroundColor: AppColors.surface,
+      side: const BorderSide(color: AppColors.border),
+      minimumSize: const Size(48, 48),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+      ),
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -95,52 +105,54 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
-              // 1. GPS location header + notifications bell
+              // 1. Brand mark + GPS location header + controls
               Row(
                 children: [
+                  const BrandLogoMark.customer(size: 36),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: InkWell(
                       onTap: () => unawaited(
                         ref.read(customerLocationProvider.notifier).refresh(),
                       ),
-                      borderRadius: BorderRadius.circular(12),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.border),
-                              ),
-                              child: const Icon(
-                                Icons.location_on_rounded,
-                                color: AppColors.primary,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Text(
-                                    'Lokasi Saya',
-                                    style: AppTypography.helper,
+                                  const Icon(
+                                    Icons.location_on_rounded,
+                                    color: AppColors.primary,
+                                    size: 12,
                                   ),
-                                  Text(
-                                    location.label,
-                                    style: AppTypography.cardTitle.copyWith(fontSize: 14),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                  const SizedBox(width: 3),
+                                  Flexible(
+                                    child: Text(
+                                      'Lokasi Saya',
+                                      style: AppTypography.microBadge.copyWith(
+                                        color: AppColors.textMuted,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
                                 ],
                               ),
-                            ),
-                          ],
+                              Text(
+                                location.label,
+                                style: AppTypography.cardTitle.copyWith(fontSize: 14),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -154,11 +166,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         : () => unawaited(
                               ref.read(customerLocationProvider.notifier).refresh(),
                             ),
-                    style: IconButton.styleFrom(
-                      backgroundColor: AppColors.surface,
-                      side: const BorderSide(color: AppColors.border),
-                      minimumSize: const Size(48, 48),
-                    ),
+                    style: controlButtonStyle,
                     icon: location.isLoading
                         ? const AppLoadingIndicator(size: 18)
                         : const Icon(Icons.my_location_rounded, size: 20),
@@ -169,42 +177,41 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     children: [
                       IconButton(
                         key: const Key('home_notifications_btn'),
-                        tooltip: 'Notifikasi',
+                        tooltip: unreadCount > 0
+                            ? 'Notifikasi, $unreadCount belum dibaca'
+                            : 'Notifikasi',
                         onPressed: () => unawaited(context.push(AppRoutes.notifications)),
-                        style: IconButton.styleFrom(
-                          backgroundColor: AppColors.surface,
-                          side: const BorderSide(color: AppColors.border),
-                          minimumSize: const Size(48, 48),
-                        ),
+                        style: controlButtonStyle,
                         icon: const Icon(Icons.notifications_outlined, size: 22),
                       ),
                       if (unreadCount > 0)
                         Positioned(
                           top: -3,
                           right: -3,
-                          child: Semantics(
-                            label: '$unreadCount notifikasi belum dibaca',
-                            child: Container(
-                              key: const Key('home_notif_badge'),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 2,
-                              ),
-                              constraints: const BoxConstraints(minWidth: 20),
-                              decoration: BoxDecoration(
-                                color: AppColors.danger,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: AppColors.background,
-                                  width: 1.5,
+                          child: IgnorePointer(
+                            child: ExcludeSemantics(
+                              child: Container(
+                                key: const Key('home_notif_badge'),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 2,
                                 ),
-                              ),
-                              child: Text(
-                                unreadCount > 9 ? '9+' : '$unreadCount',
-                                textAlign: TextAlign.center,
-                                style: AppTypography.microBadge.copyWith(
-                                  color: AppColors.background,
-                                  fontFeatures: AppTypography.tabular,
+                                constraints: const BoxConstraints(minWidth: 20),
+                                decoration: BoxDecoration(
+                                  color: AppColors.dangerSolid,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: AppColors.background,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Text(
+                                  unreadCount > 9 ? '9+' : '$unreadCount',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.microBadge.copyWith(
+                                    color: AppColors.textPrimary,
+                                    fontFeatures: AppTypography.tabular,
+                                  ),
                                 ),
                               ),
                             ),
@@ -239,7 +246,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: 16),
 
-              // 3. Live active ticket banner (Realtime)
+              // 3. Live perforated active ticket stub (Realtime)
               if (activeTicket != null) ...[
                 ActiveTicketBanner(
                   ticket: activeTicket,
@@ -256,7 +263,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 const SizedBox(height: 20),
               ],
 
-              // 4. Promo carousel & display header (replaced when searching)
+              // 4. Promo carousel & editorial display header (replaced when searching)
               if (!isSearching) ...[
                 promoAsync.when(
                   data: (banners) {
@@ -281,15 +288,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: AppShimmerBox(
                       width: double.infinity,
                       height: 160,
-                      borderRadius: BorderRadius.all(Radius.circular(20)),
+                      borderRadius: BorderRadius.all(Radius.circular(AppTheme.cardRadius)),
                     ),
                   ),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
-                Text(
-                  'Barbershop\ndi dekatmu',
-                  style: AppTypography.display.copyWith(height: 1.15),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          'Barbershop\ndi dekatmu',
+                          style: AppTypography.display.copyWith(height: 1.12),
+                        ),
+                      ),
+                    ),
+                    if (loadedShopsCount > 0) ...[
+                      const SizedBox(width: 12),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          '$loadedShopsCount MITRA',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.microBadge.copyWith(
+                            color: AppColors.primaryLight,
+                            fontFeatures: AppTypography.tabular,
+                            letterSpacing: 0.9,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, thickness: 1, color: AppColors.border),
                 const SizedBox(height: 16),
               ] else ...[
                 shopsAsync.maybeWhen(
@@ -309,7 +345,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 loading: () => const Column(
                   children: [
                     BarbershopCardSkeleton(),
-                    SizedBox(height: 12),
+                    SizedBox(height: 16),
                     BarbershopCardSkeleton(),
                   ],
                 ),
@@ -339,7 +375,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   return Column(
                     children: [
                       for (var i = 0; i < shops.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 12),
+                        if (i > 0) const SizedBox(height: 16),
                         BarbershopCard(
                           key: Key('barbershop_card_${shops[i].slug}'),
                           shop: shops[i],

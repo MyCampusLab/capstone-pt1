@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240" fill="none">
+  <rect width="320" height="240" fill="#161412"/>
+
+  <!-- Subtle architectural grid hairlines -->
+  <line x1="24" y1="118" x2="296" y2="118" stroke="#221F1D" stroke-width="1"/>
+  <line x1="118" y1="20" x2="118" y2="220" stroke="#221F1D" stroke-width="1"/>
+  <line x1="24" y1="210" x2="296" y2="210" stroke="#2A2622" stroke-width="1"/>
+
+  <!-- Corner architectural registration ticks -->
+  <path d="M 24 38 L 24 24 L 38 24" stroke="#332F2B" stroke-width="1.5"/>
+  <path d="M 282 24 L 296 24 L 296 38" stroke="#332F2B" stroke-width="1.5"/>
+
+  <!-- Precision estimation dial (Fuzzy Sugeno ~25 mnt) -->
+  <circle cx="118" cy="118" r="80" fill="#1B1815" stroke="#332F2B" stroke-width="1.5"/>
+  <circle cx="118" cy="118" r="59" stroke="#2A2622" stroke-width="6"/>
+  <circle cx="118" cy="118" r="44" stroke="#282420" stroke-width="1" stroke-dasharray="3 4"/>
+
+  <!-- 12 radial calibration ticks cleanly outside the r=59 active arc -->
+  <line x1="118" y1="42" x2="118" y2="49" stroke="#9C968D" stroke-width="2" stroke-linecap="round"/>
+  <line x1="156" y1="52.18" x2="153" y2="57.38" stroke="#47423D" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="183.82" y1="80" x2="178.62" y2="83" stroke="#47423D" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="194" y1="118" x2="187" y2="118" stroke="#9C968D" stroke-width="2" stroke-linecap="round"/>
+  <line x1="183.82" y1="156" x2="178.62" y2="153" stroke="#47423D" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="156" y1="183.82" x2="153" y2="178.62" stroke="#47423D" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="118" y1="194" x2="118" y2="187" stroke="#9C968D" stroke-width="2" stroke-linecap="round"/>
+  <line x1="80" y1="183.82" x2="83" y2="178.62" stroke="#47423D" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="52.18" y1="156" x2="57.38" y2="153" stroke="#47423D" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="42" y1="118" x2="49" y2="118" stroke="#9C968D" stroke-width="2" stroke-linecap="round"/>
+  <line x1="52.18" y1="80" x2="57.38" y2="83" stroke="#47423D" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="80" y1="52.18" x2="83" y2="57.38" stroke="#47423D" stroke-width="1.5" stroke-linecap="round"/>
+
+  <!-- Active 25-minute brass estimation arc (-90 deg to +60 deg) -->
+  <path d="M 118 59 A 59 59 0 0 1 147.5 169.1" stroke="#CFA76E" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Clock hands and center pivot -->
+  <line x1="118" y1="118" x2="141.5" y2="158.7" stroke="#E2C191" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="118" y1="118" x2="118" y2="74" stroke="#F7F4EE" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="147.5" cy="169.1" r="5" fill="#E2C191" stroke="#161412" stroke-width="2"/>
+  <circle cx="118" cy="118" r="6" fill="#161412" stroke="#CFA76E" stroke-width="2.5"/>
+
+  <!-- Top-right precision metric chip (pure vector bars) -->
+  <rect x="218" y="42" width="62" height="24" rx="5" fill="#221F1D" stroke="#332F2B" stroke-width="1.2"/>
+  <circle cx="229.5" cy="54" r="3.5" fill="#10B981"/>
+  <rect x="239" y="50" width="30" height="3" rx="1.5" fill="#F7F4EE"/>
+  <rect x="239" y="56" width="19" height="2.5" rx="1.25" fill="#CFA76E"/>
+
+  <!-- Crossed precision barber shears (pivot 242, 142) -->
+  <line x1="242" y1="142" x2="268" y2="182" stroke="#CFA76E" stroke-width="4" stroke-linecap="round"/>
+  <line x1="242" y1="142" x2="216" y2="182" stroke="#F7F4EE" stroke-width="4" stroke-linecap="round"/>
+
+  <path d="M 238 140 L 276 86 L 250 144 Z" fill="#CFA76E"/>
+  <path d="M 246 140 L 208 86 L 234 144 Z" fill="#F7F4EE"/>
+  <line x1="242" y1="138" x2="210" y2="89" stroke="#E2C191" stroke-width="1.2"/>
+
+  <!-- Finger loops -->
+  <circle cx="274" cy="191" r="11" fill="#161412" stroke="#CFA76E" stroke-width="3.2"/>
+  <circle cx="210" cy="191" r="11" fill="#161412" stroke="#F7F4EE" stroke-width="3.2"/>
+
+  <!-- Center pivot screw -->
+  <circle cx="242" cy="142" r="5" fill="#161412" stroke="#E2C191" stroke-width="2"/>
+  <circle cx="242" cy="142" r="1.8" fill="#E2C191"/>
+</svg>
