@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -198,44 +200,48 @@ class _BookingConfirmationBody extends ConsumerWidget {
                     const SizedBox(height: 14),
 
                     // Policy warning card
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.warning.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-                        border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
-                      ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Ketentuan Penting',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.warning,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.warning.withValues(alpha: 0.08),
+                          border: const Border(
+                            left: BorderSide(color: AppColors.warning, width: 3),
+                          ),
+                        ),
+                        child: const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Ketentuan Penting',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.warning,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            '• Batas bayar QRIS 15 menit (pesanan otomatis batal jika lewat).\n'
-                            '• Hadir H-10 menit sebelum giliran untuk QR Check-In di kasir.\n'
-                            '• Pembatalan setelah lunas dikenakan potongan admin refund 10%.',
-                            style: TextStyle(
-                              fontSize: 12,
-                              height: 1.45,
-                              color: AppColors.textSecondary,
+                              ],
                             ),
-                          ),
-                        ],
+                            SizedBox(height: 8),
+                            Text(
+                              '• Batas bayar QRIS 15 menit (pesanan otomatis batal jika lewat).\n'
+                              '• Hadir H-10 menit sebelum giliran untuk QR Check-In di kasir.\n'
+                              '• Pembatalan setelah lunas dikenakan potongan admin refund 10%.',
+                              style: TextStyle(
+                                fontSize: 12,
+                                height: 1.45,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -300,24 +306,28 @@ class _BookingConfirmationBody extends ConsumerWidget {
             const SizedBox(height: 12),
 
             // Pinned CTA stays always reachable without scrolling
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                key: const Key('booking_confirm_submit_btn'),
-                onPressed: (!state.agreedPolicy || state.isSubmitting || user == null)
-                    ? null
-                    : () => unawaited(() async {
-                          final result = await controller.submit(
-                            context: bookingContext,
-                            user: user,
-                          );
-                          if (result != null && context.mounted) {
-                            Navigator.of(context).pop(result);
-                          }
-                        }()),
-                child: state.isSubmitting
-                    ? const AppLoadingIndicator.button()
-                    : const Text('BOOKING & BUAT TAGIHAN'),
+            TactileScale(
+              enabled: state.agreedPolicy && !state.isSubmitting && user != null,
+              enableHaptics: true,
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  key: const Key('booking_confirm_submit_btn'),
+                  onPressed: (!state.agreedPolicy || state.isSubmitting || user == null)
+                      ? null
+                      : () => unawaited(() async {
+                            final result = await controller.submit(
+                              context: bookingContext,
+                              user: user,
+                            );
+                            if (result != null && context.mounted) {
+                              Navigator.of(context).pop(result);
+                            }
+                          }()),
+                  child: state.isSubmitting
+                      ? const AppLoadingIndicator.button()
+                      : const Text('Buat Booking & Tagihan'),
+                ),
               ),
             ),
           ],
@@ -357,9 +367,10 @@ class _SummaryRow extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: AppTypography.body.copyWith(
+              fontFamily: tabular ? AppTypography.monoFamily : null,
               fontSize: 13,
               color: valueColor ?? AppColors.textPrimary,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
               fontFeatures: tabular ? AppTypography.tabular : null,
             ),
           ),
@@ -385,41 +396,64 @@ class _MethodChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
     final borderColor = selected ? AppColors.primary : AppColors.border;
     final bgColor =
         selected ? AppColors.primary.withValues(alpha: 0.14) : AppColors.surface;
     final fgColor = selected ? AppColors.primaryLight : AppColors.textSecondary;
 
-    return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-            border: Border.all(color: borderColor, width: selected ? 1.5 : 1),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 17, color: fgColor),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.helper.copyWith(
-                    color: fgColor,
-                    fontWeight: FontWeight.w700,
+    final animDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 180);
+
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      selected: selected,
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: bgColor),
+        duration: animDuration,
+        curve: AppMotion.customerCurve,
+        builder: (context, animatedBg, child) => Material(
+          color: animatedBg ?? bgColor,
+          borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+          child: child,
+        ),
+        child: InkWell(
+          onTap: onTap == null
+              ? null
+              : () {
+                  unawaited(HapticFeedback.selectionClick());
+                  onTap!();
+                },
+          borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+          child: AnimatedContainer(
+            duration: animDuration,
+            curve: AppMotion.customerCurve,
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+              border: Border.all(color: borderColor, width: selected ? 1.5 : 1),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 17, color: fgColor),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.helper.copyWith(
+                      color: fgColor,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

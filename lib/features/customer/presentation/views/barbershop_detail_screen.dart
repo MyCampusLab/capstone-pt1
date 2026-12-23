@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -39,6 +41,7 @@ class BarbershopDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     String shopId,
   ) async {
+    unawaited(HapticFeedback.selectionClick());
     final ok = await ref.read(favoriteTenantIdsProvider.notifier).toggleFavorite(shopId);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -59,14 +62,14 @@ class BarbershopDetailScreen extends ConsumerWidget {
       loading: () => Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(title: const Text('Detail Barbershop')),
-        body: const Center(child: AppLoadingIndicator()),
+        body: const AppDetailSkeleton(),
       ),
       error: (_, __) => Scaffold(
         backgroundColor: AppColors.background,
         appBar: AppBar(title: const Text('Detail Barbershop')),
         body: AppErrorView(
           title: 'Gagal memuat detail barbershop',
-          message: 'Periksa koneksi internet Anda lalu coba lagi.',
+          message: 'Periksa koneksi internetmu lalu coba lagi.',
           onRetry: () => ref.invalidate(barbershopDetailProvider(tenantId)),
         ),
       ),
@@ -230,12 +233,18 @@ class BarbershopDetailScreen extends ConsumerWidget {
                   delegate: _TabBarDelegate(
                     TabBar(
                       indicatorColor: AppColors.primary,
-                      indicatorWeight: 3,
-                      labelColor: AppColors.primary,
+                      indicatorWeight: 2.5,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      labelColor: AppColors.primaryLight,
                       unselectedLabelColor: AppColors.textMuted,
                       dividerColor: AppColors.border,
-                      labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                      labelStyle: TextStyle(
+                        fontFamily: AppTypography.bodyFamily,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                       unselectedLabelStyle: TextStyle(
+                        fontFamily: AppTypography.bodyFamily,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -281,7 +290,7 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return ColoredBox(
-      color: AppColors.background,
+      color: context.appBackground,
       child: tabBar,
     );
   }
@@ -616,9 +625,10 @@ class _WeekdayRow extends StatelessWidget {
                 : Text(
                     hours,
                     textAlign: TextAlign.end,
-                    style: AppTypography.helper.copyWith(
+                    style: AppTypography.monoMetric.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.textSecondary,
-                      fontFeatures: AppTypography.tabular,
                     ),
                   ),
           ),
@@ -663,105 +673,133 @@ class _ServicesTab extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 10),
             child: Text(entry.key, style: AppTypography.sectionTitle),
           ),
-          for (final service in entry.value) ...[
-            AppCard(
-              radius: AppTheme.controlRadius,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 12,
-                    runSpacing: 4,
-                    children: [
-                      Text(
-                        service.name,
-                        style: AppTypography.cardTitle,
-                      ),
-                      Text(
-                        service.formattedPrice,
-                        style: AppTypography.tabularMetric.copyWith(
-                          color: AppColors.primaryLight,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ],
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < entry.value.length; i++) ...[
+                  if (i > 0) Divider(height: 1, color: context.appBorder),
+                  _ServiceRowItem(
+                    service: entry.value[i],
+                    complexityTone: _complexityTone(entry.value[i].complexityClass),
                   ),
-                  if (service.description != null &&
-                      service.description!.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(service.description!, style: AppTypography.helper),
-                  ],
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(AppTheme.chipRadius),
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: Text(
-                          '~${service.baseDurationMin} mnt',
-                          style: AppTypography.microBadge.copyWith(
-                            color: AppColors.textSecondary,
-                            fontFeatures: AppTypography.tabular,
-                          ),
-                        ),
-                      ),
-                      AppStatusBadge(
-                        label: service.complexityLabel,
-                        tone: _complexityTone(service.complexityClass),
-                        compact: true,
-                      ),
-                    ],
-                  ),
-                  if (service.barberOverrides.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.warning.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(AppTheme.chipRadius),
-                        border: Border.all(
-                          color: AppColors.warning.withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final override in service.barberOverrides)
-                            Text(
-                              'Tarif khusus kapster: ${override.barberName} ${formatRupiah(override.price)}',
-                              style: AppTypography.helper.copyWith(
-                                color: AppColors.warning,
-                                fontWeight: FontWeight.w600,
-                                fontFeatures: AppTypography.tabular,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
                 ],
-              ),
+              ],
             ),
-            const SizedBox(height: 10),
-          ],
-          const SizedBox(height: 10),
+          ),
+          const SizedBox(height: 20),
         ],
       ],
+    );
+  }
+}
+
+class _ServiceRowItem extends StatelessWidget {
+  const _ServiceRowItem({
+    required this.service,
+    required this.complexityTone,
+  });
+
+  final BarbershopService service;
+  final AppBadgeTone complexityTone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              Text(
+                service.name,
+                style: AppTypography.cardTitle,
+              ),
+              Text(
+                service.formattedPrice,
+                style: AppTypography.monoMetric.copyWith(
+                  color: AppColors.primaryLight,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          if (service.description != null &&
+              service.description!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(service.description!, style: AppTypography.helper),
+          ],
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.schedule_rounded,
+                    size: 14,
+                    color: AppColors.textMuted,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    '~${service.baseDurationMin} mnt',
+                    style: AppTypography.monoMetric.copyWith(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              AppStatusBadge(
+                label: service.complexityLabel,
+                tone: complexityTone,
+                compact: true,
+              ),
+            ],
+          ),
+          if (service.barberOverrides.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppTheme.microRadius),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+                decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: 0.08),
+                  border: const Border(
+                    left: BorderSide(color: AppColors.warning, width: 2.5),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final override in service.barberOverrides)
+                      Text(
+                        'Tarif khusus kapster: ${override.barberName} ${formatRupiah(override.price)}',
+                        style: AppTypography.helper.copyWith(
+                          color: AppColors.warning,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: AppTypography.tabular,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -850,10 +888,7 @@ class _AlbumTab extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final photo = gallery[index];
-        return InkWell(
-          key: Key('album_tile_$index'),
-          onTap: () => unawaited(_openViewer(context, photo)),
-          borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+        return TactileScale(
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.surface,
@@ -877,11 +912,17 @@ class _AlbumTab extends StatelessWidget {
                       right: 0,
                       bottom: 0,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
+                        padding: const EdgeInsets.fromLTRB(10, 22, 10, 8),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              AppColors.background.withValues(alpha: 0.90),
+                            ],
+                          ),
                         ),
-                        color: AppColors.background.withValues(alpha: 0.78),
                         child: Text(
                           photo.caption!,
                           style: AppTypography.helper.copyWith(
@@ -892,6 +933,15 @@ class _AlbumTab extends StatelessWidget {
                         ),
                       ),
                     ),
+                  Positioned.fill(
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        key: Key('album_tile_$index'),
+                        onTap: () => unawaited(_openViewer(context, photo)),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -914,14 +964,14 @@ class _StickyDetailFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        border: Border(top: BorderSide(color: context.appBorder)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Row(
             children: [
               Expanded(
@@ -938,8 +988,10 @@ class _StickyDetailFooter extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       shop.formattedHours,
-                      style: AppTypography.helper.copyWith(
-                        fontFeatures: AppTypography.tabular,
+                      style: AppTypography.monoMetric.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textMuted,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -948,10 +1000,14 @@ class _StickyDetailFooter extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              ElevatedButton(
-                key: const Key('detail_book_button'),
-                onPressed: shop.isOpen ? onBookTap : null,
-                child: Text(shop.isOpen ? 'Pesan Sekarang' : 'Tutup'),
+              TactileScale(
+                enabled: shop.isOpen,
+                enableHaptics: true,
+                child: ElevatedButton(
+                  key: const Key('detail_book_button'),
+                  onPressed: shop.isOpen ? onBookTap : null,
+                  child: Text(shop.isOpen ? 'Pesan Sekarang' : 'Tutup'),
+                ),
               ),
             ],
           ),

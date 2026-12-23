@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -118,6 +119,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   }
 
   Future<void> _copyText(String value, String message) async {
+    unawaited(HapticFeedback.selectionClick());
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
     _showSnack(message);
@@ -232,7 +234,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         builder: (dialogContext) => AppModalDialog(
           title: 'Keluar dari Halaman Pembayaran?',
           content: const Text(
-            'Slot kursi hanya ditahan selama batas waktu 15 menit. Anda masih dapat kembali membayar lewat tab Antrean sebelum waktu habis.',
+            'Slot kursi hanya ditahan selama batas waktu 15 menit. Kamu masih dapat kembali membayar lewat tab Antrean sebelum waktu habis.',
             style: AppTypography.body,
           ),
           actions: [
@@ -313,14 +315,14 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         return Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(title: const Text('Pembayaran')),
-          body: const Center(child: AppLoadingIndicator()),
+          body: const AppListCardSkeleton(),
         );
       }
       if (streamAsync.hasError) {
         final err = streamAsync.error;
         final message = err is PaymentFailure
             ? err.message
-            : 'Periksa koneksi internet Anda lalu coba muat ulang tagihan.';
+            : 'Periksa koneksi internetmu lalu coba muat ulang tagihan.';
         return Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(title: const Text('Pembayaran')),
@@ -336,7 +338,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         appBar: AppBar(title: const Text('Pembayaran')),
         body: AppErrorView(
           title: 'Tagihan Tidak Ditemukan',
-          message: 'Data pembayaran tidak tersedia atau bukan milik akun Anda.',
+          message: 'Data pembayaran tidak tersedia atau bukan milik akunmu.',
           retryLabel: 'Kembali ke Beranda',
           onRetry: () => context.go(AppRoutes.home),
         ),
@@ -419,6 +421,8 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
                 child: Text(
                   session.ticketNumber,
                   style: AppTypography.microBadge.copyWith(
+                    fontFamily: AppTypography.monoFamily,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.background,
                     fontFeatures: AppTypography.tabular,
                   ),
@@ -598,9 +602,8 @@ class _BillBreakdownCard extends StatelessWidget {
             children: [
               Text(
                 formatRupiah(session.amount),
-                style: AppTypography.display.copyWith(
+                style: AppTypography.monoDisplay.copyWith(
                   color: AppColors.primaryLight,
-                  fontFeatures: AppTypography.tabular,
                 ),
               ),
               OutlinedButton.icon(
@@ -655,6 +658,8 @@ class _AmountRow extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: AppTypography.body.copyWith(
+              fontFamily: tabular ? AppTypography.monoFamily : null,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: valueColor ?? AppColors.textPrimary,
               fontFeatures: tabular ? AppTypography.tabular : null,
@@ -714,8 +719,9 @@ class _ManualTransferCard extends StatelessWidget {
               children: [
                 Text(
                   info.accountNumber,
-                  style: AppTypography.sectionTitle.copyWith(
-                    fontFeatures: AppTypography.tabular,
+                  style: AppTypography.monoMetric.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 OutlinedButton.icon(
@@ -988,7 +994,9 @@ class _PaymentBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget child;
+    var primaryEnabled = true;
     if (session.isAwaitingVerification) {
+      primaryEnabled = !actionState.isCheckingStatus;
       child = ElevatedButton.icon(
         onPressed: actionState.isCheckingStatus ? null : onCheckStatus,
         icon: actionState.isCheckingStatus
@@ -1006,9 +1014,12 @@ class _PaymentBottomBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ElevatedButton(
-            onPressed: onRebook,
-            child: const Text('Pesan Ulang'),
+          TactileScale(
+            enableHaptics: true,
+            child: ElevatedButton(
+              onPressed: onRebook,
+              child: const Text('Pesan Ulang'),
+            ),
           ),
           const SizedBox(height: 8),
           OutlinedButton(
@@ -1018,6 +1029,7 @@ class _PaymentBottomBar extends StatelessWidget {
         ],
       );
     } else if (actionState.pickedProof != null && canUpload) {
+      primaryEnabled = !actionState.isUploading;
       child = ElevatedButton.icon(
         onPressed: actionState.isUploading ? null : onSubmitProof,
         icon: actionState.isUploading
@@ -1028,6 +1040,7 @@ class _PaymentBottomBar extends StatelessWidget {
         ),
       );
     } else {
+      primaryEnabled = canUpload && !actionState.isPicking;
       child = ElevatedButton.icon(
         onPressed: (!canUpload || actionState.isPicking) ? null : onSelectProof,
         icon: const Icon(Icons.upload_file_rounded, size: 20),
@@ -1039,14 +1052,26 @@ class _PaymentBottomBar extends StatelessWidget {
       );
     }
 
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.border)),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        border: Border(top: BorderSide(color: context.appBorder)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+          child: SizedBox(
+            width: double.infinity,
+            child: isExpired
+                ? child
+                : TactileScale(
+                    enabled: primaryEnabled,
+                    enableHaptics: true,
+                    child: child,
+                  ),
+          ),
         ),
-        child: SizedBox(width: double.infinity, child: child),
       ),
     );
   }

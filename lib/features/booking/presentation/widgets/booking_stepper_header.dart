@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -17,6 +21,10 @@ class BookingStepperHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    final animDuration =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: const BoxDecoration(
@@ -27,7 +35,9 @@ class BookingStepperHeader extends StatelessWidget {
         children: [
           for (var i = 0; i < _labels.length; i++) ...[
             if (i > 0)
-              Container(
+              AnimatedContainer(
+                duration: animDuration,
+                curve: AppMotion.customerCurve,
                 width: 16,
                 height: 2,
                 margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -39,7 +49,12 @@ class BookingStepperHeader extends StatelessWidget {
                 label: _labels[i],
                 isActive: i == currentStep,
                 isCompleted: i < currentStep,
-                onTap: i < currentStep ? () => onStepTap(i) : null,
+                onTap: i < currentStep
+                    ? () {
+                        unawaited(HapticFeedback.selectionClick());
+                        onStepTap(i);
+                      }
+                    : null,
               ),
             ),
           ],
@@ -66,6 +81,9 @@ class _StepDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    final animDuration =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
     final bg = (isActive || isCompleted) ? AppColors.primary : AppColors.surfaceElevated;
     final fg = (isActive || isCompleted) ? AppColors.background : AppColors.textMuted;
     final border = (isActive || isCompleted) ? AppColors.primary : AppColors.border;
@@ -75,7 +93,9 @@ class _StepDot extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
+          AnimatedContainer(
+            duration: animDuration,
+            curve: AppMotion.customerCurve,
             width: 24,
             height: 24,
             decoration: BoxDecoration(
@@ -89,6 +109,8 @@ class _StepDot extends StatelessWidget {
                 : Text(
                     '${index + 1}',
                     style: AppTypography.microBadge.copyWith(
+                      fontFamily: AppTypography.monoFamily,
+                      fontWeight: FontWeight.w700,
                       fontSize: 12,
                       color: fg,
                       fontFeatures: AppTypography.tabular,
@@ -113,11 +135,22 @@ class _StepDot extends StatelessWidget {
       ),
     );
 
-    if (onTap == null) return content;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppTheme.pillRadius),
-      child: content,
+    if (onTap == null) {
+      return Semantics(
+        selected: isActive,
+        label: 'Langkah ${index + 1}: $label',
+        child: ExcludeSemantics(child: content),
+      );
+    }
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: 'Kembali ke langkah ${index + 1}: $label',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppTheme.pillRadius),
+        child: ExcludeSemantics(child: content),
+      ),
     );
   }
 }

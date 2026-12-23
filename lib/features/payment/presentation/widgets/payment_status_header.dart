@@ -41,7 +41,7 @@ class PaymentStatusHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const AppStatusBadge(
-                    label: 'DIREFUND',
+                    label: 'Direfund',
                     tone: AppBadgeTone.info,
                     compact: true,
                     showDot: true,
@@ -87,7 +87,7 @@ class PaymentStatusHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const AppStatusBadge(
-                    label: 'MENUNGGU VERIFIKASI',
+                    label: 'Menunggu Verifikasi',
                     tone: AppBadgeTone.info,
                     compact: true,
                     showDot: true,
@@ -99,7 +99,7 @@ class PaymentStatusHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Kasir sedang memeriksa bukti transfer Anda. Halaman ini diperbarui otomatis tanpa perlu keluar.',
+                    'Kasir sedang memeriksa bukti transfermu. Halaman ini diperbarui otomatis tanpa perlu keluar.',
                     style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
                   ),
                 ],
@@ -138,9 +138,11 @@ class PaymentStatusHeader extends StatelessWidget {
             const Text(
               '00:00',
               style: TextStyle(
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 40,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 height: 1.05,
+                letterSpacing: 0.8,
                 color: AppColors.danger,
                 fontFeatures: AppTypography.tabular,
               ),
@@ -180,7 +182,7 @@ class PaymentStatusHeader extends StatelessWidget {
                     runSpacing: 6,
                     children: [
                       const AppStatusBadge(
-                        label: 'BUKTI DITOLAK',
+                        label: 'Bukti Ditolak',
                         tone: AppBadgeTone.danger,
                         compact: true,
                         showDot: true,
@@ -223,7 +225,7 @@ class PaymentStatusHeader extends StatelessWidget {
       child: Column(
         children: [
           AppStatusBadge(
-            label: isUrgent ? 'SEGERA BAYAR' : 'MENUNGGU PEMBAYARAN',
+            label: isUrgent ? 'Segera Bayar' : 'Menunggu Pembayaran',
             tone: isUrgent ? AppBadgeTone.danger : AppBadgeTone.warning,
             compact: true,
             showDot: true,
@@ -237,15 +239,28 @@ class PaymentStatusHeader extends StatelessWidget {
           Text(
             session.expiresAt != null ? PaymentSession.formatCountdown(remaining) : '--:--',
             style: TextStyle(
+              fontFamily: AppTypography.monoFamily,
               fontSize: 40,
-              fontWeight: FontWeight.w800,
-              height: 1.08,
-              letterSpacing: 1.2,
+              fontWeight: FontWeight.w700,
+              height: 1.05,
+              letterSpacing: 0.8,
               color: timerColor,
               fontFeatures: AppTypography.tabular,
             ),
           ),
-          const SizedBox(height: 6),
+          if (session.expiresAt != null) ...[
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppTheme.pillRadius),
+              child: LinearProgressIndicator(
+                value: (remaining.inSeconds / 900).clamp(0.0, 1.0),
+                minHeight: 4,
+                backgroundColor: context.appSurfaceElevated,
+                valueColor: AlwaysStoppedAnimation<Color>(timerColor),
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
           Text(
             isUrgent
                 ? 'Kurang dari 5 menit tersisa sebelum slot antrean dilepas otomatis.'

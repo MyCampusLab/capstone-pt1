@@ -49,7 +49,7 @@ class PaymentQrisCard extends StatelessWidget {
                 ],
               ),
               AppStatusBadge(
-                label: '0% BIAYA ADMIN',
+                label: '0% Biaya Admin',
                 tone: AppBadgeTone.success,
                 compact: true,
               ),
@@ -92,6 +92,7 @@ class PaymentQrisCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -111,6 +112,7 @@ class PaymentQrisCard extends StatelessWidget {
                       Text(
                         'Tiket ${session.ticketNumber}',
                         style: const TextStyle(
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: AppColors.qrInkMuted,
@@ -150,8 +152,9 @@ class PaymentQrisCard extends StatelessWidget {
                       Text(
                         formatRupiah(session.amount),
                         style: const TextStyle(
+                          fontFamily: AppTypography.monoFamily,
                           fontSize: 16,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.qrInk,
                           fontFeatures: AppTypography.tabular,
                         ),

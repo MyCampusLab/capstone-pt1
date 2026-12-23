@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -99,14 +101,14 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
         loading: () => Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(title: const Text('Buat Booking')),
-          body: const Center(child: AppLoadingIndicator()),
+          body: const AppListCardSkeleton(itemCount: 4),
         ),
         error: (_, __) => Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(title: const Text('Buat Booking')),
           body: AppErrorView(
             title: 'Gagal Memuat Data Booking',
-            message: 'Periksa koneksi internet Anda lalu coba lagi.',
+            message: 'Periksa koneksi internetmu lalu coba lagi.',
             onRetry: () => ref.invalidate(bookingContextProvider(widget.tenantId)),
           ),
         ),
@@ -175,7 +177,7 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
             _ => selectedServices.isNotEmpty && !summary.isDateOff,
           };
 
-          final ctaLabel = state.currentStep < 2 ? 'LANJUT' : 'KONFIRMASI BOOKING';
+          final ctaLabel = state.currentStep < 2 ? 'Lanjut' : 'Konfirmasi Booking';
 
           return Scaffold(
             backgroundColor: AppColors.background,
@@ -218,60 +220,85 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
                   onStepTap: controller.goToStep,
                 ),
                 Expanded(
-                  child: switch (state.currentStep) {
-                    0 => _ServiceStep(
-                        services: bookingContext.services,
-                        selectedIds: state.selectedServiceIds,
-                        serviceNotes: state.serviceNotes,
-                        generalNoteController: _generalNoteController,
-                        errorMessage: state.errorMessage,
-                        onToggleService: controller.toggleService,
-                        onServiceNoteChanged: controller.setServiceNote,
-                        onGeneralNoteChanged: controller.setGeneralNote,
-                      ),
-                    1 => _BarberStep(
-                        bookingContext: bookingContext,
-                        selectedServices: selectedServices,
-                        dateKey: state.selectedDateKey,
-                        availability: availability,
-                        hasAvailabilityError: availAsync.hasError,
-                        onRetryAvailability: () => ref.invalidate(
-                          bookingAvailabilityProvider(
-                            (tenantId: widget.tenantId, queueDate: state.selectedDateKey),
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.reduceMotion(context)
+                        ? Duration.zero
+                        : AppMotion.customerFade,
+                    switchInCurve: AppMotion.customerCurve,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      if (AppMotion.reduceMotion(context)) return child;
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: animation.drive(
+                            Tween<Offset>(
+                              begin: const Offset(0, 0.02),
+                              end: Offset.zero,
+                            ),
                           ),
+                          child: child,
                         ),
-                        isSmartDispatch: state.isSmartDispatch,
-                        selectedBarberId: state.selectedBarberId,
-                        onSelectSmart: controller.selectSmartDispatch,
-                        onSelectFavoriteMode: () {
-                          final firstOnDuty = bookingContext.barbers
-                              .where((b) => b.isActive && b.isOnDuty && !b.isReserveChair)
-                              .firstOrNull;
-                          controller.selectFavoriteMode(defaultBarberId: firstOnDuty?.id);
-                        },
-                        onSelectBarber: controller.selectBarber,
-                      ),
-                    _ => _ScheduleStep(
-                        bookingContext: bookingContext,
-                        dateKeys: dateKeys,
-                        selectedDateKey: state.selectedDateKey,
-                        selectedSlotLabel: state.selectedSlotLabel,
-                        isSmartDispatch: state.isSmartDispatch,
-                        selectedBarberId: state.selectedBarberId,
-                        summary: summary,
-                        nowUtc: nowUtc,
-                        availability: availability,
-                        isLoadingAvailability: availAsync.isLoading,
-                        hasAvailabilityError: availAsync.hasError,
-                        onRetryAvailability: () => ref.invalidate(
-                          bookingAvailabilityProvider(
-                            (tenantId: widget.tenantId, queueDate: state.selectedDateKey),
+                      );
+                    },
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(state.currentStep),
+                      child: switch (state.currentStep) {
+                        0 => _ServiceStep(
+                            services: bookingContext.services,
+                            selectedIds: state.selectedServiceIds,
+                            serviceNotes: state.serviceNotes,
+                            generalNoteController: _generalNoteController,
+                            errorMessage: state.errorMessage,
+                            onToggleService: controller.toggleService,
+                            onServiceNoteChanged: controller.setServiceNote,
+                            onGeneralNoteChanged: controller.setGeneralNote,
                           ),
-                        ),
-                        onSelectDate: controller.selectDate,
-                        onSelectSlot: controller.selectSlot,
-                      ),
-                  },
+                        1 => _BarberStep(
+                            bookingContext: bookingContext,
+                            selectedServices: selectedServices,
+                            dateKey: state.selectedDateKey,
+                            availability: availability,
+                            hasAvailabilityError: availAsync.hasError,
+                            onRetryAvailability: () => ref.invalidate(
+                              bookingAvailabilityProvider(
+                                (tenantId: widget.tenantId, queueDate: state.selectedDateKey),
+                              ),
+                            ),
+                            isSmartDispatch: state.isSmartDispatch,
+                            selectedBarberId: state.selectedBarberId,
+                            onSelectSmart: controller.selectSmartDispatch,
+                            onSelectFavoriteMode: () {
+                              final firstOnDuty = bookingContext.barbers
+                                  .where((b) => b.isActive && b.isOnDuty && !b.isReserveChair)
+                                  .firstOrNull;
+                              controller.selectFavoriteMode(defaultBarberId: firstOnDuty?.id);
+                            },
+                            onSelectBarber: controller.selectBarber,
+                          ),
+                        _ => _ScheduleStep(
+                            bookingContext: bookingContext,
+                            dateKeys: dateKeys,
+                            selectedDateKey: state.selectedDateKey,
+                            selectedSlotLabel: state.selectedSlotLabel,
+                            isSmartDispatch: state.isSmartDispatch,
+                            selectedBarberId: state.selectedBarberId,
+                            summary: summary,
+                            nowUtc: nowUtc,
+                            availability: availability,
+                            isLoadingAvailability: availAsync.isLoading,
+                            hasAvailabilityError: availAsync.hasError,
+                            onRetryAvailability: () => ref.invalidate(
+                              bookingAvailabilityProvider(
+                                (tenantId: widget.tenantId, queueDate: state.selectedDateKey),
+                              ),
+                            ),
+                            onSelectDate: controller.selectDate,
+                            onSelectSlot: controller.selectSlot,
+                          ),
+                      },
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -331,7 +358,7 @@ class _ServiceStep extends StatelessWidget {
         const Text('Pilih Layanan', style: AppTypography.sectionTitle),
         const SizedBox(height: 4),
         Text(
-          'Anda dapat memilih lebih dari satu layanan. Sistem memakai kerumitan tertinggi untuk estimasi Fuzzy Sugeno.',
+          'Kamu dapat memilih lebih dari satu layanan. Sistem memakai kerumitan tertinggi untuk estimasi Fuzzy Sugeno.',
           style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 14),
@@ -427,27 +454,45 @@ class _SelectableServiceCardState extends State<_SelectableServiceCard> {
   @override
   Widget build(BuildContext context) {
     final s = widget.service;
+    final reduceMotion = AppMotion.reduceMotion(context);
     final borderColor = widget.selected ? AppColors.primary : AppColors.border;
     final bgColor = widget.selected
         ? AppColors.primary.withValues(alpha: 0.1)
         : AppColors.surface;
 
-    return Material(
-      color: bgColor,
-      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-      child: InkWell(
-        key: Key('booking_service_${s.id}'),
-        onTap: widget.onTap,
-        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-            border: Border.all(
-              color: borderColor,
-              width: widget.selected ? 1.5 : 1,
+    final animDuration =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 200);
+
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: bgColor),
+        duration: animDuration,
+        curve: AppMotion.customerCurve,
+        builder: (context, animatedBg, child) => Material(
+          color: animatedBg ?? bgColor,
+          borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+          child: child,
+        ),
+        child: InkWell(
+          key: Key('booking_service_${s.id}'),
+          onTap: () {
+            unawaited(HapticFeedback.selectionClick());
+            widget.onTap();
+          },
+          borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+          child: AnimatedContainer(
+            duration: animDuration,
+            curve: AppMotion.customerCurve,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+              border: Border.all(
+                color: borderColor,
+                width: widget.selected ? 1.5 : 1,
+              ),
             ),
-          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -472,9 +517,10 @@ class _SelectableServiceCardState extends State<_SelectableServiceCard> {
                         Text(s.name, style: AppTypography.cardTitle),
                         Text(
                           s.formattedPrice,
-                          style: AppTypography.tabularMetric.copyWith(
+                          style: AppTypography.monoMetric.copyWith(
                             color: AppColors.primaryLight,
                             fontSize: 14,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -484,23 +530,28 @@ class _SelectableServiceCardState extends State<_SelectableServiceCard> {
               ),
               const SizedBox(height: 8),
               Wrap(
-                spacing: 8,
+                spacing: 10,
                 runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(AppTheme.chipRadius),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: Text(
-                      '~${s.baseDurationMin} mnt',
-                      style: AppTypography.microBadge.copyWith(
-                        color: AppColors.textSecondary,
-                        fontFeatures: AppTypography.tabular,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 14,
+                        color: AppColors.textMuted,
                       ),
-                    ),
+                      const SizedBox(width: 4),
+                      Text(
+                        '~${s.baseDurationMin} mnt',
+                        style: AppTypography.monoMetric.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
                   AppStatusBadge(
                     label: s.complexityLabel,
@@ -521,23 +572,33 @@ class _SelectableServiceCardState extends State<_SelectableServiceCard> {
                     ),
                   ),
               ],
-              if (widget.selected) ...[
-                const SizedBox(height: 10),
-                TextField(
-                  key: Key('booking_service_note_${s.id}'),
-                  controller: _noteController,
-                  maxLength: 120,
-                  onChanged: widget.onNoteChanged,
-                  decoration: const InputDecoration(
-                    hintText: 'Catatan khusus layanan ini (opsional)',
-                    isDense: true,
-                    counterText: '',
-                  ),
-                ),
-              ],
+              AnimatedSize(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                curve: AppMotion.customerCurve,
+                alignment: Alignment.topCenter,
+                child: widget.selected
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: TextField(
+                          key: Key('booking_service_note_${s.id}'),
+                          controller: _noteController,
+                          maxLength: 120,
+                          onChanged: widget.onNoteChanged,
+                          decoration: const InputDecoration(
+                            hintText: 'Catatan khusus layanan ini (opsional)',
+                            isDense: true,
+                            counterText: '',
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -607,7 +668,7 @@ class _BarberStep extends StatelessWidget {
           selected: isSmartDispatch,
           icon: Icons.auto_awesome_rounded,
           title: 'Dipilihkan Sistem (Adil & Cepat)',
-          badgeLabel: 'GRATIS',
+          badgeLabel: 'Gratis',
           badgeTone: AppBadgeTone.success,
           description:
               'Sistem memilih kapster dengan sisa antrean paling ringan agar waktu tunggu minimal.',
@@ -623,13 +684,13 @@ class _BarberStep extends StatelessWidget {
           title: 'Pilih Kapster Favorit',
           badgeLabel: bookingContext.barbershop.barberSelectionFee > 0
               ? '+${formatRupiah(bookingContext.barbershop.barberSelectionFee)}'
-              : 'TANPA BIAYA TAMBAHAN',
+              : 'Tanpa Biaya Tambahan',
           badgeTone: bookingContext.barbershop.barberSelectionFee > 0
               ? AppBadgeTone.warning
               : AppBadgeTone.primary,
           description: hasOverrides
               ? 'Pilih kapster tertentu. Beberapa layanan memiliki tarif khusus per kapster.'
-              : 'Pilih langsung kapster langganan Anda dari daftar aktif di bawah.',
+              : 'Pilih langsung kapster langgananmu dari daftar aktif di bawah.',
           onTap: onSelectFavoriteMode,
         ),
         const SizedBox(height: 20),
@@ -665,30 +726,53 @@ class _BarberStep extends StatelessWidget {
                         barberId: barber.id,
                       );
 
-                      return Material(
-                        color: isSelected
-                            ? AppColors.primary.withValues(alpha: 0.12)
-                            : AppColors.surface,
-                        borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-                        child: InkWell(
-                          key: Key('booking_barber_${barber.chairNumber}'),
-                          onTap: () => onSelectBarber(barber.id),
-                          borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-                          child: Container(
-                            width: 162,
-                            constraints: const BoxConstraints(minHeight: 214),
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-                              border: Border.all(
-                                color: isSelected ? AppColors.primary : AppColors.border,
-                                width: isSelected ? 1.5 : 1,
+                      final reduceMotion = AppMotion.reduceMotion(context);
+                      final animDuration = reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 200);
+                      final barberBg = isSelected
+                          ? AppColors.primary.withValues(alpha: 0.12)
+                          : AppColors.surface;
+                      return Semantics(
+                        button: true,
+                        selected: isSelected,
+                        child: TweenAnimationBuilder<Color?>(
+                          tween: ColorTween(end: barberBg),
+                          duration: animDuration,
+                          curve: AppMotion.customerCurve,
+                          builder: (context, animatedBg, child) => Material(
+                            color: animatedBg ?? barberBg,
+                            borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+                            child: child,
+                          ),
+                          child: InkWell(
+                            key: Key('booking_barber_${barber.chairNumber}'),
+                            onTap: () {
+                              unawaited(HapticFeedback.selectionClick());
+                              onSelectBarber(barber.id);
+                            },
+                            borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+                            child: AnimatedContainer(
+                              duration: animDuration,
+                              curve: AppMotion.customerCurve,
+                              width: 162,
+                              constraints: const BoxConstraints(minHeight: 214),
+                              padding: const EdgeInsets.all(14),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+                                border: Border.all(
+                                  color: isSelected ? AppColors.primary : AppColors.border,
+                                  width: isSelected ? 1.5 : 1,
+                                ),
                               ),
-                            ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Container(
+                                AnimatedContainer(
+                                  duration: reduceMotion
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 200),
+                                  curve: AppMotion.customerCurve,
                                   width: 70,
                                   height: 70,
                                   decoration: BoxDecoration(
@@ -717,8 +801,10 @@ class _BarberStep extends StatelessWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   'Kursi #${barber.chairNumber} • ~$fuzzyDur mnt',
-                                  style: AppTypography.helper.copyWith(
-                                    fontFeatures: AppTypography.tabular,
+                                  style: AppTypography.monoMetric.copyWith(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textMuted,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -743,8 +829,9 @@ class _BarberStep extends StatelessWidget {
                                 const SizedBox(height: 6),
                                 Text(
                                   formatRupiah(totalPrice),
-                                  style: AppTypography.tabularMetric.copyWith(
+                                  style: AppTypography.monoMetric.copyWith(
                                     fontSize: 13,
+                                    fontWeight: FontWeight.w700,
                                     color: AppColors.primaryLight,
                                   ),
                                   maxLines: 1,
@@ -753,6 +840,7 @@ class _BarberStep extends StatelessWidget {
                               ],
                             ),
                           ),
+                        ),
                         ),
                       );
                     },
@@ -789,27 +877,49 @@ class _DispatchModeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected
-          ? AppColors.primary.withValues(alpha: 0.12)
-          : AppColors.surface,
-      borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-            border: Border.all(
-              color: selected ? AppColors.primary : AppColors.border,
-              width: selected ? 1.5 : 1,
+    final reduceMotion = AppMotion.reduceMotion(context);
+    final animDuration =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 200);
+
+    final modeBg = selected
+        ? AppColors.primary.withValues(alpha: 0.12)
+        : AppColors.surface;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: modeBg),
+        duration: animDuration,
+        curve: AppMotion.customerCurve,
+        builder: (context, animatedBg, child) => Material(
+          color: animatedBg ?? modeBg,
+          borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+          child: child,
+        ),
+        child: InkWell(
+          onTap: () {
+            unawaited(HapticFeedback.selectionClick());
+            onTap();
+          },
+          borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+          child: AnimatedContainer(
+            duration: animDuration,
+            curve: AppMotion.customerCurve,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+              border: Border.all(
+                color: selected ? AppColors.primary : AppColors.border,
+                width: selected ? 1.5 : 1,
+              ),
             ),
-          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
+              AnimatedContainer(
+                duration: animDuration,
+                curve: AppMotion.customerCurve,
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
@@ -854,6 +964,7 @@ class _DispatchModeCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -942,29 +1053,48 @@ class _ScheduleStep extends StatelessWidget {
                   : (selectedBarberId == null ||
                       !eligible.any((b) => b.id == selectedBarberId));
               final isSelected = dateKey == selectedDateKey;
+              final reduceMotion = AppMotion.reduceMotion(context);
+              final animDuration = reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180);
+              final dayBg = isSelected
+                  ? AppColors.primary
+                  : (isDayOff ? AppColors.surface : AppColors.surfaceElevated);
 
-              return Material(
-                color: isSelected
-                    ? AppColors.primary
-                    : (isDayOff ? AppColors.surface : AppColors.surfaceElevated),
-                borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-                child: InkWell(
-                  key: Key('booking_day_$index'),
-                  onTap: () => onSelectDate(dateKey),
-                  borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-                  child: Container(
-                    width: 68,
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-                      border: Border.all(
-                        color: isSelected
-                            ? AppColors.primary
-                            : (isDayOff
-                                ? AppColors.danger.withValues(alpha: 0.45)
-                                : AppColors.border),
+              return Semantics(
+                button: true,
+                selected: isSelected,
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: dayBg),
+                  duration: animDuration,
+                  curve: AppMotion.customerCurve,
+                  builder: (context, animatedBg, child) => Material(
+                    color: animatedBg ?? dayBg,
+                    borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+                    child: child,
+                  ),
+                  child: InkWell(
+                    key: Key('booking_day_$index'),
+                    onTap: () {
+                      unawaited(HapticFeedback.selectionClick());
+                      onSelectDate(dateKey);
+                    },
+                    borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+                    child: AnimatedContainer(
+                      duration: animDuration,
+                      curve: AppMotion.customerCurve,
+                      width: 68,
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.primary
+                              : (isDayOff
+                                  ? AppColors.danger.withValues(alpha: 0.45)
+                                  : AppColors.border),
+                        ),
                       ),
-                    ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -986,6 +1116,8 @@ class _ScheduleStep extends StatelessWidget {
                           child: Text(
                             '${noonUtc.day}',
                             style: AppTypography.sectionTitle.copyWith(
+                              fontFamily: AppTypography.monoFamily,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                               color: isSelected
                                   ? AppColors.background
                                   : (isDayOff
@@ -1000,7 +1132,7 @@ class _ScheduleStep extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           child: Text(
                             isDayOff
-                                ? 'LIBUR'
+                                ? 'Libur'
                                 : shortIndonesianMonth(noonUtc.month),
                             style: AppTypography.microBadge.copyWith(
                               color: isSelected
@@ -1014,6 +1146,7 @@ class _ScheduleStep extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
                 ),
               );
             },
@@ -1050,7 +1183,7 @@ class _ScheduleStep extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const AppStatusBadge(
-                  label: 'LIBUR',
+                  label: 'Libur',
                   tone: AppBadgeTone.danger,
                   compact: true,
                 ),
@@ -1095,40 +1228,64 @@ class _ScheduleStep extends StatelessWidget {
                       ? AppColors.textPrimary
                       : AppColors.textMuted);
 
-              return Material(
-                color: isSelected
-                    ? AppColors.primary
-                    : (slot.isAvailable
-                        ? AppColors.surface
-                        : AppColors.background),
-                borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-                child: InkWell(
-                  key: Key('booking_slot_${slot.label}'),
-                  onTap: !slot.isAvailable
-                      ? null
-                      : () => onSelectSlot(isSelected ? null : slot.label),
-                  borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-                  child: Container(
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-                      border: Border.all(
-                        color: isSelected
-                            ? AppColors.primary
-                            : (slot.isAvailable
-                                ? AppColors.border
-                                : AppColors.border.withValues(alpha: 0.5)),
+              final reduceMotion = AppMotion.reduceMotion(context);
+              final animDuration = reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180);
+              final slotBg = isSelected
+                  ? AppColors.primary
+                  : (slot.isAvailable
+                      ? AppColors.surface
+                      : AppColors.background);
+
+              return Semantics(
+                button: true,
+                enabled: slot.isAvailable,
+                selected: isSelected,
+                label: slot.isAvailable
+                    ? 'Jam ${slot.label} WIB'
+                    : 'Jam ${slot.label} WIB tidak tersedia',
+                child: TweenAnimationBuilder<Color?>(
+                  tween: ColorTween(end: slotBg),
+                  duration: animDuration,
+                  curve: AppMotion.customerCurve,
+                  builder: (context, animatedBg, child) => Material(
+                    color: animatedBg ?? slotBg,
+                    borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                    child: child,
+                  ),
+                  child: InkWell(
+                    key: Key('booking_slot_${slot.label}'),
+                    onTap: !slot.isAvailable
+                        ? null
+                        : () {
+                            unawaited(HapticFeedback.selectionClick());
+                            onSelectSlot(isSelected ? null : slot.label);
+                          },
+                    borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                    child: AnimatedContainer(
+                      duration: animDuration,
+                      curve: AppMotion.customerCurve,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.primary
+                              : (slot.isAvailable
+                                  ? AppColors.border
+                                  : AppColors.border.withValues(alpha: 0.5)),
+                        ),
                       ),
-                    ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
                         slot.label,
-                        style: AppTypography.helper.copyWith(
+                        style: AppTypography.monoMetric.copyWith(
+                          fontSize: 12,
                           color: fg,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                          fontFeatures: AppTypography.tabular,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                           decoration: slot.isAvailable
                               ? TextDecoration.none
                               : TextDecoration.lineThrough,
@@ -1137,6 +1294,7 @@ class _ScheduleStep extends StatelessWidget {
                       ),
                     ),
                   ),
+                ),
                 ),
               );
             },
@@ -1179,7 +1337,7 @@ class _ScheduleStep extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const AppStatusBadge(
-                label: 'ESTIMASI FUZZY SUGENO',
+                label: 'Estimasi Fuzzy Sugeno',
                 tone: AppBadgeTone.primary,
                 compact: true,
                 showDot: true,
@@ -1187,9 +1345,8 @@ class _ScheduleStep extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 summary.formattedDuration,
-                style: AppTypography.display.copyWith(
+                style: AppTypography.monoDisplay.copyWith(
                   color: AppColors.primaryLight,
-                  fontFeatures: AppTypography.tabular,
                 ),
               ),
               const SizedBox(height: 4),
@@ -1262,14 +1419,14 @@ class _WizardFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        border: Border(top: BorderSide(color: context.appBorder)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1282,28 +1439,40 @@ class _WizardFooter extends StatelessWidget {
                 children: [
                   Text(
                     summaryText,
-                    style: AppTypography.body.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                      fontFeatures: AppTypography.tabular,
-                    ),
+                    style: durationText != null
+                        ? AppTypography.monoMetric.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          )
+                        : AppTypography.body.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
                   ),
                   if (durationText != null)
                     Text(
                       durationText!,
-                      style: AppTypography.helper.copyWith(
+                      style: AppTypography.monoMetric.copyWith(
+                        fontSize: 13,
                         color: AppColors.primaryLight,
                         fontWeight: FontWeight.w700,
-                        fontFeatures: AppTypography.tabular,
                       ),
                     ),
                 ],
               ),
               const SizedBox(height: 10),
-              ElevatedButton(
-                key: const Key('booking_footer_cta'),
-                onPressed: onPressed,
-                child: Text(ctaLabel),
+              TactileScale(
+                enabled: onPressed != null,
+                enableHaptics: true,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    key: const Key('booking_footer_cta'),
+                    onPressed: onPressed,
+                    child: Text(ctaLabel),
+                  ),
+                ),
               ),
             ],
           ),

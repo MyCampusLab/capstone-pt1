@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -38,28 +39,34 @@ class PaymentSuccessView extends StatelessWidget {
         automaticallyImplyLeading: false,
         title: const Text('Pembayaran Berhasil'),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ElevatedButton.icon(
-                onPressed: onViewCheckInTicket,
-                icon: const Icon(Icons.qr_code_2_rounded, size: 20),
-                label: const Text('Lihat Tiket Check-In'),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                onPressed: onBackHome,
-                child: const Text('Kembali ke Beranda'),
-              ),
-            ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.appSurface,
+          border: Border(top: BorderSide(color: context.appBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TactileScale(
+                  enableHaptics: true,
+                  child: ElevatedButton.icon(
+                    onPressed: onViewCheckInTicket,
+                    icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                    label: const Text('Lihat Tiket Check-In'),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton(
+                  onPressed: onBackHome,
+                  child: const Text('Kembali ke Beranda'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -70,91 +77,113 @@ class PaymentSuccessView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 16),
-              const Center(
-                child: Icon(
-                  Icons.verified_rounded,
-                  size: 100,
-                  color: AppColors.success,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Pembayaran Diverifikasi!',
-                textAlign: TextAlign.center,
-                style: AppTypography.display,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Slot kursi Anda sudah dikonfirmasi. Tunjukkan QR Check-In di lokasi minimal H-10 menit sebelum giliran dimulai.',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.copyWith(color: AppColors.textSecondary),
-              ),
-              const SizedBox(height: 24),
-              AppCard(
-                highlighted: true,
+              StaggeredReveal(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(AppTheme.chipRadius),
-                          ),
-                          child: Text(
-                            'TIKET ${session.ticketNumber}',
-                            style: AppTypography.microBadge.copyWith(
-                              color: AppColors.background,
-                              fontFeatures: AppTypography.tabular,
-                            ),
+                    Center(
+                      child: Container(
+                        width: 88,
+                        height: 88,
+                        decoration: BoxDecoration(
+                          color: AppColors.success.withValues(alpha: 0.14),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.success.withValues(alpha: 0.35),
                           ),
                         ),
-                        const AppStatusBadge(
-                          label: 'LUNAS',
-                          tone: AppBadgeTone.success,
-                          compact: true,
-                          showDot: true,
+                        child: const Icon(
+                          Icons.verified_rounded,
+                          size: 48,
+                          color: AppColors.success,
                         ),
-                      ],
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    Text(session.tenantName, style: AppTypography.sectionTitle),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Pembayaran Diverifikasi!',
+                      textAlign: TextAlign.center,
+                      style: AppTypography.display,
+                    ),
+                    const SizedBox(height: 8),
                     Text(
-                      '${session.barberName} (Kursi #${session.chairNumber})',
+                      'Slot kursimu sudah dikonfirmasi. Tunjukkan QR Check-In di lokasi minimal H-10 menit sebelum giliran dimulai.',
+                      textAlign: TextAlign.center,
                       style: AppTypography.body.copyWith(color: AppColors.textSecondary),
                     ),
-                    const Divider(color: AppColors.border, height: 24),
-                    _SummaryRow(label: 'Layanan', value: serviceSummary),
-                    const SizedBox(height: 8),
-                    _SummaryRow(label: 'Tanggal', value: dateLabel),
-                    const SizedBox(height: 8),
-                    _SummaryRow(
-                      label: 'Estimasi Mulai',
-                      value: formatTimeWib(session.estimatedStartTime),
-                      tabular: true,
-                    ),
-                    const SizedBox(height: 8),
-                    _SummaryRow(
-                      label: 'Estimasi Durasi',
-                      value: '~${session.estimatedDuration} menit',
-                      tabular: true,
-                    ),
-                    const Divider(color: AppColors.border, height: 24),
-                    _SummaryRow(
-                      label: 'Total Dibayar',
-                      value: formatRupiah(session.amount),
-                      valueColor: AppColors.success,
-                      bold: true,
-                      tabular: true,
-                    ),
                   ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              StaggeredReveal(
+                index: 1,
+                child: AppCard(
+                  highlighted: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary,
+                              borderRadius: BorderRadius.circular(AppTheme.chipRadius),
+                            ),
+                            child: Text(
+                              'TIKET ${session.ticketNumber}',
+                              style: AppTypography.microBadge.copyWith(
+                                fontFamily: AppTypography.monoFamily,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.background,
+                                fontFeatures: AppTypography.tabular,
+                              ),
+                            ),
+                          ),
+                          const AppStatusBadge(
+                            label: 'Lunas',
+                            tone: AppBadgeTone.success,
+                            compact: true,
+                            showDot: true,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(session.tenantName, style: AppTypography.sectionTitle),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${session.barberName} (Kursi #${session.chairNumber})',
+                        style: AppTypography.body.copyWith(color: AppColors.textSecondary),
+                      ),
+                      const Divider(color: AppColors.border, height: 24),
+                      _SummaryRow(label: 'Layanan', value: serviceSummary),
+                      const SizedBox(height: 8),
+                      _SummaryRow(label: 'Tanggal', value: dateLabel),
+                      const SizedBox(height: 8),
+                      _SummaryRow(
+                        label: 'Estimasi Mulai',
+                        value: formatTimeWib(session.estimatedStartTime),
+                        tabular: true,
+                      ),
+                      const SizedBox(height: 8),
+                      _SummaryRow(
+                        label: 'Estimasi Durasi',
+                        value: '~${session.estimatedDuration} menit',
+                        tabular: true,
+                      ),
+                      const Divider(color: AppColors.border, height: 24),
+                      _SummaryRow(
+                        label: 'Total Dibayar',
+                        value: formatRupiah(session.amount),
+                        valueColor: AppColors.success,
+                        bold: true,
+                        tabular: true,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -218,7 +247,8 @@ class _SummaryRow extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: AppTypography.body.copyWith(
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontFamily: tabular ? AppTypography.monoFamily : null,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
               color: valueColor ?? AppColors.textPrimary,
               fontFeatures: tabular ? AppTypography.tabular : null,
             ),

@@ -4,6 +4,7 @@ import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
+import 'package:shimmer/shimmer.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
       theme: AppTheme.dark(),
@@ -232,6 +233,40 @@ void main() {
       expect(find.text('Animated 3D'), findsOneWidget);
       expect(find.text('Animated Tap'), findsOneWidget);
       expect(find.text('Animated Reveal'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('AppShimmerBox honors disableAnimations and skeleton presets render cleanly', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: AppShimmerBox(width: 120, height: 16),
+          ),
+        ),
+      );
+      final shimmer = tester.widget<Shimmer>(find.byType(Shimmer));
+      expect(shimmer.enabled, isFalse);
+
+      await tester.pumpWidget(
+        _wrap(
+          const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: AppDetailSkeleton(),
+          ),
+        ),
+      );
+      expect(find.byType(AppShimmerBox), findsNWidgets(6));
+
+      await tester.pumpWidget(
+        _wrap(
+          const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: AppListCardSkeleton(itemCount: 2),
+          ),
+        ),
+      );
+      expect(find.byType(AppShimmerBox), findsNWidgets(8));
       expect(tester.takeException(), isNull);
     });
   });

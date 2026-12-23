@@ -11,6 +11,7 @@ import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_router.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/features/auth/data/auth_repository.dart';
 import 'package:geges_smartbarber/features/auth/data/onboarding_storage.dart';
 import 'package:geges_smartbarber/features/auth/domain/auth_user.dart';
@@ -234,6 +235,8 @@ void main() {
     final timerText = tester.widget<Text>(find.text('04:12'));
     expect(timerText.style?.color, AppColors.danger);
     expect(timerText.style?.fontSize, 40);
+    expect(timerText.style?.fontFamily, AppTypography.monoFamily);
+    expect(timerText.style?.fontWeight, FontWeight.w700);
 
     expect(find.text('+Rp 23'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -447,7 +450,7 @@ void main() {
 
     expect(find.byIcon(Icons.verified_rounded), findsOneWidget);
     final icon = tester.widget<Icon>(find.byIcon(Icons.verified_rounded));
-    expect(icon.size, 100);
+    expect(icon.size, 48);
     expect(find.text('Pembayaran Diverifikasi!'), findsOneWidget);
     expect(find.text('Lihat Tiket Check-In'), findsOneWidget);
     expect(find.text('Kembali ke Beranda'), findsOneWidget);
@@ -582,6 +585,38 @@ void main() {
 
     expect(find.byType(SnackBar), findsOneWidget);
     expect(find.textContaining('Nominal unik sedang digunakan'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('PaymentScreen stays overflow-free at 360x780 with 1.4x textScale', (tester) async {
+    final paymentRepo = _MockPaymentRepository();
+    final controller = StreamController<PaymentSession?>.broadcast();
+    addTearDown(controller.close);
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(() {
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await _pumpPaymentApp(
+      tester,
+      paymentRepo: paymentRepo,
+      streamController: controller,
+      clock: () => _baseNowUtc,
+    );
+    controller.add(
+      _makeSession(expiresAt: _baseNowUtc.add(const Duration(minutes: 12, seconds: 34))),
+    );
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Bukti Pembayaran'),
+      250,
+      scrollable: _paymentScrollable(),
+    );
+    expect(find.text('Bukti Pembayaran'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

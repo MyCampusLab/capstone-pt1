@@ -491,7 +491,13 @@ void main() {
         // Open confirmation sheet; pinned submit button is disabled until policy checkbox checked
         await tester.tap(find.byKey(const Key('booking_footer_cta')));
         await tester.pumpAndSettle();
-        expect(find.text('Konfirmasi Booking'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(BottomSheet),
+            matching: find.text('Konfirmasi Booking'),
+          ),
+          findsOneWidget,
+        );
         expect(
           tester.widget<ElevatedButton>(find.byKey(const Key('booking_confirm_submit_btn'))).onPressed,
           isNull,
@@ -646,5 +652,47 @@ void main() {
       expect(find.text('Tidak ada kapster aktif pada tanggal ini.'), findsNothing);
       expect(find.byKey(const Key('booking_slot_10.00')), findsOneWidget);
     });
+
+    testWidgets(
+      'wizard and confirmation sheet stay overflow-free at 360x780 with 1.4x textScale and sentence-case CTAs',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 780);
+        tester.view.devicePixelRatio = 1.0;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+        addTearDown(() {
+          tester.platformDispatcher.clearTextScaleFactorTestValue();
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          _buildApp(
+            authRepo: authRepo,
+            discoveryRepo: discoveryRepo,
+            bookingRepo: bookingRepo,
+            nowUtc: _morningNowUtc,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _openBookingRoute(tester);
+
+        expect(find.text('Lanjut'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('booking_service_$_svcCutId')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('booking_footer_cta')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Lanjut'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('booking_footer_cta')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Konfirmasi Booking'), findsOneWidget);
+        await tester.tap(find.byKey(const Key('booking_footer_cta')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Buat Booking & Tagihan'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
