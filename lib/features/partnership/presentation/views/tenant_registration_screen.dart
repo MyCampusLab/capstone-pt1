@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -194,22 +196,29 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
             icon: const Icon(Icons.arrow_back_rounded),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            decoration: BoxDecoration(
-              color: context.appSurface,
-              border: Border(top: BorderSide(color: context.appBorder)),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                key: const Key('tenant_reg_cta_btn'),
-                onPressed: actionState.isSubmitting ? null : _nextStep,
-                child: Text(
-                  actionState.isSubmitting
-                      ? 'Mengirim...'
-                      : (_step < 2 ? 'LANJUT' : 'KIRIM PENGAJUAN'),
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            color: context.appSurface,
+            border: Border(top: BorderSide(color: context.appBorder)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: TactileScale(
+                enabled: !actionState.isSubmitting,
+                enableHaptics: true,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    key: const Key('tenant_reg_cta_btn'),
+                    onPressed: actionState.isSubmitting ? null : _nextStep,
+                    child: Text(
+                      actionState.isSubmitting
+                          ? 'Mengirim...'
+                          : (_step < 2 ? 'Lanjut' : 'Kirim Pengajuan'),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -218,53 +227,38 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
         body: SafeArea(
           child: Column(
             children: [
-              // 3-step gold header
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: context.appSurface,
-                  border: Border(bottom: BorderSide(color: context.appBorder)),
-                ),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < stepLabels.length; i++)
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 24,
-                              height: 24,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: i <= _step ? AppColors.primary : context.appSurfaceElevated,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                '${i + 1}',
-                                style: AppTypography.helper.copyWith(
-                                  color: i <= _step ? context.appOnAccent : AppColors.textMuted,
-                                  fontWeight: FontWeight.w800,
-                                  fontFeatures: AppTypography.tabular,
-                                ),
-                              ),
+              // Animated 3-step stepper header
+              Material(
+                color: context.appSurface,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: context.appBorder)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < stepLabels.length; i++)
+                          Expanded(
+                            child: _RegStepIndicator(
+                              index: i,
+                              label: stepLabels[i],
+                              isActive: i == _step,
+                              isCompleted: i < _step,
+                              onTap: i < _step && !actionState.isSubmitting
+                                  ? () {
+                                      unawaited(HapticFeedback.selectionClick());
+                                      setState(() {
+                                        _step = i;
+                                        _stepError = null;
+                                      });
+                                    }
+                                  : null,
                             ),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                stepLabels[i],
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.helper.copyWith(
-                                  color: i == _step ? AppColors.primaryLight : AppColors.textMuted,
-                                  fontWeight: i == _step ? FontWeight.w700 : FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               Expanded(
@@ -287,6 +281,32 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
                         ),
                       ),
                     ],
+                    AnimatedSwitcher(
+                      duration: AppMotion.reduceMotion(context)
+                          ? Duration.zero
+                          : AppMotion.customerFade,
+                      switchInCurve: AppMotion.customerCurve,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) {
+                        if (AppMotion.reduceMotion(context)) return child;
+                        return FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: animation.drive(
+                              Tween<Offset>(
+                                begin: const Offset(0, 0.02),
+                                end: Offset.zero,
+                              ),
+                            ),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: KeyedSubtree(
+                        key: ValueKey<int>(_step),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
                     if (_step == 0) ...[
                       const Text('Informasi Bisnis & Pemilik', style: AppTypography.sectionTitle),
                       const SizedBox(height: 14),
@@ -412,38 +432,46 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
                       const Text('Pilih Paket Kemitraan', style: AppTypography.sectionTitle),
                       const SizedBox(height: 12),
                       for (final pkg in TenantPackageCode.values) ...[
-                        AppCard(
-                          key: Key('reg_pkg_${pkg.wireValue}'),
-                          highlighted: _packageCode == pkg,
-                          onTap: () => setState(() => _packageCode = pkg),
-                          child: Row(
-                            children: [
-                              Icon(
-                                _packageCode == pkg
-                                    ? Icons.radio_button_checked_rounded
-                                    : Icons.radio_button_off_rounded,
-                                color: _packageCode == pkg ? AppColors.primary : AppColors.textMuted,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(pkg.label, style: AppTypography.cardTitle),
-                                    const SizedBox(height: 2),
-                                    Text(pkg.subtitle, style: AppTypography.helper),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      formatRupiah(pkg.priceIdr),
-                                      style: AppTypography.tabularMetric.copyWith(
-                                        color: AppColors.primaryLight,
-                                        fontSize: 15,
-                                      ),
-                                    ),
-                                  ],
+                        Semantics(
+                          button: true,
+                          selected: _packageCode == pkg,
+                          child: AppCard(
+                            key: Key('reg_pkg_${pkg.wireValue}'),
+                            highlighted: _packageCode == pkg,
+                            onTap: () {
+                              unawaited(HapticFeedback.selectionClick());
+                              setState(() => _packageCode = pkg);
+                            },
+                            child: Row(
+                              children: [
+                                Icon(
+                                  _packageCode == pkg
+                                      ? Icons.radio_button_checked_rounded
+                                      : Icons.radio_button_off_rounded,
+                                  color: _packageCode == pkg ? AppColors.primary : AppColors.textMuted,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(pkg.label, style: AppTypography.cardTitle),
+                                      const SizedBox(height: 2),
+                                      Text(pkg.subtitle, style: AppTypography.helper),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        formatRupiah(pkg.priceIdr),
+                                        style: AppTypography.monoMetric.copyWith(
+                                          color: AppColors.primaryLight,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -454,34 +482,44 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text('Ringkasan Pengajuan', style: AppTypography.cardTitle),
-                            const SizedBox(height: 8),
-                            Text('Bisnis: ${_businessNameCtrl.text.trim()}', style: AppTypography.helper),
-                            Text('Pemilik: ${_ownerNameCtrl.text.trim()}', style: AppTypography.helper),
-                            Text('Email: ${_ownerEmailCtrl.text.trim()}', style: AppTypography.helper),
-                            Text('Telepon: ${_ownerPhoneCtrl.text.trim()}', style: AppTypography.helper),
-                            Text('Alamat: ${_addressCtrl.text.trim()}', style: AppTypography.helper),
-                            if (_taxIdCtrl.text.trim().isNotEmpty)
-                              Text('NPWP: ${_taxIdCtrl.text.trim()}', style: AppTypography.helper),
-                            Text(
-                              'Dokumen Usaha: ${_businessDoc?.fileName ?? "-"}',
-                              style: AppTypography.helper,
+                            const SizedBox(height: 10),
+                            _SummaryRow(label: 'Bisnis', value: _businessNameCtrl.text.trim()),
+                            const SizedBox(height: 6),
+                            _SummaryRow(label: 'Pemilik', value: _ownerNameCtrl.text.trim()),
+                            const SizedBox(height: 6),
+                            _SummaryRow(label: 'Email', value: _ownerEmailCtrl.text.trim()),
+                            const SizedBox(height: 6),
+                            _SummaryRow(label: 'Telepon', value: _ownerPhoneCtrl.text.trim()),
+                            const SizedBox(height: 6),
+                            _SummaryRow(label: 'Alamat', value: _addressCtrl.text.trim()),
+                            if (_taxIdCtrl.text.trim().isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              _SummaryRow(label: 'NPWP', value: _taxIdCtrl.text.trim()),
+                            ],
+                            const SizedBox(height: 6),
+                            _SummaryRow(
+                              label: 'Dokumen Usaha',
+                              value: _businessDoc?.fileName ?? '-',
                             ),
-                            if (_taxDoc != null)
-                              Text(
-                                'Foto NPWP: ${_taxDoc!.fileName}',
-                                style: AppTypography.helper,
-                              ),
-                            Text(
-                              'Paket: ${_packageCode.label} (${formatRupiah(_packageCode.priceIdr)})',
-                              style: AppTypography.helper.copyWith(
-                                color: AppColors.primaryLight,
-                                fontWeight: FontWeight.w700,
-                              ),
+                            if (_taxDoc != null) ...[
+                              const SizedBox(height: 6),
+                              _SummaryRow(label: 'Foto NPWP', value: _taxDoc!.fileName),
+                            ],
+                            Divider(color: context.appBorder, height: 18),
+                            _SummaryRow(
+                              label: 'Paket',
+                              value: '${_packageCode.label} (${formatRupiah(_packageCode.priceIdr)})',
+                              valueColor: AppColors.primaryLight,
+                              tabular: true,
                             ),
                           ],
                         ),
                       ),
                     ],
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -489,6 +527,133 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
           ),
         ),
       ),
+    );
+  }
+}
+
+class _RegStepIndicator extends StatelessWidget {
+  const _RegStepIndicator({
+    required this.index,
+    required this.label,
+    required this.isActive,
+    required this.isCompleted,
+    this.onTap,
+  });
+
+  final int index;
+  final String label;
+  final bool isActive;
+  final bool isCompleted;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = AppMotion.reduceMotion(context);
+    final animDuration =
+        reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
+
+    final content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedContainer(
+            duration: animDuration,
+            curve: AppMotion.customerCurve,
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: (isActive || isCompleted)
+                  ? AppColors.primary
+                  : context.appSurfaceElevated,
+              shape: BoxShape.circle,
+            ),
+            child: isCompleted
+                ? Icon(Icons.check_rounded, size: 14, color: context.appOnAccent)
+                : Text(
+                    '${index + 1}',
+                    style: AppTypography.helper.copyWith(
+                      fontFamily: AppTypography.monoFamily,
+                      fontSize: 12,
+                      color: isActive ? context.appOnAccent : AppColors.textMuted,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: AppTypography.tabular,
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.helper.copyWith(
+                color: isActive
+                    ? AppColors.primaryLight
+                    : (isCompleted ? AppColors.textPrimary : AppColors.textMuted),
+                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (onTap == null) {
+      return Semantics(
+        selected: isActive,
+        label: 'Langkah ${index + 1}: $label',
+        child: ExcludeSemantics(child: content),
+      );
+    }
+    return Semantics(
+      button: true,
+      selected: isActive,
+      label: 'Kembali ke langkah ${index + 1}: $label',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppTheme.pillRadius),
+        child: ExcludeSemantics(child: content),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.tabular = false,
+  });
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+  final bool tabular;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(flex: 4, child: Text(label, style: AppTypography.helper)),
+        const SizedBox(width: 10),
+        Expanded(
+          flex: 6,
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: AppTypography.helper.copyWith(
+              fontFamily: tabular ? AppTypography.monoFamily : null,
+              color: valueColor ?? AppColors.textPrimary,
+              fontWeight: tabular ? FontWeight.w700 : FontWeight.w600,
+              fontFeatures: tabular ? AppTypography.tabular : null,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

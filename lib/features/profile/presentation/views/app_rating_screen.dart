@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -61,7 +63,7 @@ class _AppRatingScreenState extends ConsumerState<AppRatingScreen> {
                 iconColor: AppColors.success,
                 title: 'Terima Kasih!',
                 message:
-                    'Penilaian $_stars/5 bintang dan masukan Anda sudah tercatat untuk pengembangan Geges SmartBarber.',
+                    'Penilaian $_stars/5 bintang dan masukanmu sudah tercatat untuk pengembangan Geges SmartBarber.',
                 actionLabel: 'Kirim Ulasan Lain',
                 onAction: () => setState(() {
                   _submitted = false;
@@ -77,7 +79,7 @@ class _AppRatingScreenState extends ConsumerState<AppRatingScreen> {
                     child: Column(
                       children: [
                         const Text(
-                          'Seberapa nyaman pengalaman Anda?',
+                          'Seberapa nyaman pengalamanmu?',
                           textAlign: TextAlign.center,
                           style: AppTypography.sectionTitle,
                         ),
@@ -93,18 +95,46 @@ class _AppRatingScreenState extends ConsumerState<AppRatingScreen> {
                           spacing: 2,
                           children: [
                             for (var star = 1; star <= 5; star++)
-                              IconButton(
-                                key: Key('app_rating_star_$star'),
-                                tooltip: '$star bintang',
-                                iconSize: 40,
-                                onPressed: () => setState(() => _stars = star),
-                                icon: Icon(
-                                  star <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                                  color: star <= _stars ? AppColors.primary : AppColors.textMuted,
+                              AnimatedScale(
+                                scale: star <= _stars ? 1.1 : 1.0,
+                                duration: AppMotion.reduceMotion(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 150),
+                                curve: AppMotion.customerCurve,
+                                child: IconButton(
+                                  key: Key('app_rating_star_$star'),
+                                  tooltip: '$star bintang',
+                                  iconSize: 40,
+                                  onPressed: () {
+                                    unawaited(HapticFeedback.selectionClick());
+                                    setState(() => _stars = star);
+                                  },
+                                  icon: Icon(
+                                    star <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,
+                                    color: star <= _stars ? AppColors.primary : AppColors.textMuted,
+                                  ),
                                 ),
                               ),
                           ],
                         ),
+                        if (_stars > 0) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            switch (_stars) {
+                              1 => '1/5 — Sangat perlu perbaikan',
+                              2 => '2/5 — Perlu banyak perbaikan',
+                              3 => '3/5 — Cukup nyaman digunakan',
+                              4 => '4/5 — Nyaman dan membantu',
+                              _ => '5/5 — Sangat memuaskan',
+                            },
+                            textAlign: TextAlign.center,
+                            style: AppTypography.helper.copyWith(
+                              color: AppColors.primaryLight,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: AppTypography.tabular,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -116,16 +146,20 @@ class _AppRatingScreenState extends ConsumerState<AppRatingScreen> {
                     maxLength: 500,
                     decoration: const InputDecoration(
                       labelText: 'Masukan / Saran (Opsional)',
-                      hintText: 'Tulis hal yang Anda sukai atau perlu diperbaiki...',
+                      hintText: 'Tulis hal yang kamu sukai atau perlu diperbaiki...',
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      key: const Key('app_rating_submit_btn'),
-                      onPressed: actionState.isSaving ? null : () => unawaited(_submit()),
-                      child: Text(actionState.isSaving ? 'Mengirim...' : 'Kirim Rating'),
+                  TactileScale(
+                    enabled: !actionState.isSaving,
+                    enableHaptics: true,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        key: const Key('app_rating_submit_btn'),
+                        onPressed: actionState.isSaving ? null : () => unawaited(_submit()),
+                        child: Text(actionState.isSaving ? 'Mengirim...' : 'Kirim Rating'),
+                      ),
                     ),
                   ),
                 ],

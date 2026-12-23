@@ -390,6 +390,19 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Raka Pratama'), findsOneWidget);
 
+        final profileScroll = find
+            .descendant(
+              of: find.byKey(const Key('profile_scroll_list')),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('profile_sign_out_button')),
+          250,
+          scrollable: profileScroll,
+        );
+        await tester.pumpAndSettle();
+
         await tester.tap(find.byKey(const Key('profile_sign_out_button')));
         await tester.pumpAndSettle();
         expect(find.text('Keluar dari Akun?'), findsOneWidget);

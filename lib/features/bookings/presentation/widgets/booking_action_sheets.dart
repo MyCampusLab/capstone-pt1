@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -12,7 +15,7 @@ Future<bool> showCancelUnpaidDialog(
   bool isExpired = false,
 }) async {
   final bodyText = isExpired
-      ? 'Slot kursi akan segera dilepas. Jika Anda sudah terlanjur transfer/bayar QRIS sebelum batas waktu habis, jangan batalkan dulu dan tunggu konfirmasi kasir.'
+      ? 'Slot kursi akan segera dilepas. Jika kamu sudah terlanjur transfer/bayar QRIS sebelum batas waktu habis, jangan batalkan dulu dan tunggu konfirmasi kasir.'
       : 'Slot kursi akan segera dilepas kembali untuk pelanggan lain. Tindakan ini tidak dapat dibatalkan.';
   final result = await showDialog<bool>(
     context: context,
@@ -45,7 +48,7 @@ Future<bool> showWithdrawRefundDialog(BuildContext context) async {
     builder: (dialogContext) => AppModalDialog(
       title: 'Tarik Pengajuan Refund?',
       content: const Text(
-        'Tiket Anda akan kembali aktif sebagai antrean Terjadwal dan potongan admin tidak jadi dikenakan.',
+        'Tiketmu akan kembali aktif sebagai antrean Terjadwal dan potongan admin tidak jadi dikenakan.',
         style: AppTypography.body,
       ),
       actions: [
@@ -227,7 +230,7 @@ class _BookingRatingFormState extends State<_BookingRatingForm> {
           Text('Beri Rating ${widget.tenantName}', style: AppTypography.sectionTitle),
           const SizedBox(height: 6),
           Text(
-            'Masukan Anda membantu kapster menjaga kualitas layanan.',
+            'Masukanmu membantu kapster menjaga kualitas layanan.',
             style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 16),
@@ -239,6 +242,7 @@ class _BookingRatingFormState extends State<_BookingRatingForm> {
                   key: Key('rating_star_$star'),
                   tooltip: '$star bintang',
                   onPressed: () {
+                    unawaited(HapticFeedback.selectionClick());
                     setState(() {
                       _selectedStars = star;
                       _validationError = null;
@@ -266,7 +270,7 @@ class _BookingRatingFormState extends State<_BookingRatingForm> {
             maxLength: 500,
             decoration: const InputDecoration(
               labelText: 'Ulasan (Opsional)',
-              hintText: 'Ceritakan pengalaman cukur Anda...',
+              hintText: 'Ceritakan pengalaman cukurmu...',
             ),
           ),
           const SizedBox(height: 12),
@@ -305,8 +309,9 @@ class _SheetRow extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: AppTypography.body.copyWith(
+              fontFamily: AppTypography.monoFamily,
               color: valueColor ?? AppColors.textPrimary,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
               fontFeatures: AppTypography.tabular,
             ),
           ),

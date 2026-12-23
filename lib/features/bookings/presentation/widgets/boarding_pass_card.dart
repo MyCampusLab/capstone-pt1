@@ -19,20 +19,20 @@ class BoardingPassCard extends StatelessWidget {
 
   (String label, AppBadgeTone tone) _statusBadge() {
     if (booking.status == 'waiting') {
-      if (booking.isPaymentProofSubmitted) return ('MENUNGGU VERIFIKASI', AppBadgeTone.info);
-      if (booking.isPaymentRejected) return ('BUKTI DITOLAK', AppBadgeTone.danger);
-      if (booking.isUnpaidExpiredAt(nowUtc)) return ('KADALUARSA', AppBadgeTone.danger);
-      return ('BELUM BAYAR', AppBadgeTone.warning);
+      if (booking.isPaymentProofSubmitted) return ('Menunggu Verifikasi', AppBadgeTone.info);
+      if (booking.isPaymentRejected) return ('Bukti Ditolak', AppBadgeTone.danger);
+      if (booking.isUnpaidExpiredAt(nowUtc)) return ('Kadaluarsa', AppBadgeTone.danger);
+      return ('Belum Bayar', AppBadgeTone.warning);
     }
     return switch (booking.status) {
       'checked_in' => booking.arrivedAt != null
-          ? ('SUDAH CHECK-IN', AppBadgeTone.success)
-          : ('TERJADWAL', AppBadgeTone.primary),
-      'on_hold' => ('DIALIHKAN SEMENTARA', AppBadgeTone.danger),
-      'cancellation_requested' => ('PROSES REFUND', AppBadgeTone.warning),
-      'in_service' => ('SEDANG DICUKUR', AppBadgeTone.info),
-      'completed' => ('SELESAI', AppBadgeTone.success),
-      _ => ('DIBATALKAN', AppBadgeTone.danger),
+          ? ('Sudah Check-In', AppBadgeTone.success)
+          : ('Terjadwal', AppBadgeTone.primary),
+      'on_hold' => ('Dialihkan Sementara', AppBadgeTone.danger),
+      'cancellation_requested' => ('Proses Refund', AppBadgeTone.warning),
+      'in_service' => ('Sedang Dicukur', AppBadgeTone.info),
+      'completed' => ('Selesai', AppBadgeTone.success),
+      _ => ('Dibatalkan', AppBadgeTone.danger),
     };
   }
 
@@ -48,9 +48,9 @@ class BoardingPassCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppTheme.sheetRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.appBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,7 +100,7 @@ class BoardingPassCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('NOMOR TIKET', style: AppTypography.microBadge),
+                        const Text('Nomor Tiket', style: AppTypography.helper),
                         const SizedBox(height: 2),
                         Text(
                           booking.ticketNumber,
@@ -123,8 +123,9 @@ class BoardingPassCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           formatTimeWib(booking.estimatedStartTime),
-                          style: AppTypography.sectionTitle.copyWith(
-                            fontFeatures: AppTypography.tabular,
+                          style: AppTypography.monoMetric.copyWith(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
@@ -141,11 +142,11 @@ class BoardingPassCard extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 18),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   child: CustomPaint(
-                    size: Size(double.infinity, 1),
-                    painter: _DashedLinePainter(color: AppColors.border),
+                    size: const Size(double.infinity, 1),
+                    painter: _DashedLinePainter(color: context.appBorder),
                   ),
                 ),
                 Positioned(
@@ -153,8 +154,8 @@ class BoardingPassCard extends StatelessWidget {
                   child: Container(
                     width: 24,
                     height: 24,
-                    decoration: const BoxDecoration(
-                      color: AppColors.background,
+                    decoration: BoxDecoration(
+                      color: context.appBackground,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -164,8 +165,8 @@ class BoardingPassCard extends StatelessWidget {
                   child: Container(
                     width: 24,
                     height: 24,
-                    decoration: const BoxDecoration(
-                      color: AppColors.background,
+                    decoration: BoxDecoration(
+                      color: context.appBackground,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -200,9 +201,10 @@ class BoardingPassCard extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             'Kursi #${booking.chairNumber} • Est. ~${booking.estimatedDuration} menit',
-                            style: AppTypography.helper.copyWith(
+                            style: AppTypography.monoMetric.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
                               color: AppColors.textSecondary,
-                              fontFeatures: AppTypography.tabular,
                             ),
                           ),
                         ],
@@ -222,15 +224,20 @@ class BoardingPassCard extends StatelessWidget {
                 ],
                 if (booking.notes != null) ...[
                   const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-                    ),
-                    child: Text(
-                      'Catatan: ${booking.notes}',
-                      style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      decoration: BoxDecoration(
+                        color: context.appSurfaceElevated,
+                        border: const Border(
+                          left: BorderSide(color: AppColors.primary, width: 2.5),
+                        ),
+                      ),
+                      child: Text(
+                        'Catatan: ${booking.notes}',
+                        style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
+                      ),
                     ),
                   ),
                 ],
@@ -293,8 +300,9 @@ class _DetailRow extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: AppTypography.body.copyWith(
+              fontFamily: tabular ? AppTypography.monoFamily : null,
               color: valueColor ?? AppColors.textPrimary,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
               fontFeatures: tabular ? AppTypography.tabular : null,
             ),
           ),

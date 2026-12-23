@@ -79,7 +79,9 @@ class _TimelineRow extends StatelessWidget {
                     child: Container(
                       width: 2,
                       margin: const EdgeInsets.symmetric(vertical: 4),
-                      color: AppColors.border,
+                      color: step.state == TimelineStepState.completed
+                          ? AppColors.success.withValues(alpha: 0.45)
+                          : AppColors.border,
                     ),
                   ),
               ],
@@ -107,8 +109,10 @@ class _TimelineRow extends StatelessWidget {
                       if (step.timestamp != null)
                         Text(
                           formatTimeWib(step.timestamp!),
-                          style: AppTypography.helper.copyWith(
-                            fontFeatures: AppTypography.tabular,
+                          style: AppTypography.monoMetric.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textMuted,
                           ),
                         ),
                     ],

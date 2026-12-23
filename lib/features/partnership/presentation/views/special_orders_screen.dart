@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -31,30 +32,36 @@ class SpecialOrdersScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Status Kemitraan'),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: BoxDecoration(
-            color: context.appSurface,
-            border: Border(top: BorderSide(color: context.appBorder)),
-          ),
-          child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              key: const Key('special_orders_register_btn'),
-              onPressed: () => unawaited(context.push(AppRoutes.tenantRegistration)),
-              icon: const Icon(Icons.add_business_outlined, size: 20),
-              label: const Text('Daftar Mitra Baru'),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.appSurface,
+          border: Border(top: BorderSide(color: context.appBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+            child: TactileScale(
+              enableHaptics: true,
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  key: const Key('special_orders_register_btn'),
+                  onPressed: () => unawaited(context.push(AppRoutes.tenantRegistration)),
+                  icon: const Icon(Icons.add_business_outlined, size: 20),
+                  label: const Text('Daftar Mitra Baru'),
+                ),
+              ),
             ),
           ),
         ),
       ),
       body: SafeArea(
         child: appsAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (_, __) => AppErrorView(
             title: 'Gagal Memuat Pengajuan',
-            message: 'Periksa koneksi internet Anda lalu coba lagi.',
+            message: 'Periksa koneksi internetmu lalu coba lagi.',
             onRetry: () => ref.invalidate(myApplicationsStreamProvider),
           ),
           data: (apps) => RefreshIndicator(
@@ -76,7 +83,7 @@ class SpecialOrdersScreen extends ConsumerWidget {
                         icon: Icons.storefront_outlined,
                         title: 'Belum Ada Pengajuan Mitra',
                         message:
-                            'Punya usaha barbershop? Daftarkan toko Anda untuk mengelola antrean online & QRIS dinamis.',
+                            'Punya usaha barbershop? Daftarkan tokomu untuk mengelola antrean online & QRIS dinamis.',
                       ),
                     ],
                   )
@@ -87,55 +94,59 @@ class SpecialOrdersScreen extends ConsumerWidget {
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (_, index) {
                       final app = apps[index];
-                      return AppCard(
-                        key: Key('tenant_app_card_${app.id}'),
-                        onTap: () => unawaited(
-                          context.push(AppRoutes.specialOrderDetailPath(app.id)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Wrap(
-                              alignment: WrapAlignment.spaceBetween,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              spacing: 8,
-                              runSpacing: 6,
-                              children: [
-                                AppStatusBadge(
-                                  label: app.status.label,
-                                  tone: _toneFor(app.status),
-                                  compact: true,
-                                  showDot: true,
-                                ),
-                                Text(
-                                  formatJakartaDateKey(app.createdAt),
-                                  style: AppTypography.helper.copyWith(
-                                    fontFeatures: AppTypography.tabular,
+                      return TactileScale(
+                        child: AppCard(
+                          key: Key('tenant_app_card_${app.id}'),
+                          onTap: () => unawaited(
+                            context.push(AppRoutes.specialOrderDetailPath(app.id)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  AppStatusBadge(
+                                    label: app.status.label,
+                                    tone: _toneFor(app.status),
+                                    compact: true,
+                                    showDot: true,
                                   ),
+                                  Text(
+                                    formatJakartaDateKey(app.createdAt),
+                                    style: AppTypography.monoMetric.copyWith(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Text(app.businessName, style: AppTypography.cardTitle),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${app.packageCode.label} • ${formatRupiah(app.packagePrice)}',
+                                style: AppTypography.monoMetric.copyWith(
+                                  fontSize: 12,
+                                  color: AppColors.primaryLight,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              if (app.reviewNote != null) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Catatan Admin: ${app.reviewNote}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
                                 ),
                               ],
-                            ),
-                            const SizedBox(height: 10),
-                            Text(app.businessName, style: AppTypography.cardTitle),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${app.packageCode.label} • ${formatRupiah(app.packagePrice)}',
-                              style: AppTypography.helper.copyWith(
-                                color: AppColors.primaryLight,
-                                fontWeight: FontWeight.w700,
-                                fontFeatures: AppTypography.tabular,
-                              ),
-                            ),
-                            if (app.reviewNote != null) ...[
-                              const SizedBox(height: 6),
-                              Text(
-                                'Catatan Admin: ${app.reviewNote}',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
-                              ),
                             ],
-                          ],
+                          ),
                         ),
                       );
                     },

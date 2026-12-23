@@ -87,7 +87,7 @@ class CheckInQrCard extends StatelessWidget {
                 border: Border.all(color: AppColors.danger.withValues(alpha: 0.45)),
               ),
               child: const Text(
-                'Token QR check-in belum tersedia. Tunjukkan nomor tiket Anda ke kasir.',
+                'Token QR check-in belum tersedia. Tunjukkan nomor tiketmu ke kasir.',
                 textAlign: TextAlign.center,
                 style: AppTypography.helper,
               ),
@@ -99,6 +99,7 @@ class CheckInQrCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -136,6 +137,7 @@ class CheckInQrCard extends StatelessWidget {
                     Text(
                       'Check-in ${formatTimeWib(booking.estimatedStartTime.subtract(const Duration(minutes: 10)))}',
                       style: const TextStyle(
+                        fontFamily: AppTypography.monoFamily,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                         color: AppColors.qrInk,

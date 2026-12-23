@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -28,6 +30,7 @@ class NotificationsScreen extends ConsumerWidget {
     WidgetRef ref,
     AppNotification item,
   ) async {
+    unawaited(HapticFeedback.selectionClick());
     final markFuture = ref.read(notificationsActionProvider.notifier).markAsRead(item);
     final target = item.deepLinkPath;
     if (target != null && context.mounted) {
@@ -47,6 +50,7 @@ class NotificationsScreen extends ConsumerWidget {
   }
 
   Future<void> _onMarkAll(BuildContext context, WidgetRef ref) async {
+    unawaited(HapticFeedback.selectionClick());
     final ok = await ref.read(notificationsActionProvider.notifier).markAllAsRead();
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
@@ -56,7 +60,7 @@ class NotificationsScreen extends ConsumerWidget {
           content: Text(
             ok
                 ? 'Semua notifikasi ditandai sudah dibaca.'
-                : 'Gagal menandai notifikasi. Periksa koneksi internet Anda.',
+                : 'Gagal menandai notifikasi. Periksa koneksi internetmu.',
           ),
           backgroundColor: ok ? AppColors.surfaceElevated : AppColors.dangerSolid,
         ),
@@ -86,10 +90,10 @@ class NotificationsScreen extends ConsumerWidget {
       ),
       body: SafeArea(
         child: itemsAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(itemCount: 4),
           error: (_, __) => AppErrorView(
             title: 'Gagal Memuat Notifikasi',
-            message: 'Periksa koneksi internet Anda lalu coba lagi.',
+            message: 'Periksa koneksi internetmu lalu coba lagi.',
             onRetry: () => ref.invalidate(notificationsStreamProvider),
           ),
           data: (notifications) => RefreshIndicator(
@@ -124,14 +128,28 @@ class NotificationsScreen extends ConsumerWidget {
                       final item = notifications[index];
                       final (icon, color) = _iconFor(item.category);
                       final dateStr = formatJakartaDateKey(item.createdAt);
-                      return Material(
+                      final reduceMotion = AppMotion.reduceMotion(context);
+                      final animDuration = reduceMotion
+                          ? Duration.zero
+                          : const Duration(milliseconds: 220);
+                      final tileBg =
+                          item.isRead ? AppColors.surface : AppColors.activeTicketBg;
+                      return TweenAnimationBuilder<Color?>(
                         key: Key('notification_item_${item.id}'),
-                        color: item.isRead ? AppColors.surface : AppColors.activeTicketBg,
-                        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                        tween: ColorTween(end: tileBg),
+                        duration: animDuration,
+                        curve: AppMotion.customerCurve,
+                        builder: (context, animatedBg, child) => Material(
+                          color: animatedBg ?? tileBg,
+                          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                          child: child,
+                        ),
                         child: InkWell(
                           borderRadius: BorderRadius.circular(AppTheme.cardRadius),
                           onTap: () => unawaited(_onTapItem(context, ref, item)),
-                          child: Container(
+                          child: AnimatedContainer(
+                            duration: animDuration,
+                            curve: AppMotion.customerCurve,
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(AppTheme.cardRadius),
@@ -192,8 +210,10 @@ class NotificationsScreen extends ConsumerWidget {
                                       const SizedBox(height: 6),
                                       Text(
                                         '$dateStr • ${formatTimeWib(item.createdAt)}',
-                                        style: AppTypography.helper.copyWith(
-                                          fontFeatures: AppTypography.tabular,
+                                        style: AppTypography.monoMetric.copyWith(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textMuted,
                                         ),
                                       ),
                                     ],

@@ -26,17 +26,25 @@ class FavoriteBarbershopsScreen extends ConsumerWidget {
         child: favsAsync.hasError
             ? AppErrorView(
                 title: 'Gagal Memuat Favorit',
-                message: 'Periksa koneksi internet Anda lalu coba lagi.',
+                message: 'Periksa koneksi internetmu lalu coba lagi.',
                 onRetry: () {
                   ref.invalidate(barbershopsProvider);
                   unawaited(ref.read(favoriteTenantIdsProvider.notifier).load());
                 },
               )
             : shopsAsync.when(
-                loading: () => const Center(child: AppLoadingIndicator()),
+                loading: () => ListView(
+                  physics: const NeverScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                  children: const [
+                    BarbershopCardSkeleton(),
+                    SizedBox(height: 14),
+                    BarbershopCardSkeleton(),
+                  ],
+                ),
                 error: (_, __) => AppErrorView(
                   title: 'Gagal Memuat Favorit',
-                  message: 'Periksa koneksi internet Anda lalu coba lagi.',
+                  message: 'Periksa koneksi internetmu lalu coba lagi.',
                   onRetry: () {
                     ref.invalidate(barbershopsProvider);
                     unawaited(ref.read(favoriteTenantIdsProvider.notifier).load());
@@ -44,7 +52,15 @@ class FavoriteBarbershopsScreen extends ConsumerWidget {
                 ),
                 data: (shops) {
                   if (favsAsync.isLoading && !favsAsync.hasValue) {
-                    return const Center(child: AppLoadingIndicator());
+                    return ListView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                      children: const [
+                        BarbershopCardSkeleton(),
+                        SizedBox(height: 14),
+                        BarbershopCardSkeleton(),
+                      ],
+                    );
                   }
                   final favoriteIds = favsAsync.valueOrNull ?? const <String>{};
                   final favorites = shops

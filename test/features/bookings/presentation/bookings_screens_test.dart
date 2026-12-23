@@ -207,18 +207,18 @@ void main() {
     await _pumpApp(tester, bookingsRepo: repo, initialRoute: AppRoutes.bookings);
 
     expect(find.text('Antrean Saya'), findsOneWidget);
-    expect(find.text('Kemitraan'), findsOneWidget);
+    expect(find.byKey(const Key('bookings_kemitraan_btn')), findsNothing);
     expect(find.text('Belum Bayar (2)'), findsOneWidget);
     expect(find.text('Terjadwal (1)'), findsOneWidget);
     expect(find.text('Selesai (1)'), findsOneWidget);
-    expect(find.text('BAYAR'), findsOneWidget);
-    expect(find.text('KADALUARSA'), findsWidgets);
+    expect(find.text('Bayar'), findsOneWidget);
+    expect(find.text('Kadaluarsa'), findsWidgets);
 
-    // Switch to Terjadwal tab and confirm H-10 + QR CHECK-IN badge
+    // Switch to Terjadwal tab and confirm H-10 + QR Check-In badge
     await tester.tap(find.byKey(const Key('bookings_tab_scheduled')));
     await tester.pumpAndSettle();
     expect(find.text('H-10'), findsOneWidget);
-    expect(find.text('QR CHECK-IN'), findsOneWidget);
+    expect(find.text('QR Check-In'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -487,6 +487,32 @@ void main() {
       ),
     ).called(1);
     expect(find.textContaining('Rating 4/5 berhasil disimpan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('BookingDetailScreen stays overflow-free at 360x780 with 1.4x textScale',
+      (tester) async {
+    final repo = _MockBookingsRepository();
+    final booking = _makeBooking();
+    when(() => repo.watchBookingDetail(booking.id)).thenAnswer(
+      (_) => Stream.value(CustomerBookingDetail(booking: booking)),
+    );
+
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await _pumpApp(
+      tester,
+      bookingsRepo: repo,
+      initialRoute: AppRoutes.bookingDetailPath(booking.id),
+      textScale: 1.4,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Nomor Tiket'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

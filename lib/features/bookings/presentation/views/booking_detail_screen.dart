@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -55,7 +56,9 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
       unawaited(
         Scrollable.ensureVisible(
           ctx,
-          duration: const Duration(milliseconds: 350),
+          duration: AppMotion.reduceMotion(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 350),
           alignment: 0.1,
         ),
       );
@@ -140,11 +143,11 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         title: Text(showQrTitle ? 'QR Check-In' : 'Detail Tiket'),
       ),
       body: detailAsync.when(
-        loading: () => const Center(child: AppLoadingIndicator()),
+        loading: () => const AppListCardSkeleton(),
         error: (error, _) {
           final msg = error is BookingActionFailure
               ? error.message
-              : 'Periksa koneksi internet Anda lalu coba muat ulang tiket.';
+              : 'Periksa koneksi internetmu lalu coba muat ulang tiket.';
           return AppErrorView(
             title: 'Gagal Memuat Tiket',
             message: msg,
@@ -155,7 +158,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
           if (detail == null) {
             return AppErrorView(
               title: 'Tiket Tidak Ditemukan',
-              message: 'Data tiket tidak tersedia atau bukan milik akun Anda.',
+              message: 'Data tiket tidak tersedia atau bukan milik akunmu.',
               retryLabel: 'Kembali ke Beranda',
               onRetry: () => context.go(AppRoutes.home),
             );
@@ -210,7 +213,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Rating Anda: ${booking.rating!.stars}/5',
+                                  'Rating Kamu: ${booking.rating!.stars}/5',
                                   style: AppTypography.cardTitle.copyWith(
                                     fontFeatures: AppTypography.tabular,
                                   ),
@@ -296,22 +299,36 @@ class _ActionButtonsSection extends StatelessWidget {
 
     if (booking.canPayNowAt(nowUtc)) {
       actions.add(
-        ElevatedButton.icon(
-          key: const Key('detail_pay_now_btn'),
-          onPressed: isSubmitting ? null : onPayNow,
-          icon: const Icon(Icons.qr_code_rounded, size: 20),
-          label: Text(booking.isPaymentRejected ? 'UNGGAH ULANG BUKTI' : 'BAYAR SEKARANG'),
+        TactileScale(
+          enabled: !isSubmitting,
+          enableHaptics: true,
+          child: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              key: const Key('detail_pay_now_btn'),
+              onPressed: isSubmitting ? null : onPayNow,
+              icon: const Icon(Icons.qr_code_rounded, size: 20),
+              label: Text(booking.isPaymentRejected ? 'Unggah Ulang Bukti' : 'Bayar Sekarang'),
+            ),
+          ),
         ),
       );
     }
 
     if (booking.canSubmitRating) {
       actions.add(
-        ElevatedButton.icon(
-          key: const Key('detail_rate_btn'),
-          onPressed: isSubmitting ? null : onRate,
-          icon: const Icon(Icons.star_rounded, size: 20),
-          label: const Text('Beri Rating'),
+        TactileScale(
+          enabled: !isSubmitting,
+          enableHaptics: true,
+          child: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              key: const Key('detail_rate_btn'),
+              onPressed: isSubmitting ? null : onRate,
+              icon: const Icon(Icons.star_rounded, size: 20),
+              label: const Text('Beri Rating'),
+            ),
+          ),
         ),
       );
     }
@@ -329,13 +346,20 @@ class _ActionButtonsSection extends StatelessWidget {
 
     if (booking.canWithdrawRefund) {
       actions.add(
-        ElevatedButton.icon(
-          key: const Key('detail_withdraw_refund_btn'),
-          onPressed: isSubmitting ? null : onWithdrawRefund,
-          icon: isSubmitting
-              ? const AppLoadingIndicator.button()
-              : const Icon(Icons.undo_rounded, size: 20),
-          label: const Text('Tarik Pengajuan'),
+        TactileScale(
+          enabled: !isSubmitting,
+          enableHaptics: true,
+          child: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              key: const Key('detail_withdraw_refund_btn'),
+              onPressed: isSubmitting ? null : onWithdrawRefund,
+              icon: isSubmitting
+                  ? const AppLoadingIndicator.button()
+                  : const Icon(Icons.undo_rounded, size: 20),
+              label: const Text('Tarik Pengajuan'),
+            ),
+          ),
         ),
       );
     }

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
@@ -24,7 +26,7 @@ class ProfileScreen extends ConsumerWidget {
         title: l10n?.profileSignOutTitle ?? 'Keluar dari Akun?',
         content: Text(
           l10n?.profileSignOutBody ??
-              'Anda perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.',
+              'Kamu perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.',
           style: AppTypography.body,
         ),
         actions: [
@@ -76,7 +78,10 @@ class ProfileScreen extends ConsumerWidget {
               trailing: currentCode == 'id'
                   ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
                   : null,
-              onTap: () => Navigator.of(sheetContext).pop('id'),
+              onTap: () {
+                unawaited(HapticFeedback.selectionClick());
+                Navigator.of(sheetContext).pop('id');
+              },
             ),
             const SizedBox(height: 10),
             ListTile(
@@ -92,7 +97,10 @@ class ProfileScreen extends ConsumerWidget {
               trailing: currentCode == 'en'
                   ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
                   : null,
-              onTap: () => Navigator.of(sheetContext).pop('en'),
+              onTap: () {
+                unawaited(HapticFeedback.selectionClick());
+                Navigator.of(sheetContext).pop('en');
+              },
             ),
           ],
         ),
@@ -114,7 +122,7 @@ class ProfileScreen extends ConsumerWidget {
     final avatarUrl = profileData?.avatarUrl ?? authUser?.avatarUrl;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: Text(l10n?.profile ?? 'Profil'),
         actions: [
@@ -131,94 +139,140 @@ class ProfileScreen extends ConsumerWidget {
           key: const Key('profile_scroll_list'),
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
           children: [
-            // Header card
-            AppCard(
-              highlighted: true,
-              child: Row(
-                children: [
-                  ClipOval(
-                    child: AppNetworkImage(
-                      url: avatarUrl,
-                      width: 64,
-                      height: 64,
-                      fallbackIcon: Icons.person_rounded,
+            // Clean user header card (tappable to Edit Profile, no redundant role badge)
+            TactileScale(
+              enableHaptics: true,
+              child: Semantics(
+                button: true,
+                hint: 'Buka Edit Profil',
+                child: AppCard(
+                highlighted: true,
+                onTap: () => unawaited(context.push(AppRoutes.editProfile)),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.35),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: ClipOval(
+                        child: AppNetworkImage(
+                          url: avatarUrl,
+                          width: 60,
+                          height: 60,
+                          fallbackIcon: Icons.person_rounded,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AppStatusBadge(
-                          label: authUser?.role.displayLabel.toUpperCase() ?? 'PELANGGAN',
-                          tone: AppBadgeTone.primary,
-                          compact: true,
-                          showDot: true,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.sectionTitle,
-                        ),
-                        if (displayEmail != null) ...[
-                          const SizedBox(height: 2),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Text(
-                            displayEmail,
+                            displayName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppTypography.helper,
+                            style: AppTypography.sectionTitle,
+                          ),
+                          if (displayEmail != null) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              displayEmail,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.helper,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textMuted,
+                      size: 20,
+                    ),
+                  ],
+                ),
+              ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Left-accent partner registration card (no generic 44x44 icon box)
+            TactileScale(
+              enableHaptics: true,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+                child: Material(
+                  key: const Key('profile_partner_promo_card'),
+                  color: context.appSurface,
+                  child: InkWell(
+                    onTap: () => unawaited(context.push(AppRoutes.tenantRegistration)),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                      decoration: const BoxDecoration(
+                        border: Border(
+                          left: BorderSide(color: AppColors.primary, width: 3),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.storefront_outlined,
+                                      size: 18,
+                                      color: AppColors.primaryLight,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        l10n?.profilePartnerPromoTitle ??
+                                            'Daftarkan Barbershop Kamu',
+                                        style: AppTypography.cardTitle,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  l10n?.profilePartnerPromoDesc ??
+                                      'Digitalisasi antrean & QRIS tokomu gratis sebagai mitra UMKM.',
+                                  style: AppTypography.helper.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.primaryLight,
+                            size: 20,
                           ),
                         ],
-                      ],
+                      ),
                     ),
                   ),
-                ],
+                ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
 
-            // Partner registration promo card
-            AppCard(
-              key: const Key('profile_partner_promo_card'),
-              onTap: () => unawaited(context.push(AppRoutes.tenantRegistration)),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(AppTheme.tileRadius),
-                    ),
-                    child: const Icon(Icons.storefront_rounded, color: AppColors.primary),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n?.profilePartnerPromoTitle ?? 'Daftarkan Barbershop Anda',
-                          style: AppTypography.cardTitle,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          l10n?.profilePartnerPromoDesc ??
-                              'Digitalisasi antrean & QRIS toko Anda gratis sebagai mitra UMKM.',
-                          style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.primary),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Menu card
+            // Group 1: Aktivitas
+            const _SectionLabel(text: 'Aktivitas'),
+            const SizedBox(height: 8),
             AppCard(
               padding: EdgeInsets.zero,
               child: Column(
@@ -229,21 +283,32 @@ class ProfileScreen extends ConsumerWidget {
                     title: l10n?.profileMenuQueueHistory ?? 'Riwayat Antrean',
                     onTap: () => context.go(AppRoutes.bookings),
                   ),
-                  const Divider(color: AppColors.border, height: 1),
-                  _ProfileMenuItem(
-                    key: const Key('profile_menu_partnership'),
-                    icon: Icons.storefront_outlined,
-                    title: l10n?.profileMenuPartnershipStatus ?? 'Status Kemitraan',
-                    onTap: () => unawaited(context.push(AppRoutes.specialOrders)),
-                  ),
-                  const Divider(color: AppColors.border, height: 1),
+                  Divider(color: context.appBorder, height: 1, indent: 50),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_favorites'),
                     icon: Icons.favorite_outline_rounded,
                     title: l10n?.profileMenuFavoriteBarbershops ?? 'Barbershop Favorit',
                     onTap: () => unawaited(context.push(AppRoutes.favorites)),
                   ),
-                  const Divider(color: AppColors.border, height: 1),
+                  Divider(color: context.appBorder, height: 1, indent: 50),
+                  _ProfileMenuItem(
+                    key: const Key('profile_menu_partnership'),
+                    icon: Icons.storefront_outlined,
+                    title: l10n?.profileMenuPartnershipStatus ?? 'Status Kemitraan',
+                    onTap: () => unawaited(context.push(AppRoutes.specialOrders)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // Group 2: Preferensi & Akun
+            const _SectionLabel(text: 'Preferensi & Akun'),
+            const SizedBox(height: 8),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
                   _ProfileMenuItem(
                     key: const Key('profile_menu_language'),
                     icon: Icons.language_rounded,
@@ -251,28 +316,39 @@ class ProfileScreen extends ConsumerWidget {
                     trailingText: currentLocale.toUpperCase(),
                     onTap: () => unawaited(_pickLanguage(context, ref, currentLocale)),
                   ),
-                  const Divider(color: AppColors.border, height: 1),
+                  Divider(color: context.appBorder, height: 1, indent: 50),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_password'),
                     icon: Icons.lock_outline_rounded,
                     title: l10n?.changePassword ?? 'Ganti Password',
                     onTap: () => unawaited(context.push(AppRoutes.changePassword)),
                   ),
-                  const Divider(color: AppColors.border, height: 1),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // Group 3: Tentang & Bantuan
+            const _SectionLabel(text: 'Tentang & Bantuan'),
+            const SizedBox(height: 8),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
                   _ProfileMenuItem(
                     key: const Key('profile_menu_rating'),
                     icon: Icons.star_outline_rounded,
                     title: l10n?.appRating ?? 'Rating Aplikasi',
                     onTap: () => unawaited(context.push(AppRoutes.appRating)),
                   ),
-                  const Divider(color: AppColors.border, height: 1),
+                  Divider(color: context.appBorder, height: 1, indent: 50),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_terms'),
                     icon: Icons.description_outlined,
                     title: l10n?.termsOfService ?? 'Syarat Layanan',
                     onTap: () => unawaited(context.push(AppRoutes.terms)),
                   ),
-                  const Divider(color: AppColors.border, height: 1),
+                  Divider(color: context.appBorder, height: 1, indent: 50),
                   _ProfileMenuItem(
                     key: const Key('profile_menu_privacy'),
                     icon: Icons.privacy_tip_outlined,
@@ -301,6 +377,29 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontFamily: AppTypography.bodyFamily,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.6,
+          color: AppColors.textMuted,
+        ),
+      ),
+    );
+  }
+}
+
 class _ProfileMenuItem extends StatelessWidget {
   const _ProfileMenuItem({
     required this.icon,
@@ -318,34 +417,42 @@ class _ProfileMenuItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Icon(icon, color: AppColors.primary, size: 22),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                title,
-                style: AppTypography.body.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
+      onTap: () {
+        unawaited(HapticFeedback.selectionClick());
+        onTap();
+      },
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 50),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.textSecondary, size: 20),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTypography.body.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            if (trailingText != null) ...[
-              Text(
-                trailingText!,
-                style: AppTypography.helper.copyWith(
-                  color: AppColors.primaryLight,
-                  fontWeight: FontWeight.w700,
+              if (trailingText != null) ...[
+                Text(
+                  trailingText!,
+                  style: const TextStyle(
+                    fontFamily: AppTypography.monoFamily,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primaryLight,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
+                const SizedBox(width: 6),
+              ],
+              const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),
             ],
-            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted, size: 20),
-          ],
+          ),
         ),
       ),
     );

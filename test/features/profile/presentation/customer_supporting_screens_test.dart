@@ -404,12 +404,14 @@ void main() {
     );
 
     // Step 0: Business info
+    expect(find.text('Lanjut'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('reg_business_name')), 'Gaya Barber Tegal');
     await tester.enterText(find.byKey(const Key('reg_address')), 'Jl. Ahmad Yani No. 5, Tegal');
     await tester.tap(find.byKey(const Key('tenant_reg_cta_btn')));
     await tester.pumpAndSettle();
 
     // Step 1: Doc & terms
+    expect(find.text('Lanjut'), findsOneWidget);
     await tester.tap(find.byKey(const Key('reg_business_doc_card')));
     await tester.pumpAndSettle();
     expect(find.textContaining('nib_toko.pdf'), findsOneWidget);
@@ -419,6 +421,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Step 2: Select Monthly package & submit
+    expect(find.text('Kirim Pengajuan'), findsOneWidget);
     await tester.tap(find.byKey(const Key('reg_pkg_monthly')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('tenant_reg_cta_btn')));
@@ -494,6 +497,40 @@ void main() {
     );
     expect(pendingContainer.read(appLocaleProvider)?.languageCode, 'en');
     expect(find.text('Profile'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'ProfileScreen removes PELANGGAN badge, shows grouped sections, and stays overflow-free at 360x780 with 1.4x textScale',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(() {
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await _pumpApp(tester, initialRoute: AppRoutes.profile);
+    await tester.pumpAndSettle();
+
+    expect(find.text('PELANGGAN'), findsNothing);
+    expect(find.text('Aktivitas'), findsOneWidget);
+    expect(find.text('Preferensi & Akun'), findsOneWidget);
+
+    final listScroll = find
+        .descendant(
+          of: find.byKey(const Key('profile_scroll_list')),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Tentang & Bantuan'),
+      250,
+      scrollable: listScroll,
+    );
+    expect(find.text('Tentang & Bantuan'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

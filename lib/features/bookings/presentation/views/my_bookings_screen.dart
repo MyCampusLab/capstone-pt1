@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/bookings/domain/customer_booking.dart';
 import 'package:geges_smartbarber/features/bookings/presentation/providers/bookings_providers.dart';
@@ -67,21 +68,24 @@ class MyBookingsScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           title: const Text('Antrean Saya'),
-          actions: [
-            TextButton.icon(
-              key: const Key('bookings_kemitraan_btn'),
-              onPressed: () => unawaited(context.push(AppRoutes.specialOrders)),
-              icon: const Icon(Icons.storefront_outlined, size: 18),
-              label: const Text('Kemitraan'),
-            ),
-          ],
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             indicatorColor: AppColors.primary,
+            indicatorWeight: 2.5,
             labelColor: AppColors.primaryLight,
             unselectedLabelColor: AppColors.textMuted,
             dividerColor: AppColors.border,
+            labelStyle: const TextStyle(
+              fontFamily: AppTypography.bodyFamily,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontFamily: AppTypography.bodyFamily,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
             tabs: [
               for (final category in BookingTabCategory.values)
                 Tab(
@@ -94,11 +98,11 @@ class MyBookingsScreen extends ConsumerWidget {
           ),
         ),
         body: bookingsAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final msg = error is BookingActionFailure
                 ? error.message
-                : 'Periksa koneksi internet Anda lalu coba muat ulang riwayat antrean.';
+                : 'Periksa koneksi internetmu lalu coba muat ulang riwayat antrean.';
             return AppErrorView(
               title: 'Gagal Memuat Antrean',
               message: msg,
@@ -181,7 +185,7 @@ class _BookingsTabPaneState extends State<_BookingsTabPane>
         BookingTabCategory.completed => (
             Icons.history_rounded,
             'Belum Ada Riwayat Selesai',
-            'Setelah kunjungan selesai, Anda dapat memberi rating dan pesan ulang dari sini.',
+            'Setelah kunjungan selesai, kamu dapat memberi rating dan pesan ulang dari sini.',
           ),
         BookingTabCategory.cancelled => (
             Icons.event_busy_outlined,

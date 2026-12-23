@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -49,6 +51,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Future<void> _openAvatarPicker() async {
+    unawaited(HapticFeedback.selectionClick());
     final chosen = await showAppBottomSheet<ProofImageSource>(
       context: context,
       builder: (sheetContext) => SingleChildScrollView(
@@ -132,22 +135,29 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Edit Profil')),
-      bottomNavigationBar: SafeArea(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
-            border: Border(top: BorderSide(color: AppColors.border)),
-          ),
-          child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              key: const Key('edit_profile_save_btn'),
-              onPressed: actionState.isSaving ? null : () => unawaited(_save()),
-              icon: actionState.isSaving
-                  ? const AppLoadingIndicator.button()
-                  : const Icon(Icons.save_outlined, size: 20),
-              label: Text(actionState.isSaving ? 'Menyimpan...' : 'Simpan Perubahan'),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.appSurface,
+          border: Border(top: BorderSide(color: context.appBorder)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+            child: TactileScale(
+              enabled: !actionState.isSaving,
+              enableHaptics: true,
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  key: const Key('edit_profile_save_btn'),
+                  onPressed: actionState.isSaving ? null : () => unawaited(_save()),
+                  icon: actionState.isSaving
+                      ? const AppLoadingIndicator.button()
+                      : const Icon(Icons.save_outlined, size: 20),
+                  label: Text(actionState.isSaving ? 'Menyimpan...' : 'Simpan Perubahan'),
+                ),
+              ),
             ),
           ),
         ),
@@ -168,23 +178,33 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       : () => unawaited(_openAvatarPicker()),
                   child: Stack(
                     children: [
-                      ClipOval(
-                        child: SizedBox(
-                          width: 140,
-                          height: 140,
-                          child: actionState.pickedAvatar != null
-                              ? Image.memory(
-                                  actionState.pickedAvatar!.bytes,
-                                  width: 140,
-                                  height: 140,
-                                  fit: BoxFit.cover,
-                                )
-                              : AppNetworkImage(
-                                  url: avatarUrl,
-                                  width: 140,
-                                  height: 140,
-                                  fallbackIcon: Icons.person_rounded,
-                                ),
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.primary.withValues(alpha: 0.35),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: ClipOval(
+                          child: SizedBox(
+                            width: 134,
+                            height: 134,
+                            child: actionState.pickedAvatar != null
+                                ? Image.memory(
+                                    actionState.pickedAvatar!.bytes,
+                                    width: 134,
+                                    height: 134,
+                                    fit: BoxFit.cover,
+                                  )
+                                : AppNetworkImage(
+                                    url: avatarUrl,
+                                    width: 134,
+                                    height: 134,
+                                    fallbackIcon: Icons.person_rounded,
+                                  ),
+                          ),
                         ),
                       ),
                       Positioned(

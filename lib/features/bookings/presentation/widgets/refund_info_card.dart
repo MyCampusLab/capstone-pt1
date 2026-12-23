@@ -17,11 +17,11 @@ class RefundInfoCard extends StatelessWidget {
   final String? proofSignedUrl;
 
   (String label, AppBadgeTone tone) _badgeFor(String? status) => switch (status) {
-        'requested' => ('MENUNGGU TINJAUAN', AppBadgeTone.warning),
-        'approved' => ('REFUND DISETUJUI', AppBadgeTone.info),
-        'completed' => ('DANA DIKIRIM', AppBadgeTone.success),
-        'rejected' => ('REFUND DITOLAK', AppBadgeTone.danger),
-        _ => ('PROSES REFUND', AppBadgeTone.warning),
+        'requested' => ('Menunggu Tinjauan', AppBadgeTone.warning),
+        'approved' => ('Refund Disetujui', AppBadgeTone.info),
+        'completed' => ('Dana Dikirim', AppBadgeTone.success),
+        'rejected' => ('Refund Ditolak', AppBadgeTone.danger),
+        _ => ('Proses Refund', AppBadgeTone.warning),
       };
 
   Future<void> _openProofZoom(BuildContext context, String url) async {
@@ -99,13 +99,13 @@ class RefundInfoCard extends StatelessWidget {
             ),
           ] else
             Text(
-              'Pengajuan refund ditolak oleh pihak barbershop. Tiket Anda kembali aktif.',
+              'Pengajuan refund ditolak oleh pihak barbershop. Tiketmu kembali aktif.',
               style: AppTypography.body.copyWith(color: AppColors.textSecondary),
             ),
           if (booking.cancellationReason != null) ...[
             const SizedBox(height: 10),
             Text(
-              'Alasan Anda: ${booking.cancellationReason}',
+              'Alasan Kamu: ${booking.cancellationReason}',
               style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
             ),
           ],
@@ -126,17 +126,25 @@ class RefundInfoCard extends StatelessWidget {
             Semantics(
               button: true,
               label: 'Buka pratinjau bukti pengembalian dana',
-              child: InkWell(
-                key: const Key('booking_refund_proof_thumb'),
+              child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppTheme.tileRadius),
-                onTap: () => _openProofZoom(context, proofUrl),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppTheme.tileRadius),
-                  child: AppNetworkImage(
-                    url: proofUrl,
-                    height: 160,
-                    width: double.infinity,
-                  ),
+                child: Stack(
+                  children: [
+                    AppNetworkImage(
+                      url: proofUrl,
+                      height: 160,
+                      width: double.infinity,
+                    ),
+                    Positioned.fill(
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          key: const Key('booking_refund_proof_thumb'),
+                          onTap: () => _openProofZoom(context, proofUrl),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -171,8 +179,9 @@ class _RefundRow extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: AppTypography.body.copyWith(
+              fontFamily: AppTypography.monoFamily,
               color: valueColor ?? AppColors.textPrimary,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+              fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
               fontFeatures: AppTypography.tabular,
             ),
           ),

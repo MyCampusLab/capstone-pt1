@@ -32,7 +32,7 @@ class TenantOrderDetailScreen extends ConsumerWidget {
       builder: (dialogContext) => AppModalDialog(
         title: 'Batalkan Pengajuan Mitra?',
         content: const Text(
-          'Pengajuan yang dibatalkan tidak akan diproses oleh tim admin. Anda dapat mendaftar ulang kapan saja.',
+          'Pengajuan yang dibatalkan tidak akan diproses oleh tim admin. Kamu dapat mendaftar ulang kapan saja.',
           style: AppTypography.body,
         ),
         actions: [
@@ -99,17 +99,17 @@ class TenantOrderDetailScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Detail Pengajuan Mitra')),
       body: SafeArea(
         child: appAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (_, __) => AppErrorView(
             title: 'Gagal Memuat Detail',
-            message: 'Periksa koneksi internet Anda lalu coba lagi.',
+            message: 'Periksa koneksi internetmu lalu coba lagi.',
             onRetry: () => ref.invalidate(applicationDetailStreamProvider(applicationId)),
           ),
           data: (app) {
             if (app == null) {
               return const AppErrorView(
                 title: 'Pengajuan Tidak Ditemukan',
-                message: 'Data pengajuan tidak tersedia atau bukan milik akun Anda.',
+                message: 'Data pengajuan tidak tersedia atau bukan milik akunmu.',
               );
             }
 
@@ -185,7 +185,7 @@ class TenantOrderDetailScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Akun admin Anda telah diaktifkan dengan email ${app.ownerEmail}. Buka aplikasi SmartBarber Partner lalu pilih "Lupa Password" untuk mengatur kata sandi baru secara aman. Sistem tidak menyimpan password sementara dalam bentuk teks biasa.',
+                          'Akun adminmu telah diaktifkan dengan email ${app.ownerEmail}. Buka aplikasi SmartBarber Partner lalu pilih "Lupa Password" untuk mengatur kata sandi baru secara aman. Sistem tidak menyimpan password sementara dalam bentuk teks biasa.',
                           style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
                         ),
                       ],
@@ -289,8 +289,9 @@ class _InfoRow extends StatelessWidget {
             value,
             textAlign: TextAlign.end,
             style: AppTypography.body.copyWith(
+              fontFamily: tabular ? AppTypography.monoFamily : null,
               color: valueColor ?? AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
+              fontWeight: tabular ? FontWeight.w700 : FontWeight.w600,
               fontFeatures: tabular ? AppTypography.tabular : null,
             ),
           ),
