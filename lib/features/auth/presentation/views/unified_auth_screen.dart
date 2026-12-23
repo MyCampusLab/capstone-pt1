@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/config/app_flavor.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
@@ -170,32 +171,61 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
             children: [
               const SizedBox(height: 16),
               Center(
-                child: BrandLogoMark(
+                child: Motion3dTilt(
                   isPartner: isPartner,
-                  size: 84,
+                  maxTilt: 0.16,
+                  child: BrandLogoMark(
+                    isPartner: isPartner,
+                    size: 86,
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
-              Text(
-                isPartner
-                    ? 'Masuk Akun Mitra'
-                    : (effectiveMode == AuthMode.login
-                        ? 'Masuk ke Geges'
-                        : 'Buat Akun Geges'),
-                textAlign: TextAlign.center,
-                style: isPartner
-                    ? AppTypography.partnerDisplay
-                    : AppTypography.display,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                isPartner
-                    ? 'Khusus pemilik barbershop, kasir, dan kapster.'
-                    : (effectiveMode == AuthMode.login
-                        ? 'Pesan kursi dan pantau antrean langsung dari HP.'
-                        : 'Daftar gratis untuk pesan antrean tanpa tunggu lama.'),
-                textAlign: TextAlign.center,
-                style: AppTypography.body.copyWith(color: AppColors.textMuted),
+              AnimatedSwitcher(
+                duration: AppMotion.reduceMotion(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 220),
+                switchInCurve: AppMotion.customerCurve,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.08),
+                      end: Offset.zero,
+                    ).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: Column(
+                  key: ValueKey<String>(
+                    '${isPartner ? 'partner' : 'customer'}_${effectiveMode.name}',
+                  ),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      isPartner
+                          ? 'Masuk Akun Mitra'
+                          : (effectiveMode == AuthMode.login
+                              ? 'Masuk ke Geges'
+                              : 'Buat Akun Geges'),
+                      textAlign: TextAlign.center,
+                      style: isPartner
+                          ? AppTypography.partnerDisplay
+                          : AppTypography.display,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      isPartner
+                          ? 'Khusus pemilik barbershop, kasir, kapster, dan admin.'
+                          : (effectiveMode == AuthMode.login
+                              ? 'Pesan kursi dan pantau antrean langsung dari HP.'
+                              : 'Daftar gratis untuk pesan antrean tanpa tunggu lama.'),
+                      textAlign: TextAlign.center,
+                      style:
+                          AppTypography.body.copyWith(color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 24),
               if (!isPartner) ...[
@@ -451,7 +481,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.',
+            'Masukkan email akun untuk menerima tautan reset kata sandi.',
             style: AppTypography.body,
           ),
           const SizedBox(height: 12),
@@ -558,7 +588,9 @@ class _FocusedField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
+      duration: AppMotion.reduceMotion(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 160),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppTheme.controlRadius),
         boxShadow: isFocused

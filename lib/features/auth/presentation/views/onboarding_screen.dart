@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
+import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -33,7 +35,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const List<_OnboardingSlide> _slides = [
+  static const List<_OnboardingSlide> _customerSlides = [
     _OnboardingSlide(
       variant: OnboardingArtVariant.precisionQueue,
       eyebrow: 'Estimasi Waktu Cerdas',
@@ -54,6 +56,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       title: 'Bayar praktis, langsung duduk',
       subtitle:
           'Bayar lewat QRIS, tunjukkan QR tiket 10 menit sebelum jadwal, dan kapster siap melayanimu.',
+    ),
+  ];
+
+  static const List<_OnboardingSlide> _partnerSlides = [
+    _OnboardingSlide(
+      variant: OnboardingArtVariant.partnerQueueBoard,
+      eyebrow: 'Kendali Antrean Live',
+      title: 'Antrean kursi selalu teratur',
+      subtitle:
+          'Pantau booking online dan tamu walk-in dalam satu layar tanpa tumpuk antrean.',
+    ),
+    _OnboardingSlide(
+      variant: OnboardingArtVariant.partnerCashierQris,
+      eyebrow: 'Verifikasi QRIS & Kasir',
+      title: 'Pembayaran tercatat otomatis',
+      subtitle:
+          'Cek bukti transfer, validasi QRIS, dan rekap omzet harian langsung dari meja kasir.',
+    ),
+    _OnboardingSlide(
+      variant: OnboardingArtVariant.partnerChairStopwatch,
+      eyebrow: 'Konsol Kapster & Smart Dispatch',
+      title: 'Bagi giliran kapster lebih adil',
+      subtitle:
+          'Stopwatch durasi potong di tiap kursi membantu bagi beban kerja tim secara seimbang.',
     ),
   ];
 
@@ -78,14 +104,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     }
   }
 
-  void _next() {
-    if (_index < _slides.length - 1) {
-      unawaited(
-        _pageController.nextPage(
-          duration: const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
-        ),
-      );
+  void _next(int totalSlides) {
+    if (_index < totalSlides - 1) {
+      if (AppMotion.reduceMotion(context)) {
+        _pageController.jumpToPage(_index + 1);
+      } else {
+        unawaited(
+          _pageController.nextPage(
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      }
     } else {
       unawaited(_finishOnboarding());
     }
@@ -99,10 +129,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLast = _index == _slides.length - 1;
+    final isPartner = ref.watch(appFlavorProvider).isPartner;
+    final slides = isPartner ? _partnerSlides : _customerSlides;
+    final isLast = _index == slides.length - 1;
+    final reduceMotion = AppMotion.reduceMotion(context);
+    final accentRuleColor =
+        isPartner ? AppColors.success : AppColors.primary;
+    final eyebrowColor =
+        isPartner ? AppColors.success : AppColors.primaryLight;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -111,19 +148,20 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               padding: const EdgeInsets.fromLTRB(20, 12, 12, 4),
               child: Row(
                 children: [
-                  const BrandLogoMark.customer(size: 32),
+                  BrandLogoMark(isPartner: isPartner, size: 34),
                   const SizedBox(width: 10),
                   Text(
-                    '0${_index + 1} / 0${_slides.length}',
-                    style: AppTypography.microBadge.copyWith(
+                    '0${_index + 1} / 0${slides.length}',
+                    style: AppTypography.monoMetric.copyWith(
+                      fontSize: 12,
                       color: AppColors.textMuted,
-                      fontFeatures: AppTypography.tabular,
-                      letterSpacing: 1.2,
+                      letterSpacing: 0.8,
                     ),
                   ),
                   const Spacer(),
                   TextButton(
-                    onPressed: _submitting ? null : () => unawaited(_finishOnboarding()),
+                    onPressed:
+                        _submitting ? null : () => unawaited(_finishOnboarding()),
                     style: TextButton.styleFrom(
                       minimumSize: const Size(64, 48),
                     ),
@@ -135,73 +173,138 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
-                itemCount: _slides.length,
+                itemCount: slides.length,
                 onPageChanged: (value) => setState(() => _index = value),
                 itemBuilder: (context, idx) {
-                  final slide = _slides[idx];
+                  final slide = slides[idx];
+                  final isCurrent = idx == _index;
                   return LayoutBuilder(
                     builder: (context, constraints) => SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
-                          minHeight: (constraints.maxHeight - 32).clamp(0, double.infinity),
+                          minHeight: (constraints.maxHeight - 32)
+                              .clamp(0, double.infinity),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              width: double.infinity,
-                              height: (constraints.maxHeight * 0.46).clamp(170, 260),
-                              decoration: BoxDecoration(
-                                color: AppColors.surface,
-                                borderRadius: BorderRadius.circular(AppTheme.cardRadius),
-                                border: Border.all(color: AppColors.border),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: OnboardingIllustration(variant: slide.variant),
-                            ),
-                            const SizedBox(height: 28),
-                            Row(
+                        child: AnimatedBuilder(
+                          animation: _pageController,
+                          builder: (context, _) {
+                            var delta = 0.0;
+                            if (!reduceMotion &&
+                                _pageController.hasClients &&
+                                _pageController.position.haveDimensions) {
+                              final currentPage =
+                                  _pageController.page ?? _index.toDouble();
+                              delta = (currentPage - idx).clamp(-1.0, 1.0);
+                            }
+                            final stageMatrix = Matrix4.identity()
+                              ..setEntry(3, 2, 0.0014)
+                              ..rotateY(delta * 0.32);
+                            final scale =
+                                reduceMotion ? 1.0 : 1.0 - (delta.abs() * 0.08);
+                            final textShiftX =
+                                reduceMotion ? 0.0 : -delta * 20;
+
+                            return Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
-                                  width: 24,
-                                  height: 2,
-                                  color: AppColors.primary,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    slide.eyebrow,
-                                    style: AppTypography.microBadge.copyWith(
-                                      color: AppColors.primaryLight,
-                                      letterSpacing: 1.2,
+                                Transform(
+                                  alignment: Alignment.center,
+                                  transform: stageMatrix,
+                                  child: Transform.translate(
+                                    offset: Offset(-delta * 24, 0),
+                                    child: Transform.scale(
+                                      scale: scale,
+                                      child: Container(
+                                        width: double.infinity,
+                                        height: (constraints.maxHeight * 0.48)
+                                            .clamp(190, 290),
+                                        decoration: BoxDecoration(
+                                          color: context.appSurface,
+                                          borderRadius: BorderRadius.circular(
+                                            AppTheme.cardRadius,
+                                          ),
+                                          border: Border.all(
+                                            color: context.appBorder,
+                                          ),
+                                        ),
+                                        clipBehavior: Clip.antiAlias,
+                                        child: isCurrent && !reduceMotion
+                                            ? Motion3dTilt(
+                                                isPartner: isPartner,
+                                                interactive: false,
+                                                maxTilt: 0.14,
+                                                child: OnboardingIllustration(
+                                                  variant: slide.variant,
+                                                ),
+                                              )
+                                            : OnboardingIllustration(
+                                                variant: slide.variant,
+                                              ),
+                                      ),
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(height: 28),
+                                Transform.translate(
+                                  offset: Offset(textShiftX, 0),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 24,
+                                            height: 2,
+                                            color: accentRuleColor,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Flexible(
+                                            child: Text(
+                                              slide.eyebrow,
+                                              style: AppTypography.microBadge
+                                                  .copyWith(
+                                                color: eyebrowColor,
+                                                letterSpacing: 0.8,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        slide.title,
+                                        style: isPartner
+                                            ? AppTypography.partnerDisplay
+                                                .copyWith(
+                                                fontSize: 25,
+                                                height: 1.18,
+                                              )
+                                            : AppTypography.display.copyWith(
+                                                fontSize: 27,
+                                                height: 1.16,
+                                                letterSpacing: -0.5,
+                                              ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        slide.subtitle,
+                                        style: AppTypography.body.copyWith(
+                                          color: AppColors.textSecondary,
+                                          fontSize: 14.5,
+                                          height: 1.55,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              slide.title,
-                              style: AppTypography.display.copyWith(
-                                fontSize: 27,
-                                height: 1.16,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              slide.subtitle,
-                              style: AppTypography.body.copyWith(
-                                color: AppColors.textSecondary,
-                                fontSize: 14.5,
-                                height: 1.55,
-                              ),
-                            ),
-                          ],
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -215,18 +318,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Semantics(
-                    label: 'Halaman ${_index + 1} dari ${_slides.length}',
+                    label: 'Halaman ${_index + 1} dari ${slides.length}',
                     child: ExcludeSemantics(
                       child: Row(
-                        children: List.generate(_slides.length, (i) {
+                        children: List.generate(slides.length, (i) {
                           final active = i == _index;
                           return AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
+                            duration: reduceMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
                             margin: const EdgeInsets.only(right: 6),
                             width: active ? 28 : 10,
                             height: 4,
                             decoration: BoxDecoration(
-                              color: active ? AppColors.primary : AppColors.border,
+                              color: active
+                                  ? accentRuleColor
+                                  : context.appBorder,
                               borderRadius: BorderRadius.circular(2),
                             ),
                           );
@@ -235,11 +343,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _submitting ? null : _next,
-                      child: Text(isLast ? 'Mulai Sekarang' : 'Lanjut'),
+                  TactileScale(
+                    isPartner: isPartner,
+                    enabled: !_submitting,
+                    enableHaptics: true,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        key: const Key('onboarding_next_btn'),
+                        onPressed:
+                            _submitting ? null : () => _next(slides.length),
+                        child: Text(
+                          isLast
+                              ? (isPartner
+                                  ? 'Masuk Akun Mitra'
+                                  : 'Mulai Sekarang')
+                              : 'Lanjut',
+                        ),
+                      ),
                     ),
                   ),
                 ],

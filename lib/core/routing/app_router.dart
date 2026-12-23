@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:geges_smartbarber/core/config/app_flavor.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -122,6 +122,7 @@ bool _isAllowedCustomerPath(String path) =>
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final flavor = ref.watch(appFlavorProvider);
+  final isPartner = flavor.isPartner;
   final refreshNotifier = _RouterRefreshNotifier();
   final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -129,9 +130,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ..listen(authUserProvider, (_, __) => refreshNotifier.notify())
     ..listen(hasSeenOnboardingProvider, (_, __) => refreshNotifier.notify());
 
+  Page<dynamic> page(
+    GoRouterState state,
+    Widget child, {
+    bool fadeOnly = false,
+  }) =>
+      AppRouteTransitions.buildPage(
+        key: state.pageKey,
+        child: child,
+        isPartner: isPartner,
+        fadeOnly: fadeOnly,
+      );
+
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    initialLocation: flavor == AppFlavor.partner ? AppRoutes.partner : AppRoutes.splash,
+    initialLocation: AppRoutes.splash,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final path = state.uri.path;
@@ -144,16 +157,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       if (user == null) {
         if (authAsync.isLoading) {
-          final loadingPath = flavor == AppFlavor.partner ? AppRoutes.partner : AppRoutes.splash;
-          return path == loadingPath ? null : loadingPath;
-        }
-        if (flavor == AppFlavor.partner) {
-          return path == AppRoutes.login ? null : AppRoutes.login;
+          return path == AppRoutes.splash ? null : AppRoutes.splash;
         }
         final allowedUnauth = path == AppRoutes.splash ||
             path == AppRoutes.onboarding ||
             path == AppRoutes.login ||
-            path == AppRoutes.register;
+            (!isPartner && path == AppRoutes.register);
         if (allowedUnauth) return null;
         final seen = ref.read(hasSeenOnboardingProvider).valueOrNull ?? true;
         return seen ? AppRoutes.login : AppRoutes.onboarding;
@@ -163,7 +172,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return path == AppRoutes.accessDenied ? null : AppRoutes.accessDenied;
       }
 
-      if (flavor == AppFlavor.customer) {
+      if (!isPartner) {
         if (user.role != UserRole.customer) {
           return path == AppRoutes.accessDenied ? null : AppRoutes.accessDenied;
         }
@@ -182,35 +191,43 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: AppRoutes.splash,
-        builder: (_, __) => const SplashScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const SplashScreen(), fadeOnly: true),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (_, __) => const OnboardingScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const OnboardingScreen(), fadeOnly: true),
       ),
       GoRoute(
         path: AppRoutes.login,
-        builder: (_, __) => const UnifiedAuthScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const UnifiedAuthScreen(), fadeOnly: true),
       ),
       GoRoute(
         path: AppRoutes.register,
-        builder: (_, __) => const UnifiedAuthScreen(initialMode: AuthMode.register),
+        pageBuilder: (_, state) => page(
+          state,
+          const UnifiedAuthScreen(initialMode: AuthMode.register),
+          fadeOnly: true,
+        ),
       ),
       GoRoute(
         path: AppRoutes.changePassword,
-        builder: (_, __) => const ChangePasswordScreen(),
+        pageBuilder: (_, state) => page(state, const ChangePasswordScreen()),
       ),
       GoRoute(
         path: AppRoutes.terms,
-        builder: (_, __) => const TermsPage(),
+        pageBuilder: (_, state) => page(state, const TermsPage()),
       ),
       GoRoute(
         path: AppRoutes.privacy,
-        builder: (_, __) => const PrivacyPage(),
+        pageBuilder: (_, state) => page(state, const PrivacyPage()),
       ),
       GoRoute(
         path: AppRoutes.accessDenied,
-        builder: (_, __) => const AccessDeniedScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const AccessDeniedScreen(), fadeOnly: true),
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, __, navigationShell) =>
@@ -245,136 +262,166 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.barbershopDetail,
-        builder: (_, state) => BarbershopDetailScreen(
-          tenantId: state.pathParameters['id'] ?? '',
+        pageBuilder: (_, state) => page(
+          state,
+          BarbershopDetailScreen(tenantId: state.pathParameters['id'] ?? ''),
         ),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.bookingCreate,
-        builder: (_, state) => AppointmentScreen(
-          tenantId: state.pathParameters['id'] ?? '',
-          initialStyleNote: state.uri.queryParameters['styleNote'],
+        pageBuilder: (_, state) => page(
+          state,
+          AppointmentScreen(
+            tenantId: state.pathParameters['id'] ?? '',
+            initialStyleNote: state.uri.queryParameters['styleNote'],
+          ),
         ),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.payment,
-        builder: (_, state) {
+        pageBuilder: (_, state) {
           final reservationId = state.pathParameters['reservationId'] ?? '';
           final extra = state.extra;
-          final matched =
-              extra is BookingResult && extra.reservationId == reservationId ? extra : null;
-          return PaymentScreen(
-            reservationId: reservationId,
-            initialResult: matched,
+          final matched = extra is BookingResult &&
+                  extra.reservationId == reservationId
+              ? extra
+              : null;
+          return page(
+            state,
+            PaymentScreen(
+              reservationId: reservationId,
+              initialResult: matched,
+            ),
           );
         },
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.bookingDetail,
-        builder: (_, state) => BookingDetailScreen(
-          reservationId: state.pathParameters['id'] ?? '',
-          focusQr: state.uri.queryParameters['focusQr'] == '1',
+        pageBuilder: (_, state) => page(
+          state,
+          BookingDetailScreen(
+            reservationId: state.pathParameters['id'] ?? '',
+            focusQr: state.uri.queryParameters['focusQr'] == '1',
+          ),
         ),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.specialOrders,
-        builder: (_, __) => const SpecialOrdersScreen(),
+        pageBuilder: (_, state) => page(state, const SpecialOrdersScreen()),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.specialOrderDetail,
-        builder: (_, state) => TenantOrderDetailScreen(
-          applicationId: state.pathParameters['id'] ?? '',
+        pageBuilder: (_, state) => page(
+          state,
+          TenantOrderDetailScreen(
+            applicationId: state.pathParameters['id'] ?? '',
+          ),
         ),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.tenantRegistration,
-        builder: (_, __) => const TenantRegistrationScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const TenantRegistrationScreen()),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.notifications,
-        builder: (_, __) => const NotificationsScreen(),
+        pageBuilder: (_, state) => page(state, const NotificationsScreen()),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.editProfile,
-        builder: (_, __) => const EditProfileScreen(),
+        pageBuilder: (_, state) => page(state, const EditProfileScreen()),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.favorites,
-        builder: (_, __) => const FavoriteBarbershopsScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const FavoriteBarbershopsScreen()),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.appRating,
-        builder: (_, __) => const AppRatingScreen(),
+        pageBuilder: (_, state) => page(state, const AppRatingScreen()),
       ),
       GoRoute(
         path: AppRoutes.partner,
-        builder: (_, __) => const PartnerGate(),
+        pageBuilder: (_, state) =>
+            page(state, const PartnerGate(), fadeOnly: true),
       ),
       GoRoute(
         path: AppRoutes.partnerAdmin,
-        builder: (_, __) => const AdminDashboardScreen(),
+        pageBuilder: (_, state) => page(state, const AdminDashboardScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerPayments,
-        builder: (_, state) => PaymentVerificationScreen(
-          initialTabIndex: int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
+        pageBuilder: (_, state) => page(
+          state,
+          PaymentVerificationScreen(
+            initialTabIndex:
+                int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.partnerLiveQueue,
-        builder: (_, __) => const LiveQueueScreen(),
+        pageBuilder: (_, state) => page(state, const LiveQueueScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerCancellations,
-        builder: (_, __) => const CancellationRequestsScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const CancellationRequestsScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerManualBooking,
-        builder: (_, state) => ManualBookingScreen(
-          openedFromLiveQueue: state.uri.queryParameters['from'] == 'live',
+        pageBuilder: (_, state) => page(
+          state,
+          ManualBookingScreen(
+            openedFromLiveQueue: state.uri.queryParameters['from'] == 'live',
+          ),
         ),
       ),
       GoRoute(
         path: AppRoutes.partnerBarbers,
-        builder: (_, __) => const BarberManagementScreen(),
+        pageBuilder: (_, state) => page(state, const BarberManagementScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerServices,
-        builder: (_, __) => const ServiceManagementScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const ServiceManagementScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerSettings,
-        builder: (_, __) => const BarbershopSettingsScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const BarbershopSettingsScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerGallery,
-        builder: (_, __) => const BarbershopGalleryScreen(),
+        pageBuilder: (_, state) => page(state, const BarbershopGalleryScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerSalesReport,
-        builder: (_, __) => const SalesReportScreen(),
+        pageBuilder: (_, state) => page(state, const SalesReportScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerAccount,
-        builder: (_, __) => const AccountManagementScreen(),
+        pageBuilder: (_, state) => page(state, const AccountManagementScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerBarberman,
-        builder: (_, __) => const BarbermanChairConsoleScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const BarbermanChairConsoleScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerSuperAdmin,
-        builder: (_, __) => const SuperAdminConsoleScreen(),
+        pageBuilder: (_, state) =>
+            page(state, const SuperAdminConsoleScreen()),
       ),
     ],
     errorBuilder: (context, state) => AppErrorView(
@@ -385,15 +432,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         final currentUser = ref.read(authUserProvider).valueOrNull;
         if (currentUser != null && !currentUser.isSuspended) {
           context.go(
-            flavor == AppFlavor.partner
+            isPartner
                 ? _canonicalPartnerHome(currentUser.role)
                 : AppRoutes.home,
           );
           return;
         }
-        context.go(
-          flavor == AppFlavor.partner ? AppRoutes.login : AppRoutes.splash,
-        );
+        context.go(AppRoutes.splash);
       },
     ),
   );

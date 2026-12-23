@@ -88,7 +88,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     final errorText = _localError ?? actionState.errorMessage;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(title: const Text('Ganti Password')),
       body: SafeArea(
         child: SingleChildScrollView(

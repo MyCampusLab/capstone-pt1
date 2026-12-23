@@ -10,9 +10,14 @@ final splashDelayProvider = Provider<Duration>(
   (ref) => const Duration(milliseconds: 800),
 );
 
-final onboardingStorageProvider = Provider<OnboardingStorage>(
-  (ref) => const SharedPreferencesOnboardingStorage(),
-);
+final onboardingStorageProvider = Provider<OnboardingStorage>((ref) {
+  final flavor = ref.watch(appFlavorProvider);
+  return SharedPreferencesOnboardingStorage(
+    key: flavor.isPartner
+        ? SharedPreferencesOnboardingStorage.partnerKey
+        : SharedPreferencesOnboardingStorage.customerKey,
+  );
+});
 
 final hasSeenOnboardingProvider = FutureProvider<bool>(
   (ref) => ref.watch(onboardingStorageProvider).hasSeenOnboarding(),

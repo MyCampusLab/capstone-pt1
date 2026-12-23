@@ -69,6 +69,7 @@ flutter:
     - assets/images/
     - assets/brand/logo_3d_customer.webp
     - assets/brand/logo_3d_partner.webp
+    - assets/onboarding/
   fonts:
     - family: PlusJakartaSans
       fonts:

@@ -38,7 +38,7 @@ class AccessDeniedScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       body: SafeArea(
         child: AppEmptyState(
           icon: Icons.lock_outline_rounded,

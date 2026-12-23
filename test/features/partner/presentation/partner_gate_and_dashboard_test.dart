@@ -751,7 +751,9 @@ void main() {
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
       expect(scaffold.backgroundColor, AppColors.partnerBackground);
 
-      final opCard = tester.widget<Container>(find.byKey(const Key('partner_operational_card')));
+      final opCard = tester.widget<AnimatedContainer>(
+        find.byKey(const Key('partner_operational_card')),
+      );
       final opDeco = opCard.decoration! as BoxDecoration;
       expect(opDeco.color, AppColors.partnerSurface);
 

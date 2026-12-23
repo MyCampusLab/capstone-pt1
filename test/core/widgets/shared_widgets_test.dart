@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -192,6 +193,45 @@ void main() {
 
       final ticketText = tester.widget<Text>(find.text('W-02'));
       expect(ticketText.style?.color, AppColors.partnerBackground);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Motion3dTilt, TactileScale, and StaggeredReveal honor reduceMotion and settle cleanly', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Column(
+              children: [
+                Motion3dTilt(child: Text('3D Ready')),
+                TactileScale(child: Text('Tap Ready')),
+                StaggeredReveal(index: 2, child: Text('Reveal Ready')),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('3D Ready'), findsOneWidget);
+      expect(find.text('Tap Ready'), findsOneWidget);
+      expect(find.text('Reveal Ready'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(
+        _wrap(
+          const Column(
+            children: [
+              Motion3dTilt(child: Text('Animated 3D')),
+              TactileScale(isPartner: true, child: Text('Animated Tap')),
+              StaggeredReveal(index: 1, child: Text('Animated Reveal')),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Animated 3D'), findsOneWidget);
+      expect(find.text('Animated Tap'), findsOneWidget);
+      expect(find.text('Animated Reveal'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

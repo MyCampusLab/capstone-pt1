@@ -61,7 +61,10 @@ class AppStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fg, bg, border) = _palette(context);
-    return Container(
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return AnimatedContainer(
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 8 : 10,
         vertical: compact ? 3 : 5,
@@ -78,7 +81,16 @@ class AppStatusBadge extends StatelessWidget {
             Container(
               width: 6,
               height: 6,
-              decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: fg,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: fg.withValues(alpha: 0.55),
+                    blurRadius: 6,
+                  ),
+                ],
+              ),
             ),
             const SizedBox(width: 5),
           ],

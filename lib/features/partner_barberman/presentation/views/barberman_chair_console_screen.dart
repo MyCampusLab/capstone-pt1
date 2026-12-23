@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -450,29 +451,54 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
                   const SizedBox(height: 12),
                   _TodayKpiStrip(summary: live.summary),
                   const SizedBox(height: 16),
-                  if (active != null)
-                    _ActiveCuttingHeroCard(
-                      item: active,
-                      nowUtc: nowUtc,
-                      isBusy: actionState.isAnyBusy,
-                      isFinishingThis: actionState.isBusyFor(active.id, status: 'completed'),
-                      onFinish: () => unawaited(_handleFinishCut(active)),
-                    )
-                  else if (nextReady != null)
-                    _NextGuestHeroCard(
-                      item: nextReady,
-                      console: live,
-                      nowUtc: nowUtc,
-                      cooldownSeconds: _cooldownSecondsFor(nextReady),
-                      isBusy: actionState.isAnyBusy,
-                      isStartingThis: actionState.isBusyFor(nextReady.id, status: 'in_service'),
-                      isCallingThis: actionState.isCallingFor(nextReady.id),
-                      onStart: () => unawaited(_handleStartCut(nextReady)),
-                      onCall: () => unawaited(_handleCallCustomer(nextReady)),
-                      onHold: () => unawaited(_handleHoldCustomer(nextReady)),
-                    )
-                  else
-                    _EmptyChairHeroCard(console: live),
+                  AnimatedSwitcher(
+                    duration: AppMotion.reduceMotion(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    switchInCurve: AppMotion.partnerCurve,
+                    transitionBuilder: (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.985, end: 1).animate(anim),
+                        child: child,
+                      ),
+                    ),
+                    child: active != null
+                        ? _ActiveCuttingHeroCard(
+                            key: ValueKey<String>('active_${active.id}'),
+                            item: active,
+                            nowUtc: nowUtc,
+                            isBusy: actionState.isAnyBusy,
+                            isFinishingThis:
+                                actionState.isBusyFor(active.id, status: 'completed'),
+                            onFinish: () => unawaited(_handleFinishCut(active)),
+                          )
+                        : nextReady != null
+                            ? _NextGuestHeroCard(
+                                key: ValueKey<String>('ready_${nextReady.id}'),
+                                item: nextReady,
+                                console: live,
+                                nowUtc: nowUtc,
+                                cooldownSeconds: _cooldownSecondsFor(nextReady),
+                                isBusy: actionState.isAnyBusy,
+                                isStartingThis: actionState.isBusyFor(
+                                  nextReady.id,
+                                  status: 'in_service',
+                                ),
+                                isCallingThis:
+                                    actionState.isCallingFor(nextReady.id),
+                                onStart: () =>
+                                    unawaited(_handleStartCut(nextReady)),
+                                onCall: () =>
+                                    unawaited(_handleCallCustomer(nextReady)),
+                                onHold: () =>
+                                    unawaited(_handleHoldCustomer(nextReady)),
+                              )
+                            : _EmptyChairHeroCard(
+                                key: const ValueKey<String>('empty_chair'),
+                                console: live,
+                              ),
+                  ),
                   const SizedBox(height: 20),
                   const Text(
                     'Antrean Saya Berikutnya',
@@ -841,6 +867,7 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
     required this.isBusy,
     required this.isFinishingThis,
     required this.onFinish,
+    super.key,
   });
 
   final BarbermanQueueItem item;
@@ -951,8 +978,12 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          ElevatedButton.icon(
-            key: const Key('bc_finish_cut_btn'),
+          TactileScale(
+            isPartner: true,
+            enabled: !isBusy,
+            enableHaptics: true,
+            child: ElevatedButton.icon(
+              key: const Key('bc_finish_cut_btn'),
             onPressed: isBusy ? null : onFinish,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
@@ -973,6 +1004,7 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
               isFinishingThis ? 'MENYIMPAN...' : 'SELESAI POTONG',
               style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.5),
             ),
+            ),
           ),
         ],
       ),
@@ -992,6 +1024,7 @@ class _NextGuestHeroCard extends StatelessWidget {
     required this.onStart,
     required this.onCall,
     required this.onHold,
+    super.key,
   });
 
   final BarbermanQueueItem item;
@@ -1064,8 +1097,12 @@ class _NextGuestHeroCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 16),
-          ElevatedButton.icon(
-            key: const Key('bc_start_cut_btn'),
+          TactileScale(
+            isPartner: true,
+            enabled: canStart,
+            enableHaptics: true,
+            child: ElevatedButton.icon(
+              key: const Key('bc_start_cut_btn'),
             onPressed: canStart ? onStart : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.success,
@@ -1085,6 +1122,7 @@ class _NextGuestHeroCard extends StatelessWidget {
             label: Text(
               isStartingThis ? 'MEMULAI...' : 'MULAI POTONG',
               style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.5),
+            ),
             ),
           ),
           const SizedBox(height: 10),
@@ -1125,7 +1163,7 @@ class _NextGuestHeroCard extends StatelessWidget {
 }
 
 class _EmptyChairHeroCard extends StatelessWidget {
-  const _EmptyChairHeroCard({required this.console});
+  const _EmptyChairHeroCard({required this.console, super.key});
 
   final BarbermanChairConsole console;
 

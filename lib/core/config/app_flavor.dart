@@ -7,10 +7,7 @@ enum AppFlavor {
         AppFlavor.partner => 'SmartBarber Partner',
       };
 
-  String get initialRoute => switch (this) {
-        AppFlavor.customer => '/splash',
-        AppFlavor.partner => '/login',
-      };
+  String get initialRoute => '/splash';
 
   bool get isPartner => this == AppFlavor.partner;
 }

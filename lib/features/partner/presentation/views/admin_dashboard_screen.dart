@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -403,12 +404,20 @@ class _OperationalStatusCard extends StatelessWidget {
     final canToggle = summary.isActive && !isUpdating;
     final radius = BorderRadius.circular(AppTheme.bannerRadius);
 
-    return Container(
+    return AnimatedContainer(
       key: const Key('partner_operational_card'),
+      duration: AppMotion.reduceMotion(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+      curve: AppMotion.partnerCurve,
       decoration: BoxDecoration(
         color: context.appSurface,
         borderRadius: radius,
-        border: Border.all(color: context.appBorder),
+        border: Border.all(
+          color: isOpen
+              ? AppColors.success.withValues(alpha: 0.32)
+              : context.appBorder,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -630,39 +639,42 @@ class _KpiCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accentRule = entry.count > 0 ? entry.color : context.appControlBorder;
-    return InkWell(
-      key: Key(entry.keyName),
-      onTap: () => unawaited(context.push(entry.route)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 68),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(width: 18, height: 2, color: accentRule),
-              const SizedBox(height: 8),
-              Text(
-                '${entry.count}',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  height: 1.05,
-                  color: entry.count > 0 ? entry.color : AppColors.textMuted,
-                  fontFeatures: AppTypography.tabular,
+    return TactileScale(
+      isPartner: true,
+      child: InkWell(
+        key: Key(entry.keyName),
+        onTap: () => unawaited(context.push(entry.route)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 68),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(width: 18, height: 2, color: accentRule),
+                const SizedBox(height: 8),
+                Text(
+                  '${entry.count}',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    height: 1.05,
+                    color: entry.count > 0 ? entry.color : AppColors.textMuted,
+                    fontFeatures: AppTypography.tabular,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                entry.label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.helper.copyWith(
-                  color: AppColors.textSecondary,
+                const SizedBox(height: 4),
+                Text(
+                  entry.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.helper.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -687,14 +699,17 @@ class _NextScheduleCard extends StatelessWidget {
         ? context.appBorder
         : AppColors.primary.withValues(alpha: 0.38);
 
-    return Container(
-      key: const Key('partner_next_schedule_card'),
-      decoration: BoxDecoration(
-        color: context.appSurface,
-        borderRadius: radius,
-        border: Border.all(color: borderColor),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return TactileScale(
+      isPartner: true,
+      enabled: schedule != null,
+      child: Container(
+        key: const Key('partner_next_schedule_card'),
+        decoration: BoxDecoration(
+          color: context.appSurface,
+          borderRadius: radius,
+          border: Border.all(color: borderColor),
+        ),
+        clipBehavior: Clip.antiAlias,
       child: Stack(
         children: [
           Material(
@@ -841,6 +856,7 @@ class _NextScheduleCard extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 }
@@ -884,54 +900,57 @@ class _PartnerMenuRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final badgeText = tile.badgeCount > 99 ? '99+' : '${tile.badgeCount}';
-    return InkWell(
-      key: Key('partner_tile_${tile.id}'),
-      onTap: () => unawaited(context.push(tile.route)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 58),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Icon(tile.icon, color: AppColors.primaryLight, size: 20),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      tile.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.cardTitle.copyWith(fontSize: 14.5),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      tile.subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.helper,
-                    ),
-                  ],
+    return TactileScale(
+      isPartner: true,
+      child: InkWell(
+        key: Key('partner_tile_${tile.id}'),
+        onTap: () => unawaited(context.push(tile.route)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 58),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(tile.icon, color: AppColors.primaryLight, size: 20),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        tile.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.cardTitle.copyWith(fontSize: 14.5),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        tile.subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.helper,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              if (tile.badgeCount > 0) ...[
-                const SizedBox(width: 8),
-                AppStatusBadge(
-                  key: Key('partner_tile_badge_${tile.id}'),
-                  label: badgeText,
-                  tone: tile.badgeTone,
-                  compact: true,
+                if (tile.badgeCount > 0) ...[
+                  const SizedBox(width: 8),
+                  AppStatusBadge(
+                    key: Key('partner_tile_badge_${tile.id}'),
+                    label: badgeText,
+                    tone: tile.badgeTone,
+                    compact: true,
+                  ),
+                ],
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: AppColors.textMuted,
                 ),
               ],
-              const SizedBox(width: 6),
-              const Icon(
-                Icons.chevron_right_rounded,
-                size: 18,
-                color: AppColors.textMuted,
-              ),
-            ],
+            ),
           ),
         ),
       ),

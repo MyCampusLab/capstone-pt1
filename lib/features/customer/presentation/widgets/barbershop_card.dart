@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -47,10 +48,11 @@ class BarbershopCard extends StatelessWidget {
         shop.chairsCount > 0 ? '$hoursBase • ${shop.chairsCount} kursi' : hoursBase;
     final minPrice = _startingPrice();
 
-    return Material(
-      color: AppColors.surface,
-      borderRadius: borderRadius,
-      child: InkWell(
+    return TactileScale(
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: borderRadius,
+        child: InkWell(
         onTap: onTap,
         borderRadius: borderRadius,
         child: Container(
@@ -345,6 +347,7 @@ class BarbershopCard extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

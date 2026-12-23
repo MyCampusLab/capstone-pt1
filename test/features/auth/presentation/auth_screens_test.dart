@@ -118,6 +118,60 @@ void main() {
       expect(find.text('Masuk ke Geges'), findsOneWidget);
       expect(find.text('PORTAL PELANGGAN'), findsNothing);
     });
+
+    testWidgets('unseen partner routes Partner Splash -> Partner Onboarding -> Login and persists flag', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(null));
+      final storage = _FakeOnboardingStorage(seen: false);
+
+      await tester.pumpWidget(_buildApp(flavor: AppFlavor.partner, authRepo: repo, onboarding: storage));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Antrean kursi selalu teratur'), findsOneWidget);
+      await tester.tap(find.text('Lanjut'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pembayaran tercatat otomatis'), findsOneWidget);
+
+      await tester.tap(find.text('Lanjut'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bagi giliran kapster lebih adil'), findsOneWidget);
+
+      await tester.tap(find.text('Masuk Akun Mitra'));
+      await tester.pumpAndSettle();
+
+      expect(storage.markedCount, 1);
+      expect(find.text('Masuk Akun Mitra'), findsOneWidget);
+      expect(find.text('PORTAL MITRA B2B'), findsNothing);
+    });
+
+    testWidgets('seen partner routes Partner Splash directly to Login', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(null));
+      final storage = _FakeOnboardingStorage(seen: true);
+
+      await tester.pumpWidget(_buildApp(flavor: AppFlavor.partner, authRepo: repo, onboarding: storage));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Masuk Akun Mitra'), findsOneWidget);
+      expect(find.byKey(const Key('auth_tab_register')), findsNothing);
+    });
+
+    test('onboardingStorageProvider uses distinct keys per flavor', () {
+      final customerContainer = ProviderContainer(
+        overrides: [appFlavorProvider.overrideWithValue(AppFlavor.customer)],
+      );
+      final partnerContainer = ProviderContainer(
+        overrides: [appFlavorProvider.overrideWithValue(AppFlavor.partner)],
+      );
+      addTearDown(customerContainer.dispose);
+      addTearDown(partnerContainer.dispose);
+
+      final custStorage = customerContainer.read(onboardingStorageProvider)
+          as SharedPreferencesOnboardingStorage;
+      final partStorage = partnerContainer.read(onboardingStorageProvider)
+          as SharedPreferencesOnboardingStorage;
+      expect(custStorage.key, 'seen_onboarding_v2');
+      expect(partStorage.key, 'seen_onboarding_partner_v1');
+      expect(custStorage.key, isNot(partStorage.key));
+    });
   });
 
   group('UnifiedAuthScreen', () {

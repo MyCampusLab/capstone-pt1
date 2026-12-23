@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -106,8 +107,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               // 1. Brand mark + GPS location header + controls
-              Row(
-                children: [
+              StaggeredReveal(
+                child: Row(
+                  children: [
                   const BrandLogoMark.customer(size: 36),
                   const SizedBox(width: 10),
                   Expanded(
@@ -219,7 +221,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                     ],
                   ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
 
@@ -248,14 +251,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
               // 3. Live perforated active ticket stub (Realtime)
               if (activeTicket != null) ...[
-                ActiveTicketBanner(
-                  ticket: activeTicket,
-                  now: now,
-                  onTap: () => unawaited(
-                    context.push(
-                      AppRoutes.bookingDetailPath(
-                        activeTicket.id,
-                        focusQr: activeTicket.canShowQrCheckIn,
+                StaggeredReveal(
+                  index: 1,
+                  child: ActiveTicketBanner(
+                    ticket: activeTicket,
+                    now: now,
+                    onTap: () => unawaited(
+                      context.push(
+                        AppRoutes.bookingDetailPath(
+                          activeTicket.id,
+                          focusQr: activeTicket.canShowQrCheckIn,
+                        ),
                       ),
                     ),
                   ),
@@ -293,36 +299,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Barbershop\ndi dekatmu',
-                          style: AppTypography.display.copyWith(height: 1.12),
-                        ),
-                      ),
-                    ),
-                    if (loadedShopsCount > 0) ...[
-                      const SizedBox(width: 12),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          '$loadedShopsCount lokasi',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.microBadge.copyWith(
-                            color: AppColors.primaryLight,
-                            fontFeatures: AppTypography.tabular,
-                            letterSpacing: 0.9,
+                StaggeredReveal(
+                  index: 2,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Barbershop\ndi dekatmu',
+                            style: AppTypography.display.copyWith(height: 1.12),
                           ),
                         ),
                       ),
+                      if (loadedShopsCount > 0) ...[
+                        const SizedBox(width: 12),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Text(
+                            '$loadedShopsCount lokasi',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.microBadge.copyWith(
+                              color: AppColors.primaryLight,
+                              fontFeatures: AppTypography.tabular,
+                              letterSpacing: 0.9,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 const Divider(height: 1, thickness: 1, color: AppColors.border),

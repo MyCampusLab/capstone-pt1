@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -67,7 +68,9 @@ class ActiveTicketBanner extends StatelessWidget {
       excludeSemantics: true,
       label:
           'Tiket aktif ${ticket.ticketNumber}, ${ticket.tenantName}, ${ticket.barberName} kursi ${ticket.chairNumber}, ${ticket.serviceName}, $timeSummary, $badgeLabel. $ctaLabel.',
-      child: Stack(
+      child: TactileScale(
+        enableHaptics: true,
+        child: Stack(
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -240,6 +243,7 @@ class ActiveTicketBanner extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -639,7 +639,7 @@ void main() {
   });
 
   group('Gelombang Desain 2 components', () {
-    testWidgets('OnboardingIllustration renders all 3 variants with distinct semantics', (tester) async {
+    testWidgets('OnboardingIllustration renders all 6 customer and partner variants with distinct semantics', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.dark(),
@@ -649,6 +649,9 @@ void main() {
                 Expanded(child: OnboardingIllustration(variant: OnboardingArtVariant.precisionQueue)),
                 Expanded(child: OnboardingIllustration(variant: OnboardingArtVariant.partnerNetwork)),
                 Expanded(child: OnboardingIllustration(variant: OnboardingArtVariant.smartDispatch)),
+                Expanded(child: OnboardingIllustration(variant: OnboardingArtVariant.partnerQueueBoard)),
+                Expanded(child: OnboardingIllustration(variant: OnboardingArtVariant.partnerCashierQris)),
+                Expanded(child: OnboardingIllustration(variant: OnboardingArtVariant.partnerChairStopwatch)),
               ],
             ),
           ),
@@ -665,6 +668,24 @@ void main() {
       expect(
         find.bySemanticsLabel(
           'Ilustrasi jaringan tiga mitra barbershop di Tegal dengan tiang cukur kuningan',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Ilustrasi konsol antrean tiga kursi mitra dengan indikator live hijau',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Ilustrasi meja kasir QRIS mitra dengan struk dan lencana verifikasi hijau',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'Ilustrasi stopwatch kapster oktagon titanium dan grafik beban kerja seimbang',
         ),
         findsOneWidget,
       );
