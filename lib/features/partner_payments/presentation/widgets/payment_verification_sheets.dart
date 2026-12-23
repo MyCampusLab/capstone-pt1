@@ -45,7 +45,7 @@ Future<void> showProofZoomDialog(
                         const SizedBox(height: 2),
                         Text(
                           formatRupiah(item.amount),
-                          style: AppTypography.tabularMetric.copyWith(
+                          style: AppTypography.monoMetric.copyWith(
                             color: AppColors.primaryLight,
                             fontSize: 15,
                           ),
@@ -129,7 +129,7 @@ Future<bool> showVerifyPaymentDialog(
                 const SizedBox(height: 2),
                 Text(
                   formatRupiah(item.amount),
-                  style: AppTypography.tabularMetric.copyWith(
+                  style: AppTypography.monoMetric.copyWith(
                     color: AppColors.success,
                     fontSize: 18,
                   ),

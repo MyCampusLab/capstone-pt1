@@ -362,5 +362,9 @@
   "profileMenuFavoriteBarbershops": "Favorite Barbershops",
   "profileSignOutTitle": "Sign Out?",
   "profileSignOutBody": "You will need to sign in again to track active queues and create new bookings.",
-  "profileSignOutAction": "Sign Out"
+  "profileSignOutAction": "Sign Out",
+  "profileSectionActivity": "Activity",
+  "profileSectionPreferences": "Preferences & Account",
+  "profileSectionAbout": "About & Help",
+  "profileEditHint": "Open Edit Profile"
 }

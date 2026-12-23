@@ -381,7 +381,7 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
       ),
       body: SafeArea(
         child: consoleAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = BarbermanConsoleFailure.fromError(error);
             return AppErrorView(
@@ -691,7 +691,7 @@ class _ShiftToggleCard extends StatelessWidget {
                     activeTrackColor: AppColors.success.withValues(alpha: 0.45),
                     activeThumbColor: AppColors.success,
                     title: Text(
-                      isOnDuty ? 'SHIFT AKTIF — SIAP MENCUKUR' : 'SEDANG OFF / ISTIRAHAT',
+                      isOnDuty ? 'SHIFT AKTIF — SIAP MENCUKUR' : 'Sedang Off / Istirahat',
                       style: AppTypography.body.copyWith(
                         color: statusColor,
                         fontWeight: FontWeight.w800,
@@ -907,7 +907,7 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
             children: [
               _TicketPill(ticketNumber: item.displayTicketNumber),
               const AppStatusBadge(
-                label: 'SEDANG DILAYANI',
+                label: 'Sedang Dilayani',
                 tone: AppBadgeTone.success,
                 showDot: true,
               ),
@@ -984,22 +984,22 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
             enableHaptics: true,
             child: ElevatedButton.icon(
               key: const Key('bc_finish_cut_btn'),
-            onPressed: isBusy ? null : onFinish,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: context.appOnAccent,
-              minimumSize: const Size(double.infinity, 56),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+              onPressed: isBusy ? null : onFinish,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: context.appOnAccent,
+                minimumSize: const Size(double.infinity, 56),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                ),
               ),
-            ),
-            icon: isFinishingThis
-                ? const AppLoadingIndicator.button()
-                : const Icon(Icons.check_circle_outline_rounded),
-            label: Text(
-              isFinishingThis ? 'MENYIMPAN...' : 'SELESAI POTONG',
-              style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.5),
-            ),
+              icon: isFinishingThis
+                  ? const AppLoadingIndicator.button()
+                  : const Icon(Icons.check_circle_outline_rounded),
+              label: Text(
+                isFinishingThis ? 'Menyimpan...' : 'Selesai Potong',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
           ),
         ],
@@ -1099,22 +1099,22 @@ class _NextGuestHeroCard extends StatelessWidget {
             enableHaptics: true,
             child: ElevatedButton.icon(
               key: const Key('bc_start_cut_btn'),
-            onPressed: canStart ? onStart : null,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.success,
-              foregroundColor: context.appOnAccent,
-              minimumSize: const Size(double.infinity, 56),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+              onPressed: canStart ? onStart : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.success,
+                foregroundColor: context.appOnAccent,
+                minimumSize: const Size(double.infinity, 56),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                ),
               ),
-            ),
-            icon: isStartingThis
-                ? const AppLoadingIndicator.button()
-                : const Icon(Icons.play_arrow_rounded),
-            label: Text(
-              isStartingThis ? 'MEMULAI...' : 'MULAI POTONG',
-              style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.5),
-            ),
+              icon: isStartingThis
+                  ? const AppLoadingIndicator.button()
+                  : const Icon(Icons.play_arrow_rounded),
+              label: Text(
+                isStartingThis ? 'Memulai...' : 'Mulai Potong',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -1241,7 +1241,7 @@ class _UpcomingQueueCard extends StatelessWidget {
             children: [
               _TicketPill(ticketNumber: item.displayTicketNumber),
               AppStatusBadge(
-                label: item.isOnHold ? 'DITUNDA' : 'CHECK-IN',
+                label: item.isOnHold ? 'Ditunda' : 'Check-In',
                 tone: item.isOnHold ? AppBadgeTone.warning : AppBadgeTone.success,
               ),
               _MetaChip(label: item.bookingTypeLabel),

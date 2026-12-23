@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -170,7 +171,7 @@ class _PaymentVerificationScreenState extends ConsumerState<PaymentVerificationS
       ),
       body: SafeArea(
         child: boardAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerPaymentFailure.fromError(error);
             final authBlocked = failure.isAuthBlocked || failure.code == 'invalid_tenant_id';
@@ -474,18 +475,27 @@ class _UnmatchedNotificationCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  formatRupiah(item.amount),
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primaryLight,
-                    fontFeatures: AppTypography.tabular,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    formatRupiah(item.amount),
+                    maxLines: 1,
+                    style: AppTypography.monoDisplay.copyWith(
+                      fontSize: 20,
+                      color: AppColors.primaryLight,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 8),
-              AppStatusBadge(label: item.appSource, tone: AppBadgeTone.info, compact: true),
+              Flexible(
+                child: AppStatusBadge(
+                  label: item.appSource,
+                  tone: AppBadgeTone.info,
+                  compact: true,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -657,26 +667,31 @@ class _ManualProofCard extends ConsumerWidget {
                 return Semantics(
                   button: true,
                   label: 'Perbesar foto bukti pembayaran tiket ${item.ticketNumber}',
-                  child: Material(
-                    key: Key('pv_proof_preview_${item.paymentId}'),
-                    color: Colors.transparent,
+                  child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppTheme.tileRadius),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(AppTheme.tileRadius),
-                      onTap: () => unawaited(
-                        showProofZoomDialog(context, imageUrl: url, item: item),
-                      ),
-                      child: Stack(
-                        children: [
-                          AppNetworkImage(
-                            url: url,
-                            width: double.infinity,
-                            height: 170,
-                            borderRadius: BorderRadius.circular(AppTheme.tileRadius),
+                    child: Stack(
+                      children: [
+                        AppNetworkImage(
+                          url: url,
+                          width: double.infinity,
+                          height: 170,
+                          borderRadius: BorderRadius.circular(AppTheme.tileRadius),
+                        ),
+                        Positioned.fill(
+                          child: Material(
+                            key: Key('pv_proof_preview_${item.paymentId}'),
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: () => unawaited(
+                                showProofZoomDialog(context, imageUrl: url, item: item),
+                              ),
+                            ),
                           ),
-                          Positioned(
-                            right: 8,
-                            bottom: 8,
+                        ),
+                        Positioned(
+                          right: 8,
+                          bottom: 8,
+                          child: IgnorePointer(
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
@@ -705,8 +720,8 @@ class _ManualProofCard extends ConsumerWidget {
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 );
@@ -724,18 +739,23 @@ class _ManualProofCard extends ConsumerWidget {
                     minimumSize: const Size(0, 48),
                   ),
                   onPressed: disableActions ? null : onReject,
-                  child: const Text('TOLAK'),
+                  child: const Text('Tolak'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: ElevatedButton(
-                  key: Key('pv_verify_manual_${item.paymentId}'),
-                  style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
-                  onPressed: disableActions ? null : onVerify,
-                  child: isBusy
-                      ? const AppLoadingIndicator.button(size: 20, strokeWidth: 2.2, color: AppColors.primaryLight)
-                      : const Text('VERIFIKASI'),
+                child: TactileScale(
+                  isPartner: true,
+                  enabled: !disableActions,
+                  enableHaptics: true,
+                  child: ElevatedButton(
+                    key: Key('pv_verify_manual_${item.paymentId}'),
+                    style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
+                    onPressed: disableActions ? null : onVerify,
+                    child: isBusy
+                        ? const AppLoadingIndicator.button(size: 20, strokeWidth: 2.2, color: AppColors.primaryLight)
+                        : const Text('Verifikasi'),
+                  ),
                 ),
               ),
             ],
@@ -795,10 +815,17 @@ class _AmountBreakdown extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            formatRupiah(item.amount),
-            style: AppTypography.tabularMetric.copyWith(
-              color: AppColors.primaryLight,
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                formatRupiah(item.amount),
+                maxLines: 1,
+                style: AppTypography.monoMetric.copyWith(
+                  color: AppColors.primaryLight,
+                ),
+              ),
             ),
           ),
         ],

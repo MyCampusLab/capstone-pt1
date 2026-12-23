@@ -840,4 +840,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profileSignOutAction => 'Keluar';
+
+  @override
+  String get profileSectionActivity => 'Aktivitas';
+
+  @override
+  String get profileSectionPreferences => 'Preferensi & Akun';
+
+  @override
+  String get profileSectionAbout => 'Tentang & Bantuan';
+
+  @override
+  String get profileEditHint => 'Buka Edit Profil';
 }

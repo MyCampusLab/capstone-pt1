@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -229,7 +230,7 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                   children: [
                     const Text('Review Pengajuan Mitra', style: AppTypography.sectionTitle),
                     AppStatusBadge(
-                      label: app.statusLabel.toUpperCase(),
+                      label: app.statusLabel,
                       tone: switch (app.status) {
                         'approved' => AppBadgeTone.success,
                         'rejected' => AppBadgeTone.danger,
@@ -346,20 +347,24 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                           minimumSize: const Size(120, 48),
                         ),
                         icon: const Icon(Icons.close_rounded, size: 18),
-                        label: const Text('TOLAK', style: TextStyle(fontWeight: FontWeight.w800)),
+                        label: const Text('Tolak', style: TextStyle(fontWeight: FontWeight.w700)),
                       ),
-                      ElevatedButton.icon(
-                        key: const Key('sa_approve_app_btn'),
-                        onPressed: () => unawaited(_approve()),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: context.appOnAccent,
-                          minimumSize: const Size(200, 48),
-                        ),
-                        icon: const Icon(Icons.verified_outlined, size: 18),
-                        label: const Text(
-                          'SETUJUI & AKTIFKAN',
-                          style: TextStyle(fontWeight: FontWeight.w800),
+                      TactileScale(
+                        isPartner: true,
+                        enableHaptics: true,
+                        child: ElevatedButton.icon(
+                          key: const Key('sa_approve_app_btn'),
+                          onPressed: () => unawaited(_approve()),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: context.appOnAccent,
+                            minimumSize: const Size(200, 48),
+                          ),
+                          icon: const Icon(Icons.verified_outlined, size: 18),
+                          label: const Text(
+                            'Setujui & Aktifkan',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
                         ),
                       ),
                     ],

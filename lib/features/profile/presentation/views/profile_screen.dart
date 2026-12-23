@@ -144,7 +144,7 @@ class ProfileScreen extends ConsumerWidget {
               enableHaptics: true,
               child: Semantics(
                 button: true,
-                hint: 'Buka Edit Profil',
+                hint: l10n?.profileEditHint ?? 'Buka Edit Profil',
                 child: AppCard(
                 highlighted: true,
                 onTap: () => unawaited(context.push(AppRoutes.editProfile)),
@@ -271,7 +271,7 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 20),
 
             // Group 1: Aktivitas
-            const _SectionLabel(text: 'Aktivitas'),
+            _SectionLabel(text: l10n?.profileSectionActivity ?? 'Aktivitas'),
             const SizedBox(height: 8),
             AppCard(
               padding: EdgeInsets.zero,
@@ -303,7 +303,7 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 18),
 
             // Group 2: Preferensi & Akun
-            const _SectionLabel(text: 'Preferensi & Akun'),
+            _SectionLabel(text: l10n?.profileSectionPreferences ?? 'Preferensi & Akun'),
             const SizedBox(height: 8),
             AppCard(
               padding: EdgeInsets.zero,
@@ -329,7 +329,7 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 18),
 
             // Group 3: Tentang & Bantuan
-            const _SectionLabel(text: 'Tentang & Bantuan'),
+            _SectionLabel(text: l10n?.profileSectionAbout ?? 'Tentang & Bantuan'),
             const SizedBox(height: 8),
             AppCard(
               padding: EdgeInsets.zero,

@@ -142,10 +142,9 @@ class _TenantKpiTile extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: AppTypography.sectionTitle.copyWith(
+              style: AppTypography.monoDisplay.copyWith(
                 color: accent,
                 fontSize: 22,
-                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -188,12 +187,12 @@ class _TenantCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               AppStatusBadge(
-                label: tenant.isActive ? 'AKTIF' : 'SUSPEND',
+                label: tenant.isActive ? 'Aktif' : 'Suspend',
                 tone: tenant.isActive ? AppBadgeTone.success : AppBadgeTone.danger,
                 showDot: true,
               ),
               AppStatusBadge(
-                label: tenant.isOpen ? 'BUKA' : 'TUTUP',
+                label: tenant.isOpen ? 'Buka' : 'Tutup',
                 tone: tenant.isOpen ? AppBadgeTone.primary : AppBadgeTone.warning,
               ),
               Container(

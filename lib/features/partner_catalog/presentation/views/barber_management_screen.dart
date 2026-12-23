@@ -228,7 +228,7 @@ class _BarberManagementScreenState extends ConsumerState<BarberManagementScreen>
           : null,
       body: SafeArea(
         child: boardAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerCatalogFailure.fromError(error);
             return AppErrorView(

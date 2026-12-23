@@ -335,7 +335,7 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
         ),
         body: SafeArea(
           child: consoleAsync.when(
-            loading: () => const Center(child: AppLoadingIndicator()),
+            loading: () => const AppListCardSkeleton(),
             error: (error, _) {
               final failure = SuperAdminFailure.fromError(error);
               return AppErrorView(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -248,28 +249,40 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
       backgroundColor: context.appBackground,
       appBar: AppBar(title: const Text('Akun Saya')),
       bottomNavigationBar: profile != null
-          ? SafeArea(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: BoxDecoration(
-                  color: context.appSurface,
-                  border: Border(top: BorderSide(color: context.appBorder)),
-                ),
-                child: ElevatedButton.icon(
-                  key: const Key('pa_save_btn'),
-                  onPressed: canEdit ? () => unawaited(_save(profile)) : null,
-                  style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
-                  icon: actionState.isSaving
-                      ? const AppLoadingIndicator.button()
-                      : const Icon(Icons.save_outlined, size: 18),
-                  label: Text(actionState.isSaving ? 'Menyimpan...' : 'Simpan Profil Akun'),
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.appSurface,
+                border: Border(top: BorderSide(color: context.appBorder)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                  child: TactileScale(
+                    isPartner: true,
+                    enabled: canEdit,
+                    enableHaptics: true,
+                    child: ElevatedButton.icon(
+                      key: const Key('pa_save_btn'),
+                      onPressed: canEdit ? () => unawaited(_save(profile)) : null,
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 48),
+                      ),
+                      icon: actionState.isSaving
+                          ? const AppLoadingIndicator.button()
+                          : const Icon(Icons.save_outlined, size: 18),
+                      label: Text(
+                        actionState.isSaving ? 'Menyimpan...' : 'Simpan Profil Akun',
+                      ),
+                    ),
+                  ),
                 ),
               ),
             )
           : null,
       body: SafeArea(
         child: profileAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerAccountFailure.fromError(error);
             return AppErrorView(

@@ -238,9 +238,9 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                     Expanded(
                       child: Text(
                         'Tinjau Refund ${item.ticketNumber}',
-                        style: AppTypography.sectionTitle.copyWith(
+                        style: AppTypography.monoMetric.copyWith(
+                          fontSize: 18,
                           color: AppColors.primaryLight,
-                          fontFeatures: AppTypography.tabular,
                         ),
                       ),
                     ),
@@ -524,8 +524,9 @@ class _AmountRow extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: AppTypography.body.copyWith(
+                fontFamily: AppTypography.monoFamily,
                 color: color ?? AppColors.textPrimary,
-                fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
                 fontFeatures: AppTypography.tabular,
               ),
             ),

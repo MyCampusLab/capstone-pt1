@@ -207,7 +207,7 @@ void main() {
     await tester.tap(find.byKey(const Key('mb_service_$_serviceCut')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('mb_next_btn')));
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('mb_smart_dispatch_card')), findsOneWidget);
     expect(find.text('Cadangan'), findsOneWidget);
@@ -216,7 +216,7 @@ void main() {
     await tester.tap(find.byKey(const Key('mb_barber_$_barberReserve')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('mb_next_btn')));
-    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
 
     await tester.drag(find.byType(ListView), const Offset(0, -550));
     await tester.pump();
@@ -282,9 +282,9 @@ void main() {
     await tester.tap(find.byKey(const Key('mb_service_$_serviceCut')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('mb_next_btn')));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('mb_next_btn')));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     await tester.drag(find.byType(ListView), const Offset(0, -450));
     await tester.pump();

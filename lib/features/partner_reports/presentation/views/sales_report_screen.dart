@@ -269,7 +269,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
           : null,
       body: SafeArea(
         child: reportAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerSalesReportFailure.fromError(error);
             return AppErrorView(
@@ -349,8 +349,8 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                               Text(
                                 dateLabel,
                                 textAlign: TextAlign.center,
-                                style: AppTypography.cardTitle.copyWith(
-                                  fontFeatures: AppTypography.tabular,
+                                style: AppTypography.monoMetric.copyWith(
+                                  fontSize: 15,
                                 ),
                               ),
                               if (data.canStepNext)
@@ -396,7 +396,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                             formatRupiah(s.netRevenue),
                             key: const Key('sr_net_revenue_text'),
                             maxLines: 1,
-                            style: AppTypography.tabularMetric.copyWith(
+                            style: AppTypography.monoDisplay.copyWith(
                               fontSize: 28,
                               color: s.netRevenue < 0
                                   ? AppColors.dangerText
@@ -605,9 +605,14 @@ class _MetricChip extends StatelessWidget {
           children: [
             Text(label, style: AppTypography.helper),
             const SizedBox(height: 2),
-            Text(
-              value,
-              style: AppTypography.cardTitle.copyWith(fontFeatures: AppTypography.tabular),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: AppTypography.monoMetric.copyWith(fontSize: 15),
+              ),
             ),
           ],
         ),
@@ -642,9 +647,9 @@ class _MetricLine extends StatelessWidget {
               child: Text(
                 value,
                 maxLines: 1,
-                style: AppTypography.cardTitle.copyWith(
+                style: AppTypography.monoMetric.copyWith(
+                  fontSize: 15,
                   color: valueColor ?? AppColors.textPrimary,
-                  fontFeatures: AppTypography.tabular,
                 ),
               ),
             ),
@@ -667,7 +672,7 @@ class _DailyRowTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   row.queueDate,
-                  style: AppTypography.cardTitle.copyWith(fontFeatures: AppTypography.tabular),
+                  style: AppTypography.monoMetric.copyWith(fontSize: 14),
                 ),
               ),
               const SizedBox(width: 8),
@@ -678,9 +683,9 @@ class _DailyRowTile extends StatelessWidget {
                   child: Text(
                     formatRupiah(row.netRevenue),
                     maxLines: 1,
-                    style: AppTypography.cardTitle.copyWith(
+                    style: AppTypography.monoMetric.copyWith(
+                      fontSize: 15,
                       color: row.netRevenue < 0 ? AppColors.dangerText : AppColors.primaryLight,
-                      fontFeatures: AppTypography.tabular,
                     ),
                   ),
                 ),
@@ -728,9 +733,9 @@ class _ExpenseRowTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   formatRupiah(expense.amount),
-                  style: AppTypography.cardTitle.copyWith(
+                  style: AppTypography.monoMetric.copyWith(
+                    fontSize: 15,
                     color: AppColors.dangerText,
-                    fontFeatures: AppTypography.tabular,
                   ),
                 ),
               ],

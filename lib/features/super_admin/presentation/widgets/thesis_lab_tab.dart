@@ -69,9 +69,9 @@ class ThesisLabTab extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           labAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: 48),
-              child: Center(child: AppLoadingIndicator()),
+            loading: () => const SizedBox(
+              height: 336,
+              child: AppListCardSkeleton(itemCount: 2),
             ),
             error: (error, _) => AppCard(
               child: AppErrorView(
@@ -235,7 +235,7 @@ class _ThesisLabContent extends StatelessWidget {
                   const Text('Latensi Booking API', style: AppTypography.cardTitle),
                   AppStatusBadge(
                     label: lat.sampleCount == 0
-                        ? 'BELUM ADA DATA'
+                        ? 'Belum Ada Data'
                         : (lat.meetsLatencyTarget ? 'P95 < 50 ms' : 'P95 >= 50 ms'),
                     tone: lat.sampleCount == 0
                         ? AppBadgeTone.info
@@ -293,7 +293,7 @@ class _ThesisLabContent extends StatelessWidget {
                   : const Icon(Icons.download_rounded, size: 18),
               label: Text(
                 isExportingCsv ? 'Menyiapkan...' : 'Ekspor CSV Bab 4',
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
             OutlinedButton.icon(
@@ -341,15 +341,19 @@ class _ThesisLabContent extends StatelessWidget {
                       Text(
                         'n=${ts.sampleCount} · MAE ${ts.maeMinutesRounded?.toStringAsFixed(1) ?? '--'}',
                         style: AppTypography.helper.copyWith(
+                          fontFamily: AppTypography.monoFamily,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                          fontFeatures: AppTypography.tabular,
                         ),
                       ),
                       Text(
                         'MAPE ${ts.mapePercentage?.toStringAsFixed(1) ?? '--'}%',
                         style: AppTypography.helper.copyWith(
+                          fontFamily: AppTypography.monoFamily,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.primaryLight,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+                          fontFeatures: AppTypography.tabular,
                         ),
                       ),
                     ],
@@ -454,10 +458,9 @@ class _LabMetricCard extends StatelessWidget {
             child: Text(
               value,
               maxLines: 1,
-              style: AppTypography.sectionTitle.copyWith(
+              style: AppTypography.monoMetric.copyWith(
                 color: accent,
                 fontSize: 18,
-                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -547,8 +550,10 @@ class _BarberWorkloadBar extends StatelessWidget {
             Text(
               '${item.totalMinutesWorked.toStringAsFixed(0)} mnt (${item.completedCuts}x)',
               style: AppTypography.helper.copyWith(
+                fontFamily: AppTypography.monoFamily,
+                fontWeight: FontWeight.w600,
                 color: AppColors.primaryLight,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                fontFeatures: AppTypography.tabular,
               ),
             ),
           ],
@@ -584,10 +589,9 @@ class _StatMini extends StatelessWidget {
         Text(label, style: AppTypography.helper),
         Text(
           value,
-          style: AppTypography.body.copyWith(
-            fontWeight: FontWeight.w700,
+          style: AppTypography.monoMetric.copyWith(
+            fontSize: 14,
             color: AppColors.textPrimary,
-            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],

@@ -835,4 +835,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileSignOutAction => 'Sign Out';
+
+  @override
+  String get profileSectionActivity => 'Activity';
+
+  @override
+  String get profileSectionPreferences => 'Preferences & Account';
+
+  @override
+  String get profileSectionAbout => 'About & Help';
+
+  @override
+  String get profileEditHint => 'Open Edit Profile';
 }

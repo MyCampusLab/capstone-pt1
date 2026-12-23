@@ -276,7 +276,7 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
       ),
       body: SafeArea(
         child: boardAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerQueueFailure.fromError(error);
             final authBlocked = failure.isAuthBlocked;
@@ -650,9 +650,9 @@ class _LiveQueueItemCard extends StatelessWidget {
                 ),
                 child: Text(
                   item.ticketNumber,
-                  style: AppTypography.cardTitle.copyWith(
+                  style: AppTypography.monoMetric.copyWith(
+                    fontSize: 15,
                     color: AppColors.primaryLight,
-                    fontFeatures: AppTypography.tabular,
                   ),
                 ),
               ),
@@ -925,6 +925,8 @@ class _TinyInfoPill extends StatelessWidget {
         child: Text(
           label,
           style: AppTypography.microBadge.copyWith(
+            fontFamily: tabular ? AppTypography.monoFamily : AppTypography.bodyFamily,
+            fontWeight: tabular ? FontWeight.w600 : FontWeight.w700,
             fontSize: 12,
             color: AppColors.textPrimary,
             fontFeatures: tabular ? AppTypography.tabular : null,

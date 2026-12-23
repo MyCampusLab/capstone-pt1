@@ -141,7 +141,7 @@ class _BarbershopGalleryScreenState extends ConsumerState<BarbershopGalleryScree
           : null,
       body: SafeArea(
         child: boardAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerStoreFailure.fromError(error);
             return AppErrorView(
@@ -295,27 +295,34 @@ class _GalleryGridTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: InkWell(
-                key: Key('bg_zoom_tap_${photo.id}'),
-                onTap: onTap,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    AppNetworkImage(
-                      url: photo.imageUrl,
-                      fallbackIcon: Icons.broken_image_outlined,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  AppNetworkImage(
+                    url: photo.imageUrl,
+                    fallbackIcon: Icons.broken_image_outlined,
+                  ),
+                  Positioned.fill(
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        key: Key('bg_zoom_tap_${photo.id}'),
+                        onTap: onTap,
+                      ),
                     ),
-                    Positioned(
-                      top: 8,
-                      left: 8,
+                  ),
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: IgnorePointer(
                       child: AppStatusBadge(
                         label: '#${photo.sortOrder}',
                         tone: AppBadgeTone.neutral,
                         compact: true,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             Padding(

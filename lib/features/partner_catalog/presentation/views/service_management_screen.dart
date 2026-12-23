@@ -195,7 +195,7 @@ class _ServiceManagementScreenState extends ConsumerState<ServiceManagementScree
           : null,
       body: SafeArea(
         child: boardAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerCatalogFailure.fromError(error);
             return AppErrorView(
@@ -396,7 +396,7 @@ class _ServiceCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         service.formattedPrice,
-                        style: AppTypography.tabularMetric.copyWith(color: AppColors.primaryLight),
+                        style: AppTypography.monoMetric.copyWith(color: AppColors.primaryLight),
                       ),
                     ],
                   ),

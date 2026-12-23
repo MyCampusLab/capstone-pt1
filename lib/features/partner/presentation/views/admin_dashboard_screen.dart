@@ -119,7 +119,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       backgroundColor: context.appBackground,
       body: SafeArea(
         child: summaryAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerDashboardFailure.fromError(error);
             final needsSignOut = failure.isAuthBlocked ||
@@ -656,12 +656,10 @@ class _KpiCell extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   '${entry.count}',
-                  style: TextStyle(
+                  style: AppTypography.monoDisplay.copyWith(
                     fontSize: 22,
-                    fontWeight: FontWeight.w800,
                     height: 1.05,
                     color: entry.count > 0 ? entry.color : AppColors.textMuted,
-                    fontFeatures: AppTypography.tabular,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -811,6 +809,8 @@ class _NextScheduleCard extends StatelessWidget {
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.helper.copyWith(
+                                          fontFamily: AppTypography.monoFamily,
+                                          fontWeight: FontWeight.w600,
                                           color: AppColors.textSecondary,
                                           fontFeatures: AppTypography.tabular,
                                         ),

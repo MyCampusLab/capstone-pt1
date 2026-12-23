@@ -120,7 +120,7 @@ class _ApplicationCard extends StatelessWidget {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              AppStatusBadge(label: item.statusLabel.toUpperCase(), tone: tone, showDot: true),
+              AppStatusBadge(label: item.statusLabel, tone: tone, showDot: true),
               Text(
                 item.packageLabel,
                 style: AppTypography.helper.copyWith(color: AppColors.primaryLight),

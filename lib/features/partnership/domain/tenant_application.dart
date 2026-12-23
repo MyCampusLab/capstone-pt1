@@ -24,10 +24,10 @@ enum TenantPackageCode {
 }
 
 enum TenantApplicationStatus {
-  pending('MENUNGGU TINJAUAN'),
-  approved('DISETUJUI'),
-  rejected('DITOLAK'),
-  cancelled('DIBATALKAN');
+  pending('Menunggu Tinjauan'),
+  approved('Disetujui'),
+  rejected('Ditolak'),
+  cancelled('Dibatalkan');
 
   const TenantApplicationStatus(this.label);
   final String label;
@@ -177,11 +177,11 @@ class PartnershipFailure implements Exception {
     return switch (rawCode.trim().toLowerCase()) {
       'unauthenticated' => const PartnershipFailure(
           code: 'unauthenticated',
-          message: 'Sesi Anda telah berakhir. Silakan masuk kembali.',
+          message: 'Sesi kamu telah berakhir. Silakan masuk kembali.',
         ),
       'account_suspended' => const PartnershipFailure(
           code: 'account_suspended',
-          message: 'Akun Anda sedang dinonaktifkan sementara.',
+          message: 'Akun kamu sedang dinonaktifkan sementara.',
         ),
       'invalid_kyc_doc_path' => const PartnershipFailure(
           code: 'invalid_kyc_doc_path',

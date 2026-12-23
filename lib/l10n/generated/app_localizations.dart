@@ -1651,6 +1651,30 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Keluar'**
   String get profileSignOutAction;
+
+  /// No description provided for @profileSectionActivity.
+  ///
+  /// In id, this message translates to:
+  /// **'Aktivitas'**
+  String get profileSectionActivity;
+
+  /// No description provided for @profileSectionPreferences.
+  ///
+  /// In id, this message translates to:
+  /// **'Preferensi & Akun'**
+  String get profileSectionPreferences;
+
+  /// No description provided for @profileSectionAbout.
+  ///
+  /// In id, this message translates to:
+  /// **'Tentang & Bantuan'**
+  String get profileSectionAbout;
+
+  /// No description provided for @profileEditHint.
+  ///
+  /// In id, this message translates to:
+  /// **'Buka Edit Profil'**
+  String get profileEditHint;
 }
 
 class _AppLocalizationsDelegate

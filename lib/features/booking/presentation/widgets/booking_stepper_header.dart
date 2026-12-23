@@ -25,11 +25,12 @@ class BookingStepperHeader extends StatelessWidget {
     final animDuration =
         reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
 
+    final isNarrow = MediaQuery.sizeOf(context).width < 360;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      padding: EdgeInsets.symmetric(horizontal: isNarrow ? 10 : 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        border: Border(bottom: BorderSide(color: context.appBorder)),
       ),
       child: Row(
         children: [
@@ -38,10 +39,10 @@ class BookingStepperHeader extends StatelessWidget {
               AnimatedContainer(
                 duration: animDuration,
                 curve: AppMotion.customerCurve,
-                width: 16,
+                width: isNarrow ? 10 : 16,
                 height: 2,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                color: i <= currentStep ? AppColors.primary : AppColors.border,
+                margin: EdgeInsets.symmetric(horizontal: isNarrow ? 2 : 4),
+                color: i <= currentStep ? AppColors.primary : context.appBorder,
               ),
             Flexible(
               child: _StepDot(
@@ -84,9 +85,9 @@ class _StepDot extends StatelessWidget {
     final reduceMotion = AppMotion.reduceMotion(context);
     final animDuration =
         reduceMotion ? Duration.zero : const Duration(milliseconds: 220);
-    final bg = (isActive || isCompleted) ? AppColors.primary : AppColors.surfaceElevated;
-    final fg = (isActive || isCompleted) ? AppColors.background : AppColors.textMuted;
-    final border = (isActive || isCompleted) ? AppColors.primary : AppColors.border;
+    final bg = (isActive || isCompleted) ? AppColors.primary : context.appSurfaceElevated;
+    final fg = (isActive || isCompleted) ? context.appOnAccent : AppColors.textMuted;
+    final border = (isActive || isCompleted) ? AppColors.primary : context.appBorder;
 
     final content = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),

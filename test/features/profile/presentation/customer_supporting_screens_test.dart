@@ -277,6 +277,9 @@ void main() {
     expect(container.read(appLocaleProvider)?.languageCode, 'en');
     verify(() => profileRepo.updatePreferredLocale(userId: 'cust-1', locale: 'en')).called(1);
     expect(find.text('Profile'), findsWidgets);
+    expect(find.text('Activity'), findsOneWidget);
+    expect(find.text('Preferences & Account'), findsOneWidget);
+    expect(find.text('About & Help'), findsOneWidget);
     expect(find.text('Queue History'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Queue'), findsOneWidget);

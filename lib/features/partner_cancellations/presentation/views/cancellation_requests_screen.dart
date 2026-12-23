@@ -145,7 +145,7 @@ class _CancellationRequestsScreenState extends ConsumerState<CancellationRequest
       ),
       body: SafeArea(
         child: boardAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerCancellationFailure.fromError(error);
             final authBlocked = failure.isAuthBlocked;
@@ -299,9 +299,9 @@ class _PendingCancellationCard extends StatelessWidget {
                   ),
                   child: Text(
                     item.ticketNumber,
-                    style: AppTypography.cardTitle.copyWith(
+                    style: AppTypography.monoMetric.copyWith(
+                      fontSize: 15,
                       color: AppColors.warning,
-                      fontFeatures: AppTypography.tabular,
                     ),
                   ),
                 ),
@@ -391,9 +391,9 @@ class _HistoryCancellationCard extends StatelessWidget {
             children: [
               Text(
                 item.ticketNumber,
-                style: AppTypography.cardTitle.copyWith(
+                style: AppTypography.monoMetric.copyWith(
+                  fontSize: 15,
                   color: AppColors.primaryLight,
-                  fontFeatures: AppTypography.tabular,
                 ),
               ),
               const SizedBox(width: 8),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -131,8 +132,9 @@ class _ManualBookingScreenState extends ConsumerState<ManualBookingScreen> {
         backgroundColor: context.appBackground,
         appBar: AppBar(title: const Text('Booking Manual (Walk-In)')),
         body: SafeArea(
+          bottom: false,
           child: contextAsync.when(
-            loading: () => const Center(child: AppLoadingIndicator()),
+            loading: () => const AppListCardSkeleton(),
             error: (error, _) {
               final failure = PartnerQueueFailure.fromError(error);
               final authBlocked = failure.isAuthBlocked;
@@ -223,45 +225,55 @@ class _ManualBookingScreenState extends ConsumerState<ManualBookingScreen> {
                       ),
                     ),
                   Expanded(
-                    child: switch (state.currentStep) {
-                      0 => _StepServices(
-                          services: bookingContext.services,
-                          selectedIds: state.selectedServiceIds,
-                          onToggle: controller.toggleService,
-                        ),
-                      1 => _StepBarbers(
-                          contextData: bookingContext,
-                          selectedServices: selectedServices,
-                          dateKey: state.selectedDateKey,
-                          isSmartDispatch: state.isSmartDispatch,
-                          selectedBarberId: state.selectedBarberId,
-                          availability: availability,
-                          onSelectSmartDispatch: controller.selectSmartDispatch,
-                          onSelectBarber: controller.selectBarber,
-                        ),
-                      _ => _StepScheduleAndPay(
-                          bookingContext: bookingContext,
-                          selectedServices: selectedServices,
-                          summary: summary,
-                          state: state,
-                          dateKeys: dateKeys,
-                          todayKey: dateKeys.first,
-                          nowUtc: nowUtc,
-                          availability: availability,
-                          availabilityFailed: availabilityFailed,
-                          availabilityLoading: availabilityLoading,
-                          nameController: _nameController,
-                          phoneController: _phoneController,
-                          notesController: _notesController,
-                          cashierName: cashierLabel,
-                          onSelectDate: controller.selectDate,
-                          onSelectSlot: controller.selectSlot,
-                          onNameChanged: controller.setCustomerName,
-                          onPhoneChanged: controller.setCustomerPhone,
-                          onNotesChanged: controller.setNotes,
-                          onPaymentMethodChanged: controller.setPaymentMethod,
-                        ),
-                    },
+                    child: AnimatedSwitcher(
+                      duration: AppMotion.reduceMotion(context)
+                          ? Duration.zero
+                          : AppMotion.partnerFade,
+                      switchInCurve: AppMotion.partnerCurve,
+                      switchOutCurve: AppMotion.partnerCurve,
+                      child: KeyedSubtree(
+                        key: ValueKey<int>(state.currentStep),
+                        child: switch (state.currentStep) {
+                          0 => _StepServices(
+                              services: bookingContext.services,
+                              selectedIds: state.selectedServiceIds,
+                              onToggle: controller.toggleService,
+                            ),
+                          1 => _StepBarbers(
+                              contextData: bookingContext,
+                              selectedServices: selectedServices,
+                              dateKey: state.selectedDateKey,
+                              isSmartDispatch: state.isSmartDispatch,
+                              selectedBarberId: state.selectedBarberId,
+                              availability: availability,
+                              onSelectSmartDispatch: controller.selectSmartDispatch,
+                              onSelectBarber: controller.selectBarber,
+                            ),
+                          _ => _StepScheduleAndPay(
+                              bookingContext: bookingContext,
+                              selectedServices: selectedServices,
+                              summary: summary,
+                              state: state,
+                              dateKeys: dateKeys,
+                              todayKey: dateKeys.first,
+                              nowUtc: nowUtc,
+                              availability: availability,
+                              availabilityFailed: availabilityFailed,
+                              availabilityLoading: availabilityLoading,
+                              nameController: _nameController,
+                              phoneController: _phoneController,
+                              notesController: _notesController,
+                              cashierName: cashierLabel,
+                              onSelectDate: controller.selectDate,
+                              onSelectSlot: controller.selectSlot,
+                              onNameChanged: controller.setCustomerName,
+                              onPhoneChanged: controller.setCustomerPhone,
+                              onNotesChanged: controller.setNotes,
+                              onPaymentMethodChanged: controller.setPaymentMethod,
+                            ),
+                        },
+                      ),
+                    ),
                   ),
                   _BottomActionBar(
                     step: state.currentStep,
@@ -409,11 +421,18 @@ class _ServiceTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              formatRupiah(service.price),
-              style: AppTypography.cardTitle.copyWith(
-                color: AppColors.primaryLight,
-                fontFeatures: AppTypography.tabular,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  formatRupiah(service.price),
+                  maxLines: 1,
+                  style: AppTypography.monoMetric.copyWith(
+                    fontSize: 15,
+                    color: AppColors.primaryLight,
+                  ),
+                ),
               ),
             ),
           ],
@@ -566,11 +585,18 @@ class _StepBarbers extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      formatRupiah(price),
-                      style: AppTypography.cardTitle.copyWith(
-                        color: AppColors.primaryLight,
-                        fontFeatures: AppTypography.tabular,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          formatRupiah(price),
+                          maxLines: 1,
+                          style: AppTypography.monoMetric.copyWith(
+                            fontSize: 15,
+                            color: AppColors.primaryLight,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -905,66 +931,71 @@ class _BottomActionBar extends StatelessWidget {
       _ => isSubmitting ? 'Membuat Tiket...' : 'Buat Tiket Walk-In',
     };
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: context.appSurface,
         border: Border(top: BorderSide(color: context.appBorder)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (selectedCount > 0)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '$selectedCount layanan · ${summary.formattedDuration}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.helper.copyWith(fontFeatures: AppTypography.tabular),
-                    ),
-                  ),
-                  Flexible(
-                    child: Text(
-                      summary.formattedPrice,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
-                      style: AppTypography.cardTitle.copyWith(
-                        color: AppColors.primaryLight,
-                        fontFeatures: AppTypography.tabular,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (selectedCount > 0)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '$selectedCount layanan · ${summary.formattedDuration}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.helper.copyWith(fontFeatures: AppTypography.tabular),
+                        ),
                       ),
+                      Flexible(
+                        child: Text(
+                          summary.formattedPrice,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.right,
+                          style: AppTypography.monoMetric.copyWith(
+                            fontSize: 15,
+                            color: AppColors.primaryLight,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              Row(
+                children: [
+                  if (step > 0) ...[
+                    OutlinedButton(
+                      key: const Key('mb_back_btn'),
+                      onPressed: isSubmitting ? null : onBack,
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(88, 48)),
+                      child: const Text('Kembali'),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: ElevatedButton(
+                      key: step == 2 ? const Key('mb_submit_btn') : const Key('mb_next_btn'),
+                      onPressed: isSubmitting ? null : onNext,
+                      style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
+                      child: Text(nextLabel),
                     ),
                   ),
                 ],
               ),
-            ),
-          Row(
-            children: [
-              if (step > 0) ...[
-                OutlinedButton(
-                  key: const Key('mb_back_btn'),
-                  onPressed: isSubmitting ? null : onBack,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size(88, 48)),
-                  child: const Text('Kembali'),
-                ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: ElevatedButton(
-                  key: step == 2 ? const Key('mb_submit_btn') : const Key('mb_next_btn'),
-                  onPressed: isSubmitting ? null : onNext,
-                  style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
-                  child: Text(nextLabel),
-                ),
-              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

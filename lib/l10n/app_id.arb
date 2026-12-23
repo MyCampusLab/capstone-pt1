@@ -362,5 +362,9 @@
   "profileMenuFavoriteBarbershops": "Barbershop Favorit",
   "profileSignOutTitle": "Keluar dari Akun?",
   "profileSignOutBody": "Kamu perlu masuk kembali untuk memantau antrean aktif dan membuat booking baru.",
-  "profileSignOutAction": "Keluar"
+  "profileSignOutAction": "Keluar",
+  "profileSectionActivity": "Aktivitas",
+  "profileSectionPreferences": "Preferensi & Akun",
+  "profileSectionAbout": "Tentang & Bantuan",
+  "profileEditHint": "Buka Edit Profil"
 }

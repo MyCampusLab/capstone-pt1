@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/motion/app_motion.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -578,24 +579,34 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
         ],
       ),
       bottomNavigationBar: settings != null
-          ? SafeArea(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: BoxDecoration(
-                  color: context.appSurface,
-                  border: Border(top: BorderSide(color: context.appBorder)),
-                ),
-                child: ElevatedButton.icon(
-                  key: const Key('bs_save_btn'),
-                  onPressed: canEdit ? () => unawaited(_save(settings)) : null,
-                  style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
-                  icon: actionState.isBusyFor('save_settings')
-                      ? const AppLoadingIndicator.button()
-                      : const Icon(Icons.save_outlined, size: 18),
-                  label: Text(
-                    actionState.isBusyFor('save_settings')
-                        ? 'Menyimpan...'
-                        : 'Simpan Profil Toko',
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.appSurface,
+                border: Border(top: BorderSide(color: context.appBorder)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+                  child: TactileScale(
+                    isPartner: true,
+                    enabled: canEdit,
+                    enableHaptics: true,
+                    child: ElevatedButton.icon(
+                      key: const Key('bs_save_btn'),
+                      onPressed: canEdit ? () => unawaited(_save(settings)) : null,
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 48),
+                      ),
+                      icon: actionState.isBusyFor('save_settings')
+                          ? const AppLoadingIndicator.button()
+                          : const Icon(Icons.save_outlined, size: 18),
+                      label: Text(
+                        actionState.isBusyFor('save_settings')
+                            ? 'Menyimpan...'
+                            : 'Simpan Profil Toko',
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -603,7 +614,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
           : null,
       body: SafeArea(
         child: settingsAsync.when(
-          loading: () => const Center(child: AppLoadingIndicator()),
+          loading: () => const AppListCardSkeleton(),
           error: (error, _) {
             final failure = PartnerStoreFailure.fromError(error);
             return AppErrorView(
