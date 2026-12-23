@@ -15,8 +15,6 @@ import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 import 'package:geges_smartbarber/features/payment/presentation/providers/payment_providers.dart';
 import 'package:go_router/go_router.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class AccountManagementScreen extends ConsumerStatefulWidget {
   const AccountManagementScreen({super.key});
 
@@ -195,7 +193,7 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
             ElevatedButton(
               key: const Key('pa_confirm_signout_btn'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: _errorSnackBg,
+                backgroundColor: AppColors.dangerSolid,
                 foregroundColor: AppColors.textPrimary,
                 minimumSize: const Size(0, 48),
               ),
@@ -223,7 +221,7 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
         if (!_isModalOpen) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(err), backgroundColor: _errorSnackBg));
+            ..showSnackBar(SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid));
         }
         ref.read(partnerAccountActionProvider.notifier).clearMessages();
         return;
@@ -234,7 +232,7 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text(info), backgroundColor: AppColors.surfaceElevated),
+              SnackBar(content: Text(info), backgroundColor: context.appSurfaceElevated),
             );
         }
         ref.read(partnerAccountActionProvider.notifier).clearMessages();
@@ -246,15 +244,15 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
     final canEdit = profile != null && !actionState.isSaving && !_isPickingMedia;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(title: const Text('Akun Saya')),
       bottomNavigationBar: profile != null
           ? SafeArea(
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(top: BorderSide(color: AppColors.border)),
+                decoration: BoxDecoration(
+                  color: context.appSurface,
+                  border: Border(top: BorderSide(color: context.appBorder)),
                 ),
                 child: ElevatedButton.icon(
                   key: const Key('pa_save_btn'),
@@ -325,7 +323,7 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
                       padding: const EdgeInsets.all(12),
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: _errorSnackBg,
+                        color: AppColors.dangerSolid,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -373,9 +371,9 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
                                       _pickedAvatar!.bytes,
                                       key: const Key('pa_picked_avatar_preview'),
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const ColoredBox(
-                                        color: AppColors.surfaceElevated,
-                                        child: Icon(Icons.broken_image_outlined),
+                                      errorBuilder: (_, __, ___) => ColoredBox(
+                                        color: context.appSurfaceElevated,
+                                        child: const Icon(Icons.broken_image_outlined),
                                       ),
                                     )
                                   : AppNetworkImage(
@@ -499,7 +497,7 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
                             onTap: () => unawaited(context.push(AppRoutes.changePassword)),
                           ),
                         ),
-                        const Divider(color: AppColors.border, height: 16),
+                        Divider(color: context.appBorder, height: 16),
                         OutlinedButton.icon(
                           key: const Key('pa_signout_btn'),
                           onPressed: actionState.isSaving ? null : () => unawaited(_confirmSignOut()),

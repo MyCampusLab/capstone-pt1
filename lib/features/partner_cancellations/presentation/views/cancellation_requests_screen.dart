@@ -11,8 +11,6 @@ import 'package:geges_smartbarber/features/partner_cancellations/domain/partner_
 import 'package:geges_smartbarber/features/partner_cancellations/presentation/providers/partner_cancellation_providers.dart';
 import 'package:geges_smartbarber/features/partner_cancellations/presentation/widgets/cancellation_detail_sheets.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class CancellationRequestsScreen extends ConsumerStatefulWidget {
   const CancellationRequestsScreen({super.key});
 
@@ -67,7 +65,7 @@ class _CancellationRequestsScreenState extends ConsumerState<CancellationRequest
         ..showSnackBar(
           const SnackBar(
             content: Text('Gagal memuat foto bukti refund. Silakan coba lagi.'),
-            backgroundColor: _errorSnackBg,
+            backgroundColor: AppColors.dangerSolid,
           ),
         );
       return;
@@ -89,7 +87,7 @@ class _CancellationRequestsScreenState extends ConsumerState<CancellationRequest
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                SnackBar(content: Text(err), backgroundColor: _errorSnackBg),
+                SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid),
               );
           }
           ref.read(partnerCancellationActionProvider.notifier).clearMessages();
@@ -100,7 +98,7 @@ class _CancellationRequestsScreenState extends ConsumerState<CancellationRequest
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text(info), backgroundColor: AppColors.surfaceElevated),
+              SnackBar(content: Text(info), backgroundColor: context.appSurfaceElevated),
             );
           ref.read(partnerCancellationActionProvider.notifier).clearMessages();
         }
@@ -113,7 +111,7 @@ class _CancellationRequestsScreenState extends ConsumerState<CancellationRequest
     final isConnected = board?.isRealtimeConnected ?? false;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text('Request Batal'),
         actions: [

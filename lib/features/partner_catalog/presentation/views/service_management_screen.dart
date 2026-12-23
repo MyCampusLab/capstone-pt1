@@ -10,8 +10,6 @@ import 'package:geges_smartbarber/features/partner_catalog/domain/partner_catalo
 import 'package:geges_smartbarber/features/partner_catalog/presentation/providers/partner_catalog_providers.dart';
 import 'package:geges_smartbarber/features/partner_catalog/presentation/widgets/service_editor_sheet.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class ServiceManagementScreen extends ConsumerStatefulWidget {
   const ServiceManagementScreen({super.key});
 
@@ -79,7 +77,7 @@ class _ServiceManagementScreenState extends ConsumerState<ServiceManagementScree
           ElevatedButton(
             key: const Key('sm_confirm_archive_btn'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _errorSnackBg,
+              backgroundColor: AppColors.dangerSolid,
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(0, 48),
             ),
@@ -117,7 +115,7 @@ class _ServiceManagementScreenState extends ConsumerState<ServiceManagementScree
           if (!_isSheetOpen) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(err), backgroundColor: _errorSnackBg));
+              ..showSnackBar(SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid));
           }
           ref.read(partnerCatalogActionProvider.notifier).clearMessages();
           return;
@@ -127,7 +125,7 @@ class _ServiceManagementScreenState extends ConsumerState<ServiceManagementScree
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text(info), backgroundColor: AppColors.surfaceElevated),
+              SnackBar(content: Text(info), backgroundColor: context.appSurfaceElevated),
             );
           ref.read(partnerCatalogActionProvider.notifier).clearMessages();
         }
@@ -149,7 +147,7 @@ class _ServiceManagementScreenState extends ConsumerState<ServiceManagementScree
         : null;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text('Layanan'),
         actions: [
@@ -184,9 +182,9 @@ class _ServiceManagementScreenState extends ConsumerState<ServiceManagementScree
           ? FloatingActionButton.extended(
               key: const Key('sm_add_service_btn'),
               backgroundColor:
-                  actionState.isAnyBusy ? AppColors.surfaceElevated : AppColors.primary,
+                  actionState.isAnyBusy ? context.appSurfaceElevated : AppColors.primary,
               foregroundColor:
-                  actionState.isAnyBusy ? AppColors.textMuted : AppColors.background,
+                  actionState.isAnyBusy ? AppColors.textMuted : context.appOnAccent,
               onPressed: actionState.isAnyBusy
                   ? null
                   : () => unawaited(_openFormSheet(board, tenantId)),
@@ -468,7 +466,7 @@ class _ServiceCard extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFF87171),
                       side: BorderSide(
-                        color: canArchive ? const Color(0xFFF87171) : AppColors.border,
+                        color: canArchive ? const Color(0xFFF87171) : context.appBorder,
                       ),
                       minimumSize: const Size(0, 48),
                     ),
@@ -487,7 +485,7 @@ class _ServiceCard extends StatelessWidget {
                     onPressed: canMutate && !isBusy ? onRestore : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.success,
-                      foregroundColor: AppColors.background,
+                      foregroundColor: context.appOnAccent,
                       minimumSize: const Size(0, 48),
                     ),
                     icon: isBusy

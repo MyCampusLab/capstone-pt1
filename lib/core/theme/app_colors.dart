@@ -36,3 +36,14 @@ class AppColors {
   static const Color activeTicketBg = Color(0xFF1E1913);
   static const Color splashBackground = Color(0xFF0B0A09);
 }
+
+extension AppSurfaceColors on BuildContext {
+  Color get appBackground => Theme.of(this).scaffoldBackgroundColor;
+  Color get appSurface => Theme.of(this).colorScheme.surface;
+  Color get appSurfaceElevated => Theme.of(this).colorScheme.surfaceContainerHighest;
+  Color get appBorder => Theme.of(this).colorScheme.outline;
+  Color get appControlBorder => Theme.of(this).colorScheme.outlineVariant;
+  Color get appOnAccent => Theme.of(this).colorScheme.onPrimary;
+  Color get appHighlightSurface =>
+      Color.alphaBlend(AppColors.primary.withValues(alpha: 0.08), appSurface);
+}

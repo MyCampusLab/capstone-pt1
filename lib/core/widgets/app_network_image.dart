@@ -41,7 +41,7 @@ class AppNetworkImage extends StatelessWidget {
     final memHeight = (safeHeight != null && safeHeight > 0) ? (safeHeight * dpr).round() : null;
 
     Widget defaultFallback() => ColoredBox(
-          color: AppColors.surfaceElevated,
+          color: context.appSurfaceElevated,
           child: SizedBox(
             width: safeWidth,
             height: safeHeight,

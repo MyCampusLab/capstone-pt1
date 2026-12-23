@@ -5,8 +5,6 @@ import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
 
-const Color _dangerConfirmBg = Color(0xFFB91C1C);
-
 Future<void> showPartnerSignOutDialog(BuildContext context, WidgetRef ref) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -26,7 +24,7 @@ Future<void> showPartnerSignOutDialog(BuildContext context, WidgetRef ref) async
           key: const Key('partner_logout_confirm_btn'),
           onPressed: () => Navigator.of(dialogContext).pop(true),
           style: ElevatedButton.styleFrom(
-            backgroundColor: _dangerConfirmBg,
+            backgroundColor: AppColors.dangerSolid,
             foregroundColor: AppColors.textPrimary,
             minimumSize: const Size(0, 48),
           ),

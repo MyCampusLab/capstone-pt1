@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
@@ -13,10 +14,6 @@ import 'package:geges_smartbarber/features/partner/presentation/views/partner_ro
 import 'package:geges_smartbarber/features/partner_barberman/domain/barberman_console_models.dart';
 import 'package:geges_smartbarber/features/partner_barberman/presentation/providers/barberman_console_providers.dart';
 import 'package:go_router/go_router.dart';
-
-const Color _errorSnackBg = Color(0xFFB91C1C);
-const Color _infoAccentFg = Color(0xFF60A5FA);
-const Color _dangerAccentFg = Color(0xFFF87171);
 
 class BarbermanChairConsoleScreen extends ConsumerStatefulWidget {
   const BarbermanChairConsoleScreen({super.key});
@@ -133,7 +130,7 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: isError ? _errorSnackBg : AppColors.surfaceElevated,
+          backgroundColor: isError ? AppColors.dangerSolid : context.appSurfaceElevated,
         ),
       );
   }
@@ -211,7 +208,7 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.background,
+                  foregroundColor: dialogContext.appOnAccent,
                   minimumSize: const Size(0, 48),
                 ),
                 child: const Text('Ya, Selesai'),
@@ -251,7 +248,7 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.warning,
-                foregroundColor: AppColors.background,
+                foregroundColor: dialogContext.appOnAccent,
                 minimumSize: const Size(0, 48),
               ),
               child: const Text('Tunda'),
@@ -340,13 +337,21 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
     final avatarUrl = console?.barber.avatarUrl;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
-        title: Text(
-          appBarName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.sectionTitle,
+        title: Row(
+          children: [
+            const BrandLogoMark.partner(size: 28),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                appBarName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.sectionTitle,
+              ),
+            ),
+          ],
         ),
         actions: [
           IconButton(
@@ -402,6 +407,8 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
             final waitingCheckIn = live.waitingCheckInQueue;
 
             return RefreshIndicator(
+              color: AppColors.primary,
+              backgroundColor: context.appSurfaceElevated,
               onRefresh: () => _onRefresh(live),
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -412,7 +419,7 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
                     const SizedBox(height: 12),
                     const _InlineBanner(
                       key: Key('bc_tenant_inactive_banner'),
-                      backgroundColor: _errorSnackBg,
+                      backgroundColor: AppColors.dangerSolid,
                       icon: Icons.block_rounded,
                       text: 'Toko sedang dinonaktifkan sementara oleh pengelola platform.',
                     ),
@@ -420,7 +427,7 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
                     const SizedBox(height: 12),
                     const _InlineBanner(
                       key: Key('bc_barber_inactive_banner'),
-                      backgroundColor: _errorSnackBg,
+                      backgroundColor: AppColors.dangerSolid,
                       icon: Icons.person_off_outlined,
                       text: 'Kursi Anda sedang dinonaktifkan oleh Pemilik Toko.',
                     ),
@@ -540,12 +547,12 @@ class _ChairHeaderStrip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
             color: AppColors.primary,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
             console.barber.chairLabel,
-            style: const TextStyle(
-              color: AppColors.background,
+            style: TextStyle(
+              color: context.appOnAccent,
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.4,
@@ -633,57 +640,81 @@ class _ShiftToggleCard extends StatelessWidget {
     final isOnDuty = console.barber.isOnDuty;
     final locked = console.isShiftLockActive;
     final canSwitch = console.canOperate && !isBusy && !locked;
-    final statusColor = isOnDuty ? AppColors.success : _dangerAccentFg;
+    final statusColor = isOnDuty ? AppColors.success : AppColors.dangerText;
+    final radius = BorderRadius.circular(AppTheme.bannerRadius);
 
-    return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return Container(
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        borderRadius: radius,
+        border: Border.all(color: context.appBorder),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          Material(
-            type: MaterialType.transparency,
-            child: SwitchListTile.adaptive(
-              key: const Key('bc_shift_switch'),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-              activeTrackColor: AppColors.success.withValues(alpha: 0.45),
-              activeThumbColor: AppColors.success,
-              title: Text(
-                isOnDuty ? 'SHIFT AKTIF — SIAP MENCUKUR' : 'SEDANG OFF / ISTIRAHAT',
-                style: AppTypography.body.copyWith(
-                  color: statusColor,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
-                ),
-              ),
-              subtitle: Text(
-                isOnDuty
-                    ? 'Kursi terbuka untuk antrean berikutnya.'
-                    : 'Aktifkan kembali shift untuk mulai mencukur.',
-                style: AppTypography.helper,
-              ),
-              value: isOnDuty,
-              onChanged: canSwitch ? onChanged : null,
-            ),
-          ),
-          if (locked)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-              child: Row(
-                children: [
-                  const Icon(Icons.lock_outline_rounded, size: 14, color: AppColors.primary),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      'Shift terkunci saat sedang melayani pelanggan. Selesaikan layanan terlebih dahulu.',
-                      style: AppTypography.helper.copyWith(
-                        color: AppColors.primaryLight,
-                        fontSize: 11,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(7, 4, 4, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Material(
+                  type: MaterialType.transparency,
+                  child: SwitchListTile.adaptive(
+                    key: const Key('bc_shift_switch'),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                    activeTrackColor: AppColors.success.withValues(alpha: 0.45),
+                    activeThumbColor: AppColors.success,
+                    title: Text(
+                      isOnDuty ? 'SHIFT AKTIF — SIAP MENCUKUR' : 'SEDANG OFF / ISTIRAHAT',
+                      style: AppTypography.body.copyWith(
+                        color: statusColor,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
                       ),
                     ),
+                    subtitle: Text(
+                      isOnDuty
+                          ? 'Kursi terbuka untuk antrean berikutnya.'
+                          : 'Aktifkan kembali shift untuk mulai mencukur.',
+                      style: AppTypography.helper,
+                    ),
+                    value: isOnDuty,
+                    onChanged: canSwitch ? onChanged : null,
                   ),
-                ],
-              ),
+                ),
+                if (locked)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.lock_outline_rounded,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Shift terkunci saat sedang melayani pelanggan. Selesaikan layanan terlebih dahulu.',
+                            style: AppTypography.helper.copyWith(
+                              color: AppColors.primaryLight,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
             ),
+          ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 3,
+            child: ColoredBox(color: statusColor),
+          ),
         ],
       ),
     );
@@ -697,38 +728,47 @@ class _TodayKpiStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _KpiTile(
-            key: const Key('bc_kpi_completed'),
-            label: 'Selesai',
-            value: '${summary.completedToday}',
-            accent: AppColors.success,
-          ),
+    final dividerColor = context.appBorder;
+    return Container(
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
+        border: Border.all(color: dividerColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Table(
+        defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+        border: TableBorder.symmetric(
+          inside: BorderSide(color: dividerColor),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _KpiTile(
-            key: const Key('bc_kpi_queue'),
-            label: 'Antrean Saya',
-            value: '${summary.actionableQueueCount}',
-            accent: AppColors.primary,
-            caption: summary.waitingCheckInCount > 0
-                ? '+${summary.waitingCheckInCount} blm check-in'
-                : null,
+        children: [
+          TableRow(
+            children: [
+              _KpiTile(
+                key: const Key('bc_kpi_completed'),
+                label: 'Selesai',
+                value: '${summary.completedToday}',
+                accent: AppColors.success,
+              ),
+              _KpiTile(
+                key: const Key('bc_kpi_queue'),
+                label: 'Antrean Saya',
+                value: '${summary.actionableQueueCount}',
+                accent: AppColors.primary,
+                caption: summary.waitingCheckInCount > 0
+                    ? '+${summary.waitingCheckInCount} blm check-in'
+                    : null,
+              ),
+              _KpiTile(
+                key: const Key('bc_kpi_avg_duration'),
+                label: 'Rata Durasi',
+                value: summary.avgDurationLabel,
+                accent: AppColors.infoText,
+              ),
+            ],
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _KpiTile(
-            key: const Key('bc_kpi_avg_duration'),
-            label: 'Rata Durasi',
-            value: summary.avgDurationLabel,
-            accent: _infoAccentFg,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -749,11 +789,11 @@ class _KpiTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-      radius: 14,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -782,10 +822,10 @@ class _KpiTile extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               caption!,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: AppTypography.helper.copyWith(fontSize: 10),
+              style: AppTypography.helper.copyWith(fontSize: 11),
             ),
           ],
         ],
@@ -859,9 +899,9 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.surfaceElevated,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
+              color: context.appBackground,
+              borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+              border: Border.all(color: context.appBorder),
             ),
             child: Column(
               children: [
@@ -872,7 +912,7 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
                     key: const Key('bc_stopwatch_text'),
                     style: const TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 36,
+                      fontSize: 38,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1.2,
                       fontFeatures: [FontFeature.tabularFigures()],
@@ -893,8 +933,8 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     key: const Key('bc_progress_bar'),
                     value: clampedProgress,
-                    minHeight: 8,
-                    backgroundColor: AppColors.background,
+                    minHeight: 6,
+                    backgroundColor: context.appSurfaceElevated,
                     valueColor: AlwaysStoppedAnimation<Color>(barColor),
                   ),
                 ),
@@ -904,7 +944,7 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
                     overrunNote,
                     key: const Key('bc_overrun_note'),
                     style: AppTypography.helper.copyWith(
-                      color: ratio > 1.2 ? _dangerAccentFg : AppColors.warning,
+                      color: ratio > 1.2 ? AppColors.dangerText : AppColors.warning,
                       fontWeight: FontWeight.w700,
                       fontSize: 11,
                     ),
@@ -919,9 +959,11 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
             onPressed: isBusy ? null : onFinish,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.background,
+              foregroundColor: context.appOnAccent,
               minimumSize: const Size(double.infinity, 56),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+              ),
             ),
             icon: isFinishingThis
                 ? const SizedBox(
@@ -1019,7 +1061,7 @@ class _NextGuestHeroCard extends StatelessWidget {
             Text(
               'Aktifkan shift Anda terlebih dahulu untuk memulai layanan atau memanggil tamu.',
               style: AppTypography.helper.copyWith(
-                color: _dangerAccentFg,
+                color: AppColors.dangerText,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1030,9 +1072,11 @@ class _NextGuestHeroCard extends StatelessWidget {
             onPressed: canStart ? onStart : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.success,
-              foregroundColor: AppColors.background,
+              foregroundColor: context.appOnAccent,
               minimumSize: const Size(double.infinity, 56),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+              ),
             ),
             icon: isStartingThis
                 ? const SizedBox(
@@ -1099,7 +1143,6 @@ class _EmptyChairHeroCard extends StatelessWidget {
 
     return AppCard(
       key: const Key('bc_hero_empty'),
-      highlighted: true,
       child: Column(
         children: [
           const Icon(Icons.chair_outlined, size: 40, color: AppColors.primary),
@@ -1244,7 +1287,7 @@ class _UpcomingQueueCard extends StatelessWidget {
                     onPressed: isBusy ? null : onStart,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.success,
-                      foregroundColor: AppColors.background,
+                      foregroundColor: context.appOnAccent,
                       minimumSize: const Size(0, 48),
                     ),
                     icon: isStartingThis
@@ -1351,9 +1394,9 @@ class _TicketPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
+        color: context.appSurfaceElevated,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: context.appBorder),
       ),
       child: Text(
         ticketNumber,
@@ -1378,9 +1421,9 @@ class _MetaChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.border),
+        color: context.appBackground,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: context.appBorder),
       ),
       child: Text(
         label,

@@ -56,7 +56,7 @@ class AdminQueueCard extends StatelessWidget {
                 child: Text(
                   ticketNumber,
                   style: AppTypography.tabularMetric.copyWith(
-                    color: AppColors.background,
+                    color: context.appOnAccent,
                     fontSize: 13,
                   ),
                 ),

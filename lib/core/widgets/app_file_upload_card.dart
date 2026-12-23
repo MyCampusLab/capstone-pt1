@@ -26,10 +26,10 @@ class AppFileUploadCard extends StatelessWidget {
     final hasFile = fileName != null && fileName!.trim().isNotEmpty;
     final borderColor = hasFile
         ? AppColors.success.withValues(alpha: 0.6)
-        : (isLocked ? AppColors.border : AppColors.primary.withValues(alpha: 0.5));
+        : (isLocked ? context.appBorder : AppColors.primary.withValues(alpha: 0.5));
 
     return Material(
-      color: AppColors.surface,
+      color: context.appSurface,
       borderRadius: BorderRadius.circular(AppTheme.controlRadius),
       child: InkWell(
         onTap: isLocked ? null : onTap,
@@ -49,7 +49,7 @@ class AppFileUploadCard extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
+                      color: context.appSurfaceElevated,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
@@ -85,7 +85,7 @@ class AppFileUploadCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: uploadProgress!.clamp(0.0, 1.0),
                     minHeight: 6,
-                    backgroundColor: AppColors.surfaceElevated,
+                    backgroundColor: context.appSurfaceElevated,
                     valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
                   ),
                 ),

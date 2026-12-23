@@ -13,8 +13,6 @@ import 'package:geges_smartbarber/features/partner_catalog/presentation/provider
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 import 'package:geges_smartbarber/features/payment/presentation/providers/payment_providers.dart';
 
-const Color _dangerBg = Color(0xFFB91C1C);
-
 Future<void> showBarberFormSheet(
   BuildContext context, {
   required String tenantId,
@@ -26,7 +24,7 @@ Future<void> showBarberFormSheet(
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -297,7 +295,7 @@ class _BarberFormSheetBodyState extends ConsumerState<_BarberFormSheetBody> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -332,9 +330,9 @@ class _BarberFormSheetBodyState extends ConsumerState<_BarberFormSheetBody> {
                               width: 96,
                               height: 96,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const ColoredBox(
-                                color: AppColors.surfaceElevated,
-                                child: Icon(
+                              errorBuilder: (_, __, ___) => ColoredBox(
+                                color: context.appSurfaceElevated,
+                                child: const Icon(
                                   Icons.broken_image_outlined,
                                   color: AppColors.textMuted,
                                   size: 32,
@@ -623,7 +621,7 @@ class _BarberFormSheetBodyState extends ConsumerState<_BarberFormSheetBody> {
                     key: const Key('bm_inline_error_banner'),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _dangerBg,
+                      color: AppColors.dangerSolid,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -670,7 +668,7 @@ Future<void> showBarberScheduleSheet(
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -805,7 +803,7 @@ class _BarberScheduleSheetBodyState extends ConsumerState<_BarberScheduleSheetBo
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -882,9 +880,9 @@ class _BarberScheduleSheetBodyState extends ConsumerState<_BarberScheduleSheetBo
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceElevated,
+                            color: context.appSurfaceElevated,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.border),
+                            border: Border.all(color: context.appBorder),
                           ),
                           child: Row(
                             children: [
@@ -940,7 +938,7 @@ class _BarberScheduleSheetBodyState extends ConsumerState<_BarberScheduleSheetBo
                     key: const Key('bm_schedule_error_banner'),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _dangerBg,
+                      color: AppColors.dangerSolid,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -982,7 +980,7 @@ Future<void> showBarberPricesSheet(
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1084,7 +1082,7 @@ class _BarberPricesSheetBodyState extends ConsumerState<_BarberPricesSheetBody> 
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -1172,9 +1170,9 @@ class _BarberPricesSheetBodyState extends ConsumerState<_BarberPricesSheetBody> 
                     key: const Key('bm_archived_overrides_notice'),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
+                      color: context.appSurfaceElevated,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: context.appBorder),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1219,7 +1217,7 @@ class _BarberPricesSheetBodyState extends ConsumerState<_BarberPricesSheetBody> 
                     key: const Key('bm_prices_error_banner'),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _dangerBg,
+                      color: AppColors.dangerSolid,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(

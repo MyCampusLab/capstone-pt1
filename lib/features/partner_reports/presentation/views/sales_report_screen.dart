@@ -12,8 +12,6 @@ import 'package:geges_smartbarber/features/partner_reports/domain/partner_sales_
 import 'package:geges_smartbarber/features/partner_reports/presentation/providers/partner_sales_report_providers.dart';
 import 'package:geges_smartbarber/features/partner_reports/presentation/widgets/expense_editor_sheet.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 enum _ExportChoice { csv, copy }
 
 class SalesReportScreen extends ConsumerStatefulWidget {
@@ -75,7 +73,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
             ElevatedButton(
               key: const Key('sr_confirm_delete_expense_btn'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: _errorSnackBg,
+                backgroundColor: AppColors.dangerSolid,
                 foregroundColor: AppColors.textPrimary,
                 minimumSize: const Size(0, 48),
               ),
@@ -97,7 +95,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
     await _runWithModalGuard(() async {
       choice = await showModalBottomSheet<_ExportChoice>(
         context: context,
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.appSurface,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
@@ -113,7 +111,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -132,7 +130,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                     key: const Key('sr_export_csv_tile'),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
-                      side: const BorderSide(color: AppColors.border),
+                      side: BorderSide(color: context.appBorder),
                     ),
                     leading: const Icon(Icons.table_chart_outlined, color: AppColors.primary),
                     title: const Text('Simpan File CSV', style: AppTypography.cardTitle),
@@ -150,7 +148,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                     key: const Key('sr_copy_summary_tile'),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
-                      side: const BorderSide(color: AppColors.border),
+                      side: BorderSide(color: context.appBorder),
                     ),
                     leading: const Icon(Icons.copy_rounded, color: AppColors.primary),
                     title: const Text('Salin Ringkasan Teks', style: AppTypography.cardTitle),
@@ -178,9 +176,9 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Ringkasan laporan kas disalin ke clipboard.'),
-          backgroundColor: AppColors.surfaceElevated,
+        SnackBar(
+          content: const Text('Ringkasan laporan kas disalin ke clipboard.'),
+          backgroundColor: context.appSurfaceElevated,
         ),
       );
   }
@@ -197,7 +195,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
         if (!_isModalOpen) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(err), backgroundColor: _errorSnackBg));
+            ..showSnackBar(SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid));
         }
         ref.read(partnerSalesReportActionProvider.notifier).clearMessages();
         return;
@@ -208,7 +206,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text(info), backgroundColor: AppColors.surfaceElevated),
+              SnackBar(content: Text(info), backgroundColor: context.appSurfaceElevated),
             );
         }
         ref.read(partnerSalesReportActionProvider.notifier).clearMessages();
@@ -221,7 +219,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
     final stackPairs = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text('Laporan Kas'),
         actions: [
@@ -250,8 +248,8 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
       floatingActionButton: report != null && report.tenantIsActive
           ? FloatingActionButton.extended(
               key: const Key('sr_add_expense_btn'),
-              backgroundColor: canMutate ? AppColors.primary : AppColors.surfaceElevated,
-              foregroundColor: canMutate ? AppColors.background : AppColors.textMuted,
+              backgroundColor: canMutate ? AppColors.primary : context.appSurfaceElevated,
+              foregroundColor: canMutate ? context.appOnAccent : AppColors.textMuted,
               onPressed: canMutate
                   ? () => unawaited(
                         _runWithModalGuard(
@@ -483,9 +481,9 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                         const Text('Rincian Metode Pembayaran', style: AppTypography.sectionTitle),
                         const SizedBox(height: 10),
                         _MetricLine(label: 'Tunai', value: formatRupiah(s.cashTotal)),
-                        const Divider(color: AppColors.border, height: 16),
+                        Divider(color: context.appBorder, height: 16),
                         _MetricLine(label: 'QRIS', value: formatRupiah(s.qrisTotal)),
-                        const Divider(color: AppColors.border, height: 16),
+                        Divider(color: context.appBorder, height: 16),
                         _MetricLine(
                           label: 'Transfer Manual',
                           value: formatRupiah(s.transferManualTotal),
@@ -503,7 +501,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                           const Text('Rekap Harian', style: AppTypography.sectionTitle),
                           const SizedBox(height: 8),
                           for (var i = 0; i < data.dailyRows.length; i++) ...[
-                            if (i > 0) const Divider(color: AppColors.border, height: 16),
+                            if (i > 0) Divider(color: context.appBorder, height: 16),
                             _DailyRowTile(row: data.dailyRows[i]),
                           ],
                         ],
@@ -552,7 +550,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                           )
                         else
                           for (var i = 0; i < data.expenses.length; i++) ...[
-                            if (i > 0) const Divider(color: AppColors.border, height: 16),
+                            if (i > 0) Divider(color: context.appBorder, height: 16),
                             _ExpenseRowTile(
                               expense: data.expenses[i],
                               canMutate: canMutate,
@@ -597,9 +595,9 @@ class _MetricChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: AppColors.surfaceElevated,
+          color: context.appSurfaceElevated,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.appBorder),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -82,10 +82,10 @@ class AppErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.background,
+      color: context.appBackground,
       child: AppEmptyState(
         icon: Icons.error_outline_rounded,
-        iconColor: AppColors.danger,
+        iconColor: AppColors.dangerText,
         title: title,
         message: message,
         actionLabel: onRetry != null ? retryLabel : null,

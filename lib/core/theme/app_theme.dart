@@ -100,7 +100,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: bg,
-          disabledBackgroundColor: border,
+          disabledBackgroundColor: elevated,
           disabledForegroundColor: AppColors.textMuted,
           elevation: 0,
           minimumSize: const Size(0, 50),

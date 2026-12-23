@@ -18,8 +18,6 @@ import 'package:geges_smartbarber/features/partner_queue/presentation/providers/
 import 'package:geges_smartbarber/features/partner_queue/presentation/widgets/manual_booking_success_sheet.dart';
 import 'package:go_router/go_router.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class ManualBookingScreen extends ConsumerStatefulWidget {
   const ManualBookingScreen({
     super.key,
@@ -114,7 +112,7 @@ class _ManualBookingScreenState extends ConsumerState<ManualBookingScreen> {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text(err), backgroundColor: _errorSnackBg),
+              SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid),
             );
           controller.clearError();
         }
@@ -129,7 +127,7 @@ class _ManualBookingScreenState extends ConsumerState<ManualBookingScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.appBackground,
         appBar: AppBar(title: const Text('Booking Manual (Walk-In)')),
         body: SafeArea(
           child: contextAsync.when(
@@ -278,7 +276,7 @@ class _ManualBookingScreenState extends ConsumerState<ManualBookingScreen> {
                             ..showSnackBar(
                               const SnackBar(
                                 content: Text('Pilih minimal satu layanan terlebih dahulu.'),
-                                backgroundColor: _errorSnackBg,
+                                backgroundColor: AppColors.dangerSolid,
                               ),
                             );
                           return;
@@ -294,7 +292,7 @@ class _ManualBookingScreenState extends ConsumerState<ManualBookingScreen> {
                             ..showSnackBar(
                               const SnackBar(
                                 content: Text('Pilih Smart Dispatch atau salah satu kapster.'),
-                                backgroundColor: _errorSnackBg,
+                                backgroundColor: AppColors.dangerSolid,
                               ),
                             );
                           return;
@@ -668,7 +666,7 @@ class _StepScheduleAndPay extends StatelessWidget {
                     onSelected: (_) => onSelectDate(key),
                     selectedColor: AppColors.primary.withValues(alpha: 0.22),
                     side: BorderSide(
-                      color: selected ? AppColors.primary : AppColors.border,
+                      color: selected ? AppColors.primary : context.appBorder,
                     ),
                   );
                 }(),
@@ -681,9 +679,9 @@ class _StepScheduleAndPay extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.appSurface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.appBorder),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -908,9 +906,9 @@ class _BottomActionBar extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        border: Border(top: BorderSide(color: context.appBorder)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

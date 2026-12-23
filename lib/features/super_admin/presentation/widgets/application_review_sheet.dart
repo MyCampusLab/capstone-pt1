@@ -22,7 +22,7 @@ Future<ApplicationDecision?> showApplicationReviewSheet(
   return showModalBottomSheet<ApplicationDecision>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.appSurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -114,7 +114,7 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
               key: const Key('sa_confirm_approve_override_btn'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.background,
+                foregroundColor: context.appOnAccent,
                 minimumSize: const Size(0, 48),
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -158,7 +158,7 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
     return showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.appBackground,
         insetPadding: const EdgeInsets.all(12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -215,7 +215,7 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -257,7 +257,7 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                   ),
                 ],
                 AppCard(
-                  backgroundColor: AppColors.background,
+                  backgroundColor: context.appBackground,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -280,9 +280,9 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                 const Text('Dokumen KYC', style: AppTypography.cardTitle),
                 const SizedBox(height: 8),
                 if (!app.hasAnyDocument)
-                  const AppCard(
-                    backgroundColor: AppColors.background,
-                    child: Text(
+                  AppCard(
+                    backgroundColor: context.appBackground,
+                    child: const Text(
                       'Pemohon tidak melampirkan dokumen usaha atau pajak.',
                       style: AppTypography.helper,
                     ),
@@ -352,7 +352,7 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                         onPressed: () => unawaited(_approve()),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.background,
+                          foregroundColor: context.appOnAccent,
                           minimumSize: const Size(200, 48),
                         ),
                         icon: const Icon(Icons.verified_outlined, size: 18),
@@ -366,7 +366,7 @@ class _ApplicationReviewBodyState extends State<_ApplicationReviewBody> {
                 ] else if (app.reviewNote != null) ...[
                   const SizedBox(height: 12),
                   AppCard(
-                    backgroundColor: AppColors.background,
+                    backgroundColor: context.appBackground,
                     child: _DetailLine(label: 'Catatan Review', value: app.reviewNote!),
                   ),
                 ],
@@ -426,7 +426,7 @@ class _KycDocPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final future = urlFuture;
     return AppCard(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -513,7 +513,7 @@ class _KycDocPreview extends StatelessWidget {
                           height: 180,
                           width: double.infinity,
                           child: ColoredBox(
-                            color: AppColors.surfaceElevated,
+                            color: context.appSurfaceElevated,
                             child: InteractiveViewer(
                               maxScale: 4,
                               child: AppNetworkImage(

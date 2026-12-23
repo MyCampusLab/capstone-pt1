@@ -12,8 +12,6 @@ import 'package:geges_smartbarber/features/partner_cancellations/presentation/pr
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 import 'package:geges_smartbarber/features/payment/presentation/providers/payment_providers.dart';
 
-const Color _dangerBg = Color(0xFFB91C1C);
-
 const List<String> _refundQuickNotes = [
   'Dana telah ditransfer kembali ke pelanggan',
   'Pengajuan melewati batas waktu layanan',
@@ -29,7 +27,7 @@ Future<void> showCancellationReviewSheet(
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -176,7 +174,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
           ElevatedButton(
             key: const Key('cr_confirm_reject_btn'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _dangerBg,
+              backgroundColor: AppColors.dangerSolid,
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(0, 48),
             ),
@@ -228,7 +226,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -264,9 +262,9 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
+                      color: context.appSurfaceElevated,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.border),
+                      border: Border.all(color: context.appBorder),
                     ),
                     child: Text(
                       'Alasan pelanggan: ${item.cancellationReason}',
@@ -292,7 +290,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                         value: '-${formatRupiah(item.effectiveAdminFee)}',
                         color: AppColors.warning,
                       ),
-                      const Divider(color: AppColors.border, height: 16),
+                      Divider(color: context.appBorder, height: 16),
                       _AmountRow(
                         label: 'Dana Dikembalikan ke Tamu',
                         value: formatRupiah(item.effectiveRefundAmount),
@@ -359,7 +357,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                       errorBuilder: (_, __, ___) => Container(
                         height: 150,
                         width: double.infinity,
-                        color: AppColors.surfaceElevated,
+                        color: context.appSurfaceElevated,
                         padding: const EdgeInsets.all(12),
                         child: const Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -428,7 +426,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                     key: const Key('cr_inline_error_banner'),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _dangerBg,
+                      color: AppColors.dangerSolid,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -473,7 +471,7 @@ class _CancellationReviewSheetBodyState extends ConsumerState<_CancellationRevie
                         onPressed: item.isEligibleForRefund ? () => unawaited(_handleApprove()) : null,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.success,
-                          foregroundColor: AppColors.background,
+                          foregroundColor: context.appOnAccent,
                           minimumSize: const Size(0, 48),
                         ),
                         icon: const Icon(Icons.verified_rounded, size: 18),
@@ -543,15 +541,15 @@ Future<void> showRefundProofZoomDialog(
     showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog.fullscreen(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.appBackground,
         child: SafeArea(
           child: Column(
             children: [
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(bottom: BorderSide(color: AppColors.border)),
+                decoration: BoxDecoration(
+                  color: context.appSurface,
+                  border: Border(bottom: BorderSide(color: context.appBorder)),
                 ),
                 child: Row(
                   children: [

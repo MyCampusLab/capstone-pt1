@@ -25,7 +25,7 @@ class AppStatusBadge extends StatelessWidget {
   final bool compact;
   final bool showDot;
 
-  (Color fg, Color bg, Color border) _palette() => switch (tone) {
+  (Color fg, Color bg, Color border) _palette(BuildContext context) => switch (tone) {
         AppBadgeTone.primary => (
             AppColors.primaryLight,
             AppColors.primary.withValues(alpha: 0.14),
@@ -53,14 +53,14 @@ class AppStatusBadge extends StatelessWidget {
           ),
         AppBadgeTone.neutral => (
             AppColors.textSecondary,
-            AppColors.surfaceElevated,
-            AppColors.border,
+            context.appSurfaceElevated,
+            context.appBorder,
           ),
       };
 
   @override
   Widget build(BuildContext context) {
-    final (fg, bg, border) = _palette();
+    final (fg, bg, border) = _palette(context);
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 8 : 10,

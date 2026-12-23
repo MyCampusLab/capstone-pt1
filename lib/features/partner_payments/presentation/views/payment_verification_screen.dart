@@ -12,9 +12,6 @@ import 'package:geges_smartbarber/features/partner_payments/presentation/provide
 import 'package:geges_smartbarber/features/partner_payments/presentation/widgets/payment_verification_sheets.dart';
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-const Color _dangerFg = Color(0xFFF87171);
-
 class PaymentVerificationScreen extends ConsumerStatefulWidget {
   const PaymentVerificationScreen({
     super.key,
@@ -114,7 +111,7 @@ class _PaymentVerificationScreenState extends ConsumerState<PaymentVerificationS
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text(err), backgroundColor: _errorSnackBg),
+              SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid),
             );
           ref.read(partnerPaymentActionProvider.notifier).clearMessages();
           return;
@@ -124,7 +121,7 @@ class _PaymentVerificationScreenState extends ConsumerState<PaymentVerificationS
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text(info), backgroundColor: AppColors.surfaceElevated),
+              SnackBar(content: Text(info), backgroundColor: context.appSurfaceElevated),
             );
           ref.read(partnerPaymentActionProvider.notifier).clearMessages();
         }
@@ -138,7 +135,7 @@ class _PaymentVerificationScreenState extends ConsumerState<PaymentVerificationS
     final isConnected = board?.isRealtimeConnected ?? false;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text('Verifikasi Bayar'),
         actions: [
@@ -313,7 +310,7 @@ class _KeepAliveTabListState extends State<_KeepAliveTabList>
     final truncation = widget.truncatedShown;
     return RefreshIndicator(
       color: AppColors.primary,
-      backgroundColor: AppColors.surfaceElevated,
+      backgroundColor: context.appSurfaceElevated,
       onRefresh: widget.onRefresh,
       child: widget.isEmpty
           ? ListView(
@@ -429,7 +426,7 @@ class _ActiveQrisCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Alasan tolak: ${item.rejectionReason}',
-              style: AppTypography.helper.copyWith(color: _dangerFg),
+              style: AppTypography.helper.copyWith(color: AppColors.dangerText),
             ),
           ],
           const SizedBox(height: 12),
@@ -513,7 +510,7 @@ class _UnmatchedNotificationCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.surfaceElevated,
+                color: context.appSurfaceElevated,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -614,7 +611,7 @@ class _ManualProofCard extends ConsumerWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.surfaceElevated,
+                color: context.appSurfaceElevated,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text(
@@ -627,7 +624,7 @@ class _ManualProofCard extends ConsumerWidget {
               loading: () => Container(
                 height: 160,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceElevated,
+                  color: context.appSurfaceElevated,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Center(child: AppLoadingIndicator()),
@@ -636,7 +633,7 @@ class _ManualProofCard extends ConsumerWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceElevated,
+                  color: context.appSurfaceElevated,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -661,7 +658,7 @@ class _ManualProofCard extends ConsumerWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
+                      color: context.appSurfaceElevated,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Text(
@@ -696,9 +693,9 @@ class _ManualProofCard extends ConsumerWidget {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
-                                color: AppColors.background.withValues(alpha: 0.85),
+                                color: context.appBackground.withValues(alpha: 0.85),
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: AppColors.border),
+                                border: Border.all(color: context.appBorder),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -735,7 +732,7 @@ class _ManualProofCard extends ConsumerWidget {
                 child: ElevatedButton(
                   key: Key('pv_reject_${item.paymentId}'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _errorSnackBg,
+                    backgroundColor: AppColors.dangerSolid,
                     foregroundColor: AppColors.textPrimary,
                     minimumSize: const Size(0, 48),
                   ),
@@ -804,7 +801,7 @@ class _AmountBreakdown extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
+        color: context.appSurfaceElevated,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

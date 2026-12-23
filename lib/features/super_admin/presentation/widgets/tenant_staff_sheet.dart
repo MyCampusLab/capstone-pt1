@@ -14,7 +14,7 @@ Future<StaffSuspendDecision?> showTenantStaffSheet(
   return showModalBottomSheet<StaffSuspendDecision>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.appSurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -57,7 +57,7 @@ class _TenantStaffBodyState extends State<_TenantStaffBody> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: context.appBorder,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -88,9 +88,9 @@ class _TenantStaffBodyState extends State<_TenantStaffBody> {
                     }
                     final members = snapshot.data ?? const [];
                     if (members.isEmpty) {
-                      return const AppCard(
-                        backgroundColor: AppColors.background,
-                        child: Text(
+                      return AppCard(
+                        backgroundColor: context.appBackground,
+                        child: const Text(
                           'Belum ada akun staf terdaftar pada toko ini.',
                           style: AppTypography.helper,
                         ),
@@ -104,7 +104,7 @@ class _TenantStaffBodyState extends State<_TenantStaffBody> {
                         final member = members[index];
                         return AppCard(
                           key: Key('sa_staff_card_${member.userId}'),
-                          backgroundColor: AppColors.background,
+                          backgroundColor: context.appBackground,
                           padding: const EdgeInsets.all(12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

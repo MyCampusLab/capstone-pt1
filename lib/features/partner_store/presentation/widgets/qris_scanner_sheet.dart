@@ -10,7 +10,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 Future<String?> showQrisScannerSheet(BuildContext context) => showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -96,7 +96,7 @@ class _QrisScannerSheetBodyState extends State<_QrisScannerSheetBody> with Widge
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: context.appBorder,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -128,7 +128,7 @@ class _QrisScannerSheetBodyState extends State<_QrisScannerSheetBody> with Widge
                   controller: _controller,
                   onDetect: _onDetect,
                   errorBuilder: (context, error, child) => ColoredBox(
-                    color: AppColors.surfaceElevated,
+                    color: context.appSurfaceElevated,
                     child: Center(
                       child: Padding(
                         padding: const EdgeInsets.all(20),

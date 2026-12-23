@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
+import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/domain/user_role.dart';
@@ -12,10 +13,6 @@ import 'package:geges_smartbarber/features/partner/domain/partner_dashboard_mode
 import 'package:geges_smartbarber/features/partner/presentation/providers/partner_dashboard_providers.dart';
 import 'package:geges_smartbarber/features/partner/presentation/views/partner_role_placeholders.dart';
 import 'package:go_router/go_router.dart';
-
-const Color _errorSnackBg = Color(0xFFB91C1C);
-const Color _infoAccentFg = Color(0xFF60A5FA);
-const Color _dangerAccentFg = Color(0xFFF87171);
 
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
@@ -46,7 +43,7 @@ class AdminDashboardScreen extends ConsumerWidget {
               key: const Key('confirm_close_store_btn'),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: _errorSnackBg,
+                backgroundColor: AppColors.dangerSolid,
                 foregroundColor: AppColors.textPrimary,
                 minimumSize: const Size(0, 48),
               ),
@@ -97,7 +94,7 @@ class AdminDashboardScreen extends ConsumerWidget {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                SnackBar(content: Text(err), backgroundColor: _errorSnackBg),
+                SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid),
               );
             ref.read(partnerOperationalActionProvider.notifier).clearMessages();
             return;
@@ -109,7 +106,7 @@ class AdminDashboardScreen extends ConsumerWidget {
               ..showSnackBar(
                 SnackBar(
                   content: Text(info),
-                  backgroundColor: AppColors.surfaceElevated,
+                  backgroundColor: context.appSurfaceElevated,
                 ),
               );
             ref.read(partnerOperationalActionProvider.notifier).clearMessages();
@@ -118,7 +115,7 @@ class AdminDashboardScreen extends ConsumerWidget {
       );
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: context.appBackground,
       body: SafeArea(
         child: summaryAsync.when(
           loading: () => const Center(child: AppLoadingIndicator()),
@@ -166,9 +163,17 @@ class AdminDashboardScreen extends ConsumerWidget {
               role: role ?? UserRole.customer,
               summary: summary,
             );
+            final operationalTiles = tiles
+                .where((t) => !t.ownerOnly && t.id != 'account')
+                .toList(growable: false);
+            final managementTiles =
+                tiles.where((t) => t.ownerOnly).toList(growable: false);
+            final accountTiles =
+                tiles.where((t) => t.id == 'account').toList(growable: false);
+
             return RefreshIndicator(
               color: AppColors.primary,
-              backgroundColor: AppColors.surfaceElevated,
+              backgroundColor: context.appSurfaceElevated,
               onRefresh: () async {
                 ref.invalidate(partnerDashboardSummaryProvider);
                 await ref
@@ -225,13 +230,32 @@ class AdminDashboardScreen extends ConsumerWidget {
                     nextSchedule: summary.nextSchedule,
                     onTap: () => unawaited(context.push(AppRoutes.partnerLiveQueue)),
                   ),
-                  const SizedBox(height: 20),
-                  _SectionHeader(
-                    title: role == UserRole.adminOwner ? 'Menu Utama Toko' : 'Menu Operasional Kasir',
-                    trailing: '${tiles.length} menu',
-                  ),
-                  const SizedBox(height: 10),
-                  _MenuTilesGrid(tiles: tiles),
+                  if (operationalTiles.isNotEmpty) ...[
+                    const SizedBox(height: 22),
+                    _SectionHeader(
+                      title: role == UserRole.adminOwner
+                          ? 'Operasional Harian'
+                          : 'Operasional Kasir',
+                      trailing: '${operationalTiles.length} menu',
+                    ),
+                    const SizedBox(height: 8),
+                    _ActionLedgerGroup(tiles: operationalTiles),
+                  ],
+                  if (managementTiles.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    _SectionHeader(
+                      title: 'Manajemen Toko & Kas',
+                      trailing: '${managementTiles.length} menu',
+                    ),
+                    const SizedBox(height: 8),
+                    _ActionLedgerGroup(tiles: managementTiles),
+                  ],
+                  if (accountTiles.isNotEmpty) ...[
+                    const SizedBox(height: 18),
+                    const _SectionHeader(title: 'Akun'),
+                    const SizedBox(height: 8),
+                    _ActionLedgerGroup(tiles: accountTiles),
+                  ],
                 ],
               ),
             );
@@ -318,9 +342,13 @@ class _DashboardTopBar extends StatelessWidget {
           tooltip: 'Keluar',
           onPressed: onLogout,
           style: IconButton.styleFrom(
-            backgroundColor: AppColors.surface,
+            backgroundColor: context.appSurface,
             foregroundColor: AppColors.textPrimary,
-            side: const BorderSide(color: AppColors.border),
+            side: BorderSide(color: context.appBorder),
+            minimumSize: const Size(48, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+            ),
           ),
           icon: const Icon(Icons.logout_rounded),
         ),
@@ -339,13 +367,13 @@ class _InactiveTenantBanner extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.danger.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
         border: Border.all(color: AppColors.danger.withValues(alpha: 0.55)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber_rounded, color: _dangerAccentFg, size: 20),
+          const Icon(Icons.warning_amber_rounded, color: AppColors.dangerText, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -374,62 +402,76 @@ class _OperationalStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = isOpen ? AppColors.success : _dangerAccentFg;
+    final statusColor = isOpen ? AppColors.success : AppColors.dangerText;
     final statusLabel = isOpen ? 'OPERASIONAL BUKA' : 'OPERASIONAL TUTUP';
     final canToggle = summary.isActive && !isUpdating;
+    final radius = BorderRadius.circular(AppTheme.bannerRadius);
 
     return Container(
       key: const Key('partner_operational_card'),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: statusColor.withValues(alpha: 0.45),
-        ),
+        color: context.appSurface,
+        borderRadius: radius,
+        border: Border.all(color: context.appBorder),
       ),
-      child: Row(
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(17, 12, 14, 12),
+            child: Row(
               children: [
-                Text(
-                  statusLabel,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.4,
-                    color: statusColor,
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        statusLabel,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.4,
+                          color: statusColor,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Jam reguler ${summary.openTime}–${summary.closeTime} WIB',
+                        style: AppTypography.helper.copyWith(
+                          color: AppColors.textSecondary,
+                          fontFeatures: AppTypography.tabular,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'Jam reguler ${summary.openTime}–${summary.closeTime} WIB',
-                  style: AppTypography.helper.copyWith(
-                    color: AppColors.textSecondary,
-                    fontFeatures: AppTypography.tabular,
+                const SizedBox(width: 8),
+                Semantics(
+                  label: 'Status operasional buka tutup toko',
+                  child: Switch.adaptive(
+                    key: const Key('partner_operational_switch'),
+                    value: isOpen,
+                    activeTrackColor: AppColors.success.withValues(alpha: 0.5),
+                    activeThumbColor: AppColors.success,
+                    onChanged: canToggle ? onChanged : null,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Semantics(
-            label: 'Status operasional buka tutup toko',
-            child: Switch.adaptive(
-              key: const Key('partner_operational_switch'),
-              value: isOpen,
-              activeTrackColor: AppColors.success.withValues(alpha: 0.5),
-              activeThumbColor: AppColors.success,
-              onChanged: canToggle ? onChanged : null,
-            ),
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 3,
+            child: ColoredBox(color: statusColor),
           ),
         ],
       ),
@@ -451,7 +493,10 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(title, style: AppTypography.sectionTitle.copyWith(fontSize: 16)),
+          child: Text(
+            title,
+            style: AppTypography.sectionTitle.copyWith(fontSize: 15),
+          ),
         ),
         if (trailing != null)
           Text(
@@ -493,7 +538,7 @@ class _KpiStripGrid extends StatelessWidget {
         keyName: 'kpi_verification',
         label: 'Verifikasi',
         count: summary.verificationToday,
-        color: _infoAccentFg,
+        color: AppColors.infoText,
         route: AppRoutes.partnerPayments,
       ),
       _KpiEntry(
@@ -528,27 +573,34 @@ class _KpiStripGrid extends StatelessWidget {
         keyName: 'kpi_cancelled',
         label: 'Batal',
         count: summary.cancelledToday,
-        color: _dangerAccentFg,
+        color: AppColors.dangerText,
         route: AppRoutes.partnerLiveQueue,
       ),
     ];
 
+    final radius = BorderRadius.circular(AppTheme.bannerRadius);
+    final dividerColor = context.appBorder;
+
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth < 310 ? 2 : 3;
+        final columns = constraints.maxWidth < 340 ? 2 : 3;
         final rows = <Widget>[];
         for (var i = 0; i < entries.length; i += columns) {
           final slice = entries.skip(i).take(columns).toList(growable: false);
+          if (i > 0) {
+            rows.add(Divider(height: 1, thickness: 1, color: dividerColor));
+          }
           rows.add(
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (var col = 0; col < columns; col++) ...[
-                    if (col > 0) const SizedBox(width: 8),
+                    if (col > 0)
+                      VerticalDivider(width: 1, thickness: 1, color: dividerColor),
                     Expanded(
                       child: col < slice.length
-                          ? _KpiCard(entry: slice[col])
+                          ? _KpiCell(entry: slice[col])
                           : const SizedBox.shrink(),
                     ),
                   ],
@@ -556,46 +608,52 @@ class _KpiStripGrid extends StatelessWidget {
               ),
             ),
           );
-          if (i + columns < entries.length) {
-            rows.add(const SizedBox(height: 8));
-          }
         }
-        return Column(children: rows);
+        return Container(
+          decoration: BoxDecoration(
+            color: context.appSurface,
+            borderRadius: radius,
+            border: Border.all(color: dividerColor),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Material(
+            color: Colors.transparent,
+            child: Column(children: rows),
+          ),
+        );
       },
     );
   }
 }
 
-class _KpiCard extends StatelessWidget {
-  const _KpiCard({required this.entry});
+class _KpiCell extends StatelessWidget {
+  const _KpiCell({required this.entry});
 
   final _KpiEntry entry;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    final accentRule = entry.count > 0 ? entry.color : context.appControlBorder;
+    return InkWell(
       key: Key(entry.keyName),
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => unawaited(context.push(entry.route)),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.border),
-          ),
+      onTap: () => unawaited(context.push(entry.route)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 68),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              Container(width: 18, height: 2, color: accentRule),
+              const SizedBox(height: 8),
               Text(
                 '${entry.count}',
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: entry.color,
+                  height: 1.05,
+                  color: entry.count > 0 ? entry.color : AppColors.textMuted,
                   fontFeatures: AppTypography.tabular,
                 ),
               ),
@@ -604,7 +662,9 @@ class _KpiCard extends StatelessWidget {
                 entry.label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
+                style: AppTypography.helper.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
             ],
           ),
@@ -626,253 +686,259 @@ class _NextScheduleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final schedule = nextSchedule;
-    return Material(
+    final radius = BorderRadius.circular(AppTheme.bannerRadius);
+    final borderColor = schedule == null
+        ? context.appBorder
+        : AppColors.primary.withValues(alpha: 0.38);
+
+    return Container(
       key: const Key('partner_next_schedule_card'),
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: schedule == null ? null : onTap,
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.primary.withValues(alpha: 0.45)),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.primary.withValues(alpha: 0.18),
-                AppColors.surface,
-              ],
-            ),
-          ),
-          child: schedule == null
-              ? Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceElevated,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.event_available_rounded,
-                        color: AppColors.primaryLight,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        borderRadius: radius,
+        border: Border.all(color: borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: schedule == null ? null : onTap,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(17, 14, 14, 14),
+                child: schedule == null
+                    ? Row(
                         children: [
-                          Text(
-                            'JADWAL BERIKUTNYA',
-                            style: AppTypography.microBadge.copyWith(
-                              color: AppColors.primaryLight,
+                          const Icon(
+                            Icons.event_available_rounded,
+                            size: 20,
+                            color: AppColors.primaryLight,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'JADWAL BERIKUTNYA',
+                                  style: AppTypography.microBadge.copyWith(
+                                    color: AppColors.primaryLight,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                const Text(
+                                  'Belum ada antrean aktif hari ini',
+                                  style: AppTypography.cardTitle,
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            'Belum ada antrean aktif hari ini',
-                            style: AppTypography.cardTitle,
+                        ],
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'JADWAL BERIKUTNYA',
+                                  style: AppTypography.microBadge.copyWith(
+                                    color: AppColors.primaryLight,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              AppStatusBadge(
+                                label: schedule.statusLabel,
+                                tone: schedule.statusTone,
+                                compact: true,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          IntrinsicHeight(
+                            child: Row(
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      schedule.formattedStartTimeWib,
+                                      style: const TextStyle(
+                                        fontFamily: AppTypography.displayFamily,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w800,
+                                        height: 1,
+                                        color: AppColors.textPrimary,
+                                        fontFeatures: AppTypography.tabular,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 3),
+                                    const Text('WIB', style: AppTypography.helper),
+                                  ],
+                                ),
+                                const SizedBox(width: 14),
+                                VerticalDivider(
+                                  width: 1,
+                                  thickness: 1,
+                                  color: context.appBorder,
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        schedule.customerName,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.cardTitle,
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        '#${schedule.ticketNumber}${schedule.serviceName != null ? ' • ${schedule.serviceName}' : ''}',
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.helper.copyWith(
+                                          color: AppColors.textSecondary,
+                                          fontFeatures: AppTypography.tabular,
+                                        ),
+                                      ),
+                                      if (schedule.barberName != null ||
+                                          schedule.chairNumber != null) ...[
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          [
+                                            if (schedule.barberName != null)
+                                              schedule.barberName!,
+                                            if (schedule.chairNumber != null)
+                                              'Kursi ${schedule.chairNumber}',
+                                          ].join(' • '),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppTypography.helper,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 18,
+                                  color: AppColors.textMuted,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'JADWAL BERIKUTNYA',
-                            style: AppTypography.microBadge.copyWith(
-                              color: AppColors.primaryLight,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        AppStatusBadge(
-                          label: schedule.statusLabel,
-                          tone: schedule.statusTone,
-                          compact: true,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              schedule.formattedStartTimeWib,
-                              style: const TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w800,
-                                height: 1,
-                                color: AppColors.textPrimary,
-                                fontFeatures: AppTypography.tabular,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            const Text('WIB', style: AppTypography.helper),
-                          ],
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                schedule.customerName,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.cardTitle,
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '#${schedule.ticketNumber}${schedule.serviceName != null ? ' • ${schedule.serviceName}' : ''}',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.helper.copyWith(
-                                  color: AppColors.textSecondary,
-                                  fontFeatures: AppTypography.tabular,
-                                ),
-                              ),
-                              if (schedule.barberName != null || schedule.chairNumber != null) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  [
-                                    if (schedule.barberName != null) schedule.barberName!,
-                                    if (schedule.chairNumber != null)
-                                      'Kursi ${schedule.chairNumber}',
-                                  ].join(' • '),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.helper,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+              ),
+            ),
+          ),
+          const Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 3,
+            child: ColoredBox(color: AppColors.primary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionLedgerGroup extends StatelessWidget {
+  const _ActionLedgerGroup({required this.tiles});
+
+  final List<PartnerMenuTileSpec> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppTheme.bannerRadius);
+    final dividerColor = context.appBorder;
+    return Container(
+      decoration: BoxDecoration(
+        color: context.appSurface,
+        borderRadius: radius,
+        border: Border.all(color: dividerColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          children: [
+            for (var i = 0; i < tiles.length; i++) ...[
+              if (i > 0) Divider(height: 1, thickness: 1, color: dividerColor),
+              _PartnerMenuRow(tile: tiles[i]),
+            ],
+          ],
         ),
       ),
     );
   }
 }
 
-class _MenuTilesGrid extends StatelessWidget {
-  const _MenuTilesGrid({required this.tiles});
-
-  final List<PartnerMenuTileSpec> tiles;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < tiles.length; i += 2) {
-      final left = tiles[i];
-      final right = i + 1 < tiles.length ? tiles[i + 1] : null;
-      rows.add(
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: _PartnerMenuTile(tile: left)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: right != null
-                    ? _PartnerMenuTile(tile: right)
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
-        ),
-      );
-      if (i + 2 < tiles.length) {
-        rows.add(const SizedBox(height: 10));
-      }
-    }
-    return Column(children: rows);
-  }
-}
-
-class _PartnerMenuTile extends StatelessWidget {
-  const _PartnerMenuTile({required this.tile});
+class _PartnerMenuRow extends StatelessWidget {
+  const _PartnerMenuRow({required this.tile});
 
   final PartnerMenuTileSpec tile;
 
   @override
   Widget build(BuildContext context) {
     final badgeText = tile.badgeCount > 99 ? '99+' : '${tile.badgeCount}';
-    return Material(
+    return InkWell(
       key: Key('partner_tile_${tile.id}'),
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => unawaited(context.push(tile.route)),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      onTap: () => unawaited(context.push(tile.route)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 58),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceElevated,
-                      borderRadius: BorderRadius.circular(12),
+              Icon(tile.icon, color: AppColors.primaryLight, size: 20),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      tile.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.cardTitle.copyWith(fontSize: 14.5),
                     ),
-                    child: Icon(tile.icon, color: AppColors.primaryLight, size: 20),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: tile.badgeCount > 0
-                        ? Align(
-                            alignment: Alignment.topRight,
-                            child: AppStatusBadge(
-                              key: Key('partner_tile_badge_${tile.id}'),
-                              label: badgeText,
-                              tone: tile.badgeTone,
-                              compact: true,
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      tile.subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.helper,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                tile.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.cardTitle.copyWith(fontSize: 15),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                tile.subtitle,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.helper,
+              if (tile.badgeCount > 0) ...[
+                const SizedBox(width: 8),
+                AppStatusBadge(
+                  key: Key('partner_tile_badge_${tile.id}'),
+                  label: badgeText,
+                  tone: tile.badgeTone,
+                  compact: true,
+                ),
+              ],
+              const SizedBox(width: 6),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: AppColors.textMuted,
               ),
             ],
           ),

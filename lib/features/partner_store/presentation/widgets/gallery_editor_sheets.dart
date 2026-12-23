@@ -13,8 +13,6 @@ import 'package:geges_smartbarber/features/partner_store/presentation/providers/
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 import 'package:geges_smartbarber/features/payment/presentation/providers/payment_providers.dart';
 
-const Color _dangerBg = Color(0xFFB91C1C);
-
 Future<void> showAddGalleryPhotoSheet(
   BuildContext context, {
   required String tenantId,
@@ -25,7 +23,7 @@ Future<void> showAddGalleryPhotoSheet(
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -187,7 +185,7 @@ class _AddGalleryPhotoSheetBodyState extends ConsumerState<_AddGalleryPhotoSheet
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -219,11 +217,11 @@ class _AddGalleryPhotoSheetBodyState extends ConsumerState<_AddGalleryPhotoSheet
                       height: 180,
                       width: double.infinity,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox(
+                      errorBuilder: (_, __, ___) => SizedBox(
                         height: 180,
                         child: ColoredBox(
-                          color: AppColors.surfaceElevated,
-                          child: Icon(Icons.broken_image_outlined, size: 36),
+                          color: context.appSurfaceElevated,
+                          child: const Icon(Icons.broken_image_outlined, size: 36),
                         ),
                       ),
                     ),
@@ -305,7 +303,7 @@ class _AddGalleryPhotoSheetBodyState extends ConsumerState<_AddGalleryPhotoSheet
                     key: const Key('bg_inline_error_banner'),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _dangerBg,
+                      color: AppColors.dangerSolid,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -346,7 +344,7 @@ Future<void> showEditGalleryPhotoSheet(
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -427,7 +425,7 @@ class _EditGalleryPhotoSheetBodyState extends ConsumerState<_EditGalleryPhotoShe
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -467,7 +465,7 @@ class _EditGalleryPhotoSheetBodyState extends ConsumerState<_EditGalleryPhotoShe
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _dangerBg,
+                      color: AppColors.dangerSolid,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
@@ -503,15 +501,15 @@ Future<void> showGalleryPhotoZoomDialog(
     showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog.fullscreen(
-        backgroundColor: AppColors.background,
+        backgroundColor: context.appBackground,
         child: SafeArea(
           child: Column(
             children: [
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(bottom: BorderSide(color: AppColors.border)),
+                decoration: BoxDecoration(
+                  color: context.appSurface,
+                  border: Border(bottom: BorderSide(color: context.appBorder)),
                 ),
                 child: Row(
                   children: [

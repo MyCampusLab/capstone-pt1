@@ -18,8 +18,6 @@ import 'package:geges_smartbarber/features/super_admin/presentation/widgets/tena
 import 'package:geges_smartbarber/features/super_admin/presentation/widgets/thesis_lab_tab.dart';
 import 'package:go_router/go_router.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class SuperAdminConsoleScreen extends ConsumerStatefulWidget {
   const SuperAdminConsoleScreen({super.key});
 
@@ -36,7 +34,7 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: isError ? _errorSnackBg : AppColors.surfaceElevated,
+          backgroundColor: isError ? AppColors.dangerSolid : context.appSurfaceElevated,
         ),
       );
   }
@@ -210,8 +208,9 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
             ElevatedButton(
               key: const Key('sa_confirm_staff_toggle_btn'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: decision.suspend ? _errorSnackBg : AppColors.success,
-                foregroundColor: decision.suspend ? AppColors.textPrimary : AppColors.background,
+                backgroundColor: decision.suspend ? AppColors.dangerSolid : AppColors.success,
+                foregroundColor:
+                    decision.suspend ? AppColors.textPrimary : dialogContext.appOnAccent,
                 minimumSize: const Size(0, 48),
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -325,11 +324,13 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
               icon: const Icon(Icons.logout_rounded),
             ),
           ],
-          bottom: const TabBar(
+          bottom: TabBar(
             indicatorColor: AppColors.primary,
             labelColor: AppColors.primaryLight,
             unselectedLabelColor: AppColors.textMuted,
-            tabs: [
+            dividerColor: context.appBorder,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+            tabs: const [
               Tab(text: 'Onboarding'),
               Tab(text: 'Tenant'),
               Tab(text: 'Lab Skripsi'),
@@ -505,8 +506,8 @@ class _TenantToggleConfirmDialogState extends State<_TenantToggleConfirmDialog> 
         ElevatedButton(
           key: const Key('sa_confirm_tenant_toggle_btn'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: nextActive ? AppColors.success : _errorSnackBg,
-            foregroundColor: nextActive ? AppColors.background : AppColors.textPrimary,
+            backgroundColor: nextActive ? AppColors.success : AppColors.dangerSolid,
+            foregroundColor: nextActive ? context.appOnAccent : AppColors.textPrimary,
             minimumSize: const Size(0, 48),
           ),
           onPressed: () {

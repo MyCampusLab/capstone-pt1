@@ -863,4 +863,65 @@ void main() {
       expect(container.read(barbermanConsoleActionProvider).isAnyBusy, isFalse);
     });
   });
+
+  testWidgets('uses carbon-steel theme and fits 320dp at 1.4x without overflow', (tester) async {
+    final now = DateTime.utc(2026, 12, 20, 5, 10);
+    final repo = _MockBarbermanConsoleRepository();
+    final authRepo = _MockAuthRepository();
+
+    when(
+      () => repo.watchChairConsole(
+        tenantId: _tenantId,
+        refreshTrigger: any(named: 'refreshTrigger'),
+      ),
+    ).thenAnswer(
+      (_) => Stream<BarbermanChairConsole>.value(
+        _sampleConsole(
+          serverNow: now,
+          activeReservation: _sampleItem(
+            id: _resActiveId,
+            ticketNumber: 'S-01',
+            status: 'in_service',
+            customerName: 'Muhammad Fathurrahman',
+            actualStartTime: DateTime.utc(2026, 12, 20, 5),
+          ),
+          actionableQueueCount: 1,
+          waitingCheckInCount: 2,
+        ),
+      ),
+    );
+    when(authRepo.authStateChanges).thenAnswer((_) => Stream<AuthUser?>.value(_barberUser()));
+    when(authRepo.signOut).thenAnswer((_) async {});
+
+    tester.view.physicalSize = const Size(320, 844);
+    tester.view.devicePixelRatio = 1.0;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepo),
+          barbermanConsoleRepositoryProvider.overrideWithValue(repo),
+          clockNowProvider.overrideWithValue(() => now),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.dark(isPartner: true),
+          home: const BarbermanChairConsoleScreen(),
+        ),
+      ),
+    );
+    await _settle(tester);
+
+    final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+    expect(scaffold.backgroundColor, AppColors.partnerBackground);
+    expect(find.byKey(const Key('bc_kpi_completed')), findsOneWidget);
+    expect(find.byKey(const Key('bc_kpi_queue')), findsOneWidget);
+    expect(find.byKey(const Key('bc_kpi_avg_duration')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

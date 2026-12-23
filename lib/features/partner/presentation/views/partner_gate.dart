@@ -22,9 +22,9 @@ class PartnerGate extends ConsumerWidget {
     final authAsync = ref.watch(authUserProvider);
 
     if (authAsync.isLoading && !authAsync.hasValue) {
-      return const Scaffold(
-        backgroundColor: AppColors.background,
-        body: Center(child: AppLoadingIndicator()),
+      return Scaffold(
+        backgroundColor: context.appBackground,
+        body: const Center(child: AppLoadingIndicator()),
       );
     }
 
@@ -42,7 +42,7 @@ class PartnerGate extends ConsumerWidget {
         final tenantId = user.tenantId;
         if (tenantId == null || !isValidUuid(tenantId)) {
           return Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: context.appBackground,
             body: SafeArea(
               child: AppErrorView(
                 title: 'Toko Belum Terhubung',
@@ -58,7 +58,7 @@ class PartnerGate extends ConsumerWidget {
         final tenantId = user.tenantId;
         if (tenantId == null || !isValidUuid(tenantId)) {
           return Scaffold(
-            backgroundColor: AppColors.background,
+            backgroundColor: context.appBackground,
             body: SafeArea(
               child: AppErrorView(
                 title: 'Toko Belum Terhubung',

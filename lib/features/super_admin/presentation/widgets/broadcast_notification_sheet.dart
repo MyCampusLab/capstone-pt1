@@ -18,7 +18,7 @@ Future<BroadcastSubmission?> showBroadcastNotificationSheet(
   return showModalBottomSheet<BroadcastSubmission>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.appSurface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -99,7 +99,7 @@ class _BroadcastSheetBodyState extends State<_BroadcastSheetBody> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.border,
+                    color: context.appBorder,
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
@@ -165,7 +165,7 @@ class _BroadcastSheetBodyState extends State<_BroadcastSheetBody> {
                   initialValue: widget.tenants.any((t) => t.id == _selectedTenantId)
                       ? _selectedTenantId
                       : null,
-                  dropdownColor: AppColors.surfaceElevated,
+                  dropdownColor: context.appSurfaceElevated,
                   decoration: const InputDecoration(labelText: 'Pilih Toko Mitra'),
                   items: [
                     for (final tenant in widget.tenants)
@@ -211,7 +211,7 @@ class _BroadcastSheetBodyState extends State<_BroadcastSheetBody> {
                   onPressed: _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.background,
+                    foregroundColor: context.appOnAccent,
                     minimumSize: const Size(double.infinity, 48),
                   ),
                   icon: const Icon(Icons.campaign_outlined, size: 18),

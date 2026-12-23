@@ -13,7 +13,7 @@ class AppLoadingIndicator extends StatelessWidget {
     super.key,
     this.size = 18,
     this.strokeWidth = 2.2,
-    this.color = AppColors.background,
+    this.color = AppColors.primary,
   });
 
   const AppLoadingIndicator.fullscreen({
@@ -25,17 +25,18 @@ class AppLoadingIndicator extends StatelessWidget {
 
   final double size;
   final double strokeWidth;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final resolvedColor = color ?? context.appOnAccent;
     return Center(
       child: SizedBox(
         width: size,
         height: size,
         child: CircularProgressIndicator(
           strokeWidth: strokeWidth,
-          valueColor: AlwaysStoppedAnimation<Color>(color),
+          valueColor: AlwaysStoppedAnimation<Color>(resolvedColor),
         ),
       ),
     );

@@ -10,8 +10,6 @@ import 'package:geges_smartbarber/features/partner_store/domain/partner_store_mo
 import 'package:geges_smartbarber/features/partner_store/presentation/providers/partner_store_providers.dart';
 import 'package:geges_smartbarber/features/partner_store/presentation/widgets/gallery_editor_sheets.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class BarbershopGalleryScreen extends ConsumerStatefulWidget {
   const BarbershopGalleryScreen({super.key});
 
@@ -49,7 +47,7 @@ class _BarbershopGalleryScreenState extends ConsumerState<BarbershopGalleryScree
           ElevatedButton(
             key: const Key('bg_confirm_delete_btn'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _errorSnackBg,
+              backgroundColor: AppColors.dangerSolid,
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(0, 48),
             ),
@@ -75,7 +73,7 @@ class _BarbershopGalleryScreenState extends ConsumerState<BarbershopGalleryScree
         if (!_isSheetOpen) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(err), backgroundColor: _errorSnackBg));
+            ..showSnackBar(SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid));
         }
         ref.read(partnerStoreActionProvider.notifier).clearMessages();
         return;
@@ -86,7 +84,7 @@ class _BarbershopGalleryScreenState extends ConsumerState<BarbershopGalleryScree
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
             ..showSnackBar(
-              SnackBar(content: Text(info), backgroundColor: AppColors.surfaceElevated),
+              SnackBar(content: Text(info), backgroundColor: context.appSurfaceElevated),
             );
         }
         ref.read(partnerStoreActionProvider.notifier).clearMessages();
@@ -101,7 +99,7 @@ class _BarbershopGalleryScreenState extends ConsumerState<BarbershopGalleryScree
         !actionState.isAnyBusy;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text('Galeri Album'),
         actions: [
@@ -123,8 +121,8 @@ class _BarbershopGalleryScreenState extends ConsumerState<BarbershopGalleryScree
       floatingActionButton: board != null && board.tenantIsActive && tenantId != null
           ? FloatingActionButton.extended(
               key: const Key('bg_add_photo_btn'),
-              backgroundColor: canAdd ? AppColors.primary : AppColors.surfaceElevated,
-              foregroundColor: canAdd ? AppColors.background : AppColors.textMuted,
+              backgroundColor: canAdd ? AppColors.primary : context.appSurfaceElevated,
+              foregroundColor: canAdd ? context.appOnAccent : AppColors.textMuted,
               onPressed: canAdd
                   ? () => unawaited(
                         _runWithSheetGuard(
@@ -287,9 +285,9 @@ class _GalleryGridTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         key: Key('bg_tile_${photo.id}'),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.appSurface,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.appBorder),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(

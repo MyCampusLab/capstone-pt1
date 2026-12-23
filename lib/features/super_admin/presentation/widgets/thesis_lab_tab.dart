@@ -7,9 +7,6 @@ import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/super_admin/domain/super_admin_models.dart';
 
-const Color _infoAccentFg = Color(0xFF60A5FA);
-const Color _dangerAccentFg = Color(0xFFF87171);
-
 class ThesisLabTab extends StatelessWidget {
   const ThesisLabTab({
     required this.tenants,
@@ -166,7 +163,7 @@ class _ThesisLabContent extends StatelessWidget {
                 sublabel: acc.maeMinutesCrisp == null
                     ? 'Layanan selesai'
                     : 'Crisp ${acc.maeMinutesCrisp!.toStringAsFixed(2)}',
-                accent: _infoAccentFg,
+                accent: AppColors.infoText,
               ),
             ),
           ],
@@ -285,8 +282,8 @@ class _ThesisLabContent extends StatelessWidget {
               onPressed: (isExportingCsv || isCopyingCsv) ? null : onExportCsv,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.background,
-                disabledBackgroundColor: AppColors.surfaceElevated,
+                foregroundColor: context.appOnAccent,
+                disabledBackgroundColor: context.appSurfaceElevated,
                 disabledForegroundColor: AppColors.textSecondary,
                 minimumSize: const Size(180, 48),
               ),
@@ -393,8 +390,8 @@ class _ThesisPassBanner extends StatelessWidget {
     final IconData icon;
     final String text;
     if (accuracy.sampleCount == 0) {
-      bg = AppColors.surface;
-      border = AppColors.border;
+      bg = context.appSurface;
+      border = context.appBorder;
       fg = AppColors.textSecondary;
       icon = Icons.science_outlined;
       text = 'BELUM ADA SAMPEL SELESAI — Lakukan pengujian layanan untuk menghitung MAE & MAPE.';
@@ -481,7 +478,7 @@ class _LabMetricCard extends StatelessWidget {
             sublabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppTypography.helper.copyWith(fontSize: 10),
+            style: AppTypography.helper.copyWith(fontSize: 11),
           ),
         ],
       ),
@@ -505,7 +502,7 @@ class _VariancePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: context.appBackground,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: accent.withValues(alpha: 0.45)),
       ),
@@ -574,9 +571,9 @@ class _BarberWorkloadBar extends StatelessWidget {
           child: LinearProgressIndicator(
             value: ratio,
             minHeight: 8,
-            backgroundColor: AppColors.background,
+            backgroundColor: context.appBackground,
             valueColor: AlwaysStoppedAnimation<Color>(
-              item.smartDispatchCuts >= item.manualCuts ? AppColors.success : _dangerAccentFg,
+              item.smartDispatchCuts >= item.manualCuts ? AppColors.success : AppColors.dangerText,
             ),
           ),
         ),
@@ -596,7 +593,7 @@ class _StatMini extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTypography.helper.copyWith(fontSize: 10)),
+        Text(label, style: AppTypography.helper.copyWith(fontSize: 11)),
         Text(
           value,
           style: AppTypography.body.copyWith(

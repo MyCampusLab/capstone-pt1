@@ -16,8 +16,6 @@ import 'package:geges_smartbarber/features/partner_store/presentation/widgets/qr
 import 'package:geges_smartbarber/features/payment/domain/payment_models.dart';
 import 'package:geges_smartbarber/features/payment/presentation/providers/payment_providers.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class BarbershopSettingsScreen extends ConsumerStatefulWidget {
   const BarbershopSettingsScreen({super.key});
 
@@ -329,7 +327,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
       ..showSnackBar(
         SnackBar(
           content: Text('$label disalin ke clipboard.'),
-          backgroundColor: AppColors.surfaceElevated,
+          backgroundColor: context.appSurfaceElevated,
         ),
       );
   }
@@ -351,7 +349,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
               ElevatedButton(
                 key: const Key('bs_confirm_rotate_secret_btn'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _errorSnackBg,
+                  backgroundColor: AppColors.dangerSolid,
                   foregroundColor: AppColors.textPrimary,
                   minimumSize: const Size(0, 48),
                 ),
@@ -537,7 +535,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
       if (err != null && err != previous?.errorMessage) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(err), backgroundColor: _errorSnackBg));
+          ..showSnackBar(SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid));
         ref.read(partnerStoreActionProvider.notifier).clearMessages();
         return;
       }
@@ -546,7 +544,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(content: Text(info), backgroundColor: AppColors.surfaceElevated),
+            SnackBar(content: Text(info), backgroundColor: context.appSurfaceElevated),
           );
         ref.read(partnerStoreActionProvider.notifier).clearMessages();
       }
@@ -559,7 +557,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
     final stackPairs = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text('Profil Toko'),
         actions: [
@@ -582,9 +580,9 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
           ? SafeArea(
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
-                  border: Border(top: BorderSide(color: AppColors.border)),
+                decoration: BoxDecoration(
+                  color: context.appSurface,
+                  border: Border(top: BorderSide(color: context.appBorder)),
                 ),
                 child: ElevatedButton.icon(
                   key: const Key('bs_save_btn'),
@@ -677,7 +675,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                       padding: const EdgeInsets.all(12),
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: _errorSnackBg,
+                        color: AppColors.dangerSolid,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -705,9 +703,9 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                                   ? Image.memory(
                                       _pickedAvatar!.bytes,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => const ColoredBox(
-                                        color: AppColors.surfaceElevated,
-                                        child: Icon(Icons.broken_image_outlined),
+                                      errorBuilder: (_, __, ___) => ColoredBox(
+                                        color: context.appSurfaceElevated,
+                                        child: const Icon(Icons.broken_image_outlined),
                                       ),
                                     )
                                   : AppNetworkImage(
@@ -782,9 +780,9 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                                 ? Image.memory(
                                     _pickedCover!.bytes,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => const ColoredBox(
-                                      color: AppColors.surfaceElevated,
-                                      child: Icon(Icons.broken_image_outlined),
+                                    errorBuilder: (_, __, ___) => ColoredBox(
+                                      color: context.appSurfaceElevated,
+                                      child: const Icon(Icons.broken_image_outlined),
                                     ),
                                   )
                                 : AppNetworkImage(
@@ -1263,7 +1261,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                             ),
                           ),
                         ],
-                        const Divider(color: AppColors.border, height: 24),
+                        Divider(color: context.appBorder, height: 24),
                         const Text('Rekening Transfer Manual (opsional)', style: AppTypography.cardTitle),
                         const SizedBox(height: 8),
                         TextField(
@@ -1319,9 +1317,9 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceElevated,
+                            color: context.appSurfaceElevated,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.border),
+                            border: Border.all(color: context.appBorder),
                           ),
                           child: SelectableText(
                             webhookUrl ??
@@ -1349,9 +1347,9 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceElevated,
+                            color: context.appSurfaceElevated,
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.border),
+                            border: Border.all(color: context.appBorder),
                           ),
                           child: Text(
                             displaySecret.isEmpty
@@ -1398,7 +1396,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: const Color(0xFFF87171),
                                 side: BorderSide(
-                                  color: canEdit ? const Color(0xFFF87171) : AppColors.border,
+                                  color: canEdit ? const Color(0xFFF87171) : context.appBorder,
                                 ),
                                 minimumSize: const Size(0, 48),
                               ),

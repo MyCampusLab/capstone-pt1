@@ -10,8 +10,6 @@ import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/partner_reports/domain/partner_sales_report_models.dart';
 import 'package:geges_smartbarber/features/partner_reports/presentation/providers/partner_sales_report_providers.dart';
 
-const Color _dangerBg = Color(0xFFB91C1C);
-
 Future<void> showExpenseEditorSheet(
   BuildContext context, {
   required String tenantId,
@@ -24,7 +22,7 @@ Future<void> showExpenseEditorSheet(
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -170,7 +168,7 @@ class _ExpenseEditorSheetBodyState extends ConsumerState<_ExpenseEditorSheetBody
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -237,7 +235,7 @@ class _ExpenseEditorSheetBodyState extends ConsumerState<_ExpenseEditorSheetBody
                     key: const Key('sr_expense_inline_error'),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _dangerBg,
+                      color: AppColors.dangerSolid,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(

@@ -5,8 +5,6 @@ import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/partner_payments/domain/partner_payment_models.dart';
 
-const Color _dangerButtonBg = Color(0xFFB91C1C);
-
 const List<String> _rejectQuickReasons = [
   'Nominal transfer tidak sesuai',
   'Foto bukti buram / tidak terbaca',
@@ -21,15 +19,15 @@ Future<void> showProofZoomDialog(
   return showDialog<void>(
     context: context,
     builder: (dialogContext) => Dialog.fullscreen(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       child: SafeArea(
         child: Column(
           children: [
             Container(
               padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                border: Border(bottom: BorderSide(color: AppColors.border)),
+              decoration: BoxDecoration(
+                color: context.appSurface,
+                border: Border(bottom: BorderSide(color: context.appBorder)),
               ),
               child: Row(
                 children: [
@@ -119,9 +117,9 @@ Future<bool> showVerifyPaymentDialog(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.appSurface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.appBorder),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -225,8 +223,8 @@ class _RejectProofSheetBodyState extends State<_RejectProofSheetBody> {
               for (final preset in _rejectQuickReasons)
                 ActionChip(
                   label: Text(preset),
-                  backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.border),
+                  backgroundColor: context.appSurface,
+                  side: BorderSide(color: context.appBorder),
                   labelStyle: AppTypography.helper.copyWith(color: AppColors.textPrimary),
                   onPressed: () => _applyChip(preset),
                 ),
@@ -262,7 +260,7 @@ class _RejectProofSheetBodyState extends State<_RejectProofSheetBody> {
                 child: ElevatedButton(
                   key: const Key('pv_reject_confirm_btn'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _dangerButtonBg,
+                    backgroundColor: AppColors.dangerSolid,
                     foregroundColor: AppColors.textPrimary,
                     minimumSize: const Size(0, 48),
                   ),
@@ -454,7 +452,7 @@ class _CandidateTile extends StatelessWidget {
       label: 'Tiket ${item.ticketNumber} ${item.customerName}$matchLabel, ${formatRupiah(item.amount)}',
       child: Material(
         key: Key('pv_candidate_${item.reservationId}'),
-        color: selected ? AppColors.activeTicketBg : AppColors.surface,
+        color: selected ? context.appHighlightSurface : context.appSurface,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -464,7 +462,7 @@ class _CandidateTile extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: selected ? AppColors.primary : AppColors.border,
+                color: selected ? AppColors.primary : context.appBorder,
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -596,7 +594,7 @@ class _DismissUnmatchedDialogBodyState extends State<_DismissUnmatchedDialogBody
         ElevatedButton(
           key: const Key('pv_dismiss_confirm_btn'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: _dangerButtonBg,
+            backgroundColor: AppColors.dangerSolid,
             foregroundColor: AppColors.textPrimary,
             minimumSize: const Size(0, 48),
           ),

@@ -8,6 +8,7 @@ import 'package:geges_smartbarber/core/config/app_flavor.dart';
 import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_router.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
+import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/features/auth/data/auth_repository.dart';
 import 'package:geges_smartbarber/features/auth/data/onboarding_storage.dart';
 import 'package:geges_smartbarber/features/auth/domain/auth_user.dart';
@@ -469,6 +470,18 @@ void main() {
       );
 
       expect(find.text('Panel Kasir'), findsOneWidget);
+      final scrollable = find
+          .descendant(
+            of: find.byKey(const Key('admin_dashboard_scroll_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('partner_tile_account')),
+        200,
+        scrollable: scrollable,
+      );
+      await tester.pumpAndSettle();
       for (final allowed in [
         'payments',
         'live_queue',
@@ -715,6 +728,60 @@ void main() {
       await tester.tap(find.byKey(const Key('partner_logout_confirm_btn')));
       await tester.pumpAndSettle();
       verify(authRepo.signOut).called(1);
+    });
+
+    testWidgets(
+        'renders carbon-steel palette and grouped Operate-Mode ledger without overflow at 320dp 1.4x',
+        (tester) async {
+      final authRepo = _MockAuthRepository();
+      final dashRepo = _MockPartnerDashboardRepository();
+      when(() => dashRepo.watchDashboardSummary(_tenantId))
+          .thenAnswer((_) => Stream.value(_sampleSummary()));
+
+      await _pumpPartnerApp(
+        tester,
+        user: _partnerUser(role: UserRole.adminOwner),
+        authRepo: authRepo,
+        dashboardRepo: dashRepo,
+        physicalSize: const Size(840, 2200), // 320dp width at 2.625 dpr
+        textScale: 1.4,
+      );
+
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      expect(scaffold.backgroundColor, AppColors.partnerBackground);
+
+      final opCard = tester.widget<Container>(find.byKey(const Key('partner_operational_card')));
+      final opDeco = opCard.decoration! as BoxDecoration;
+      expect(opDeco.color, AppColors.partnerSurface);
+
+      final scrollable = find
+          .descendant(
+            of: find.byKey(const Key('admin_dashboard_scroll_list')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      await tester.scrollUntilVisible(
+        find.text('Operasional Harian'),
+        220,
+        scrollable: scrollable,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Operasional Harian'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Manajemen Toko & Kas'),
+        220,
+        scrollable: scrollable,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Manajemen Toko & Kas'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('partner_tile_account')),
+        220,
+        scrollable: scrollable,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Akun'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

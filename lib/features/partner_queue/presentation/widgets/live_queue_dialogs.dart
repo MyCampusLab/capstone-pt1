@@ -5,8 +5,6 @@ import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/partner_queue/domain/partner_queue_models.dart';
 
-const Color _dangerBg = Color(0xFFB91C1C);
-
 Future<String?> showCancelQueueDialog(
   BuildContext context, {
   required LiveQueueItem item,
@@ -122,7 +120,7 @@ class _CancelQueueDialogState extends State<_CancelQueueDialog> {
           key: const Key('confirm_cancel_queue_btn'),
           onPressed: _submit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: _dangerBg,
+            backgroundColor: AppColors.dangerSolid,
             foregroundColor: AppColors.textPrimary,
             minimumSize: const Size(0, 48),
           ),
@@ -218,7 +216,7 @@ Future<bool> showConfirmMarkWalkInPaidDialog(
           onPressed: () => Navigator.of(dialogContext).pop(true),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.success,
-            foregroundColor: AppColors.background,
+            foregroundColor: context.appOnAccent,
             minimumSize: const Size(0, 48),
           ),
           child: const Text('Ya, Sudah Lunas'),
@@ -236,7 +234,7 @@ Future<void> showQueueItemDetailSheet(
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -253,7 +251,7 @@ Future<void> showQueueItemDetailSheet(
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),

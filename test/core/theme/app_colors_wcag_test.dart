@@ -113,5 +113,26 @@ void main() {
       expect(_contrastRatio(AppColors.background, AppColors.danger), greaterThanOrEqualTo(4.5));
       expect(_contrastRatio(AppColors.partnerBackground, AppColors.danger), greaterThanOrEqualTo(4.5));
     });
+
+    test('Partner onAccent pairs, highlightSurface, and disabled ElevatedButton pass AA >= 4.5:1', () {
+      expect(_contrastRatio(AppColors.partnerBackground, AppColors.success), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.partnerBackground, AppColors.warning), greaterThanOrEqualTo(4.5));
+
+      final partnerHighlight = Color.alphaBlend(
+        AppColors.primary.withValues(alpha: 0.08),
+        AppColors.partnerSurface,
+      );
+      expect(_contrastRatio(AppColors.textPrimary, partnerHighlight), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.textSecondary, partnerHighlight), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.textMuted, partnerHighlight), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.dangerText, partnerHighlight), greaterThanOrEqualTo(4.5));
+      expect(_contrastRatio(AppColors.infoText, partnerHighlight), greaterThanOrEqualTo(4.5));
+
+      expect(_contrastRatio(AppColors.textMuted, AppColors.surfaceElevated), greaterThanOrEqualTo(4.5));
+      expect(
+        _contrastRatio(AppColors.textMuted, AppColors.partnerSurfaceElevated),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
   });
 }

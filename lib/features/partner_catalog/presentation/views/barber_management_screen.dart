@@ -10,8 +10,6 @@ import 'package:geges_smartbarber/features/partner_catalog/domain/partner_catalo
 import 'package:geges_smartbarber/features/partner_catalog/presentation/providers/partner_catalog_providers.dart';
 import 'package:geges_smartbarber/features/partner_catalog/presentation/widgets/barber_editor_sheets.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-
 class BarberManagementScreen extends ConsumerStatefulWidget {
   const BarberManagementScreen({super.key});
 
@@ -68,7 +66,7 @@ class _BarberManagementScreenState extends ConsumerState<BarberManagementScreen>
           ElevatedButton(
             key: const Key('bm_confirm_mass_off_btn'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _errorSnackBg,
+              backgroundColor: AppColors.dangerSolid,
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(0, 48),
             ),
@@ -102,7 +100,7 @@ class _BarberManagementScreenState extends ConsumerState<BarberManagementScreen>
           ElevatedButton(
             key: const Key('bm_confirm_deactivate_btn'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: _errorSnackBg,
+              backgroundColor: AppColors.dangerSolid,
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(0, 48),
             ),
@@ -132,7 +130,7 @@ class _BarberManagementScreenState extends ConsumerState<BarberManagementScreen>
           if (!_isSheetOpen) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(SnackBar(content: Text(err), backgroundColor: _errorSnackBg));
+              ..showSnackBar(SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid));
           }
           ref.read(partnerCatalogActionProvider.notifier).clearMessages();
           return;
@@ -145,7 +143,7 @@ class _BarberManagementScreenState extends ConsumerState<BarberManagementScreen>
             ..showSnackBar(
               SnackBar(
                 content: Text(info),
-                backgroundColor: AppColors.surfaceElevated,
+                backgroundColor: context.appSurfaceElevated,
                 duration: undoIds.isNotEmpty
                     ? const Duration(seconds: 8)
                     : const Duration(seconds: 4),
@@ -178,7 +176,7 @@ class _BarberManagementScreenState extends ConsumerState<BarberManagementScreen>
     final canMutate = (board?.tenantIsActive ?? false) && tenantId != null;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text('Karyawan'),
         actions: [
@@ -213,9 +211,9 @@ class _BarberManagementScreenState extends ConsumerState<BarberManagementScreen>
           ? FloatingActionButton.extended(
               key: const Key('bm_add_barber_btn'),
               backgroundColor:
-                  actionState.isAnyBusy ? AppColors.surfaceElevated : AppColors.primary,
+                  actionState.isAnyBusy ? context.appSurfaceElevated : AppColors.primary,
               foregroundColor:
-                  actionState.isAnyBusy ? AppColors.textMuted : AppColors.background,
+                  actionState.isAnyBusy ? AppColors.textMuted : context.appOnAccent,
               onPressed: actionState.isAnyBusy
                   ? null
                   : () => unawaited(
@@ -435,7 +433,7 @@ class _MassOffSummaryCard extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFFF87171),
                 side: BorderSide(
-                  color: enabled ? const Color(0xFFF87171) : AppColors.border,
+                  color: enabled ? const Color(0xFFF87171) : context.appBorder,
                 ),
                 minimumSize: const Size(0, 48),
               ),
@@ -630,7 +628,7 @@ class _BarberCard extends StatelessWidget {
                     side: BorderSide(
                       color: canMutate && barber.canDeactivate
                           ? const Color(0xFFF87171)
-                          : AppColors.border,
+                          : context.appBorder,
                     ),
                     minimumSize: const Size(0, 48),
                   ),
@@ -649,7 +647,7 @@ class _BarberCard extends StatelessWidget {
                   onPressed: canMutate && !isBusy ? onRestore : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.success,
-                    foregroundColor: AppColors.background,
+                    foregroundColor: context.appOnAccent,
                     minimumSize: const Size(0, 48),
                   ),
                   icon: isBusy

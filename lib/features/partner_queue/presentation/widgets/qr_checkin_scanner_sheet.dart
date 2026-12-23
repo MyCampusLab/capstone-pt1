@@ -15,9 +15,6 @@ typedef QrScannerWidgetBuilder = Widget Function(
   ValueChanged<String> onDetect,
 );
 
-const Color _dangerBg = Color(0xFFB91C1C);
-const Color _dangerFg = Color(0xFFF87171);
-
 Future<PhysicalCheckInResult?> showQrCheckInScannerSheet(
   BuildContext context, {
   QrScannerWidgetBuilder? scannerBuilder,
@@ -25,7 +22,7 @@ Future<PhysicalCheckInResult?> showQrCheckInScannerSheet(
     showModalBottomSheet<PhysicalCheckInResult>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -161,7 +158,7 @@ class _QrCheckInScannerSheetState extends ConsumerState<QrCheckInScannerSheet> {
                 }
               },
               errorBuilder: (_, error, __) => ColoredBox(
-                color: AppColors.surfaceElevated,
+                color: context.appSurfaceElevated,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -169,7 +166,7 @@ class _QrCheckInScannerSheetState extends ConsumerState<QrCheckInScannerSheet> {
                     children: [
                       const Icon(
                         Icons.videocam_off_outlined,
-                        color: _dangerFg,
+                        color: AppColors.dangerText,
                         size: 36,
                       ),
                       const SizedBox(height: 8),
@@ -227,7 +224,7 @@ class _QrCheckInScannerSheetState extends ConsumerState<QrCheckInScannerSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.border,
+                  color: context.appBorder,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -343,7 +340,7 @@ class _QrCheckInScannerSheetState extends ConsumerState<QrCheckInScannerSheet> {
                   key: const Key('qr_checkin_error_banner'),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: _dangerBg,
+                    color: AppColors.dangerSolid,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -417,7 +414,7 @@ class _CameraOverlayButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: AppColors.background.withValues(alpha: 0.72),
+        color: context.appBackground.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(24),
         child: IconButton(
           tooltip: tooltip,

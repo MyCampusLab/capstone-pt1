@@ -29,10 +29,10 @@ class OfflineStatusBanner extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.wifi_off_rounded,
                       size: 16,
-                      color: AppColors.background,
+                      color: context.appOnAccent,
                     ),
                     const SizedBox(width: 8),
                     Flexible(
@@ -40,7 +40,7 @@ class OfflineStatusBanner extends StatelessWidget {
                         message,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.helper.copyWith(
-                          color: AppColors.background,
+                          color: context.appOnAccent,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

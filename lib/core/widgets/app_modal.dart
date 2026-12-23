@@ -18,10 +18,10 @@ class AppModalDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: AppColors.surfaceElevated,
+      backgroundColor: context.appSurfaceElevated,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.bannerRadius),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: context.appBorder),
       ),
       title: Text(title, style: AppTypography.sectionTitle),
       content: content,
@@ -42,7 +42,7 @@ Future<T?> showAppBottomSheet<T>({
     isScrollControlled: isScrollControlled,
     isDismissible: isDismissible,
     enableDrag: enableDrag,
-    backgroundColor: AppColors.surfaceElevated,
+    backgroundColor: context.appSurfaceElevated,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.sheetRadius)),
     ),
@@ -61,7 +61,7 @@ Future<T?> showAppBottomSheet<T>({
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.border,
+                color: sheetContext.appBorder,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),

@@ -16,10 +16,6 @@ import 'package:geges_smartbarber/features/partner_queue/presentation/widgets/li
 import 'package:geges_smartbarber/features/partner_queue/presentation/widgets/qr_checkin_scanner_sheet.dart';
 import 'package:go_router/go_router.dart';
 
-const Color _errorSnackBg = Color(0xFFB91C1C);
-const Color _infoAccentFg = Color(0xFF60A5FA);
-const Color _dangerAccentFg = Color(0xFFF87171);
-
 class LiveQueueScreen extends ConsumerStatefulWidget {
   const LiveQueueScreen({
     super.key,
@@ -107,7 +103,7 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(msg), backgroundColor: AppColors.surfaceElevated),
+        SnackBar(content: Text(msg), backgroundColor: context.appSurfaceElevated),
       );
   }
 
@@ -212,7 +208,7 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                SnackBar(content: Text(err), backgroundColor: _errorSnackBg),
+                SnackBar(content: Text(err), backgroundColor: AppColors.dangerSolid),
               );
             ref.read(partnerQueueActionProvider.notifier).clearMessages();
             return;
@@ -222,7 +218,7 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                SnackBar(content: Text(info), backgroundColor: AppColors.surfaceElevated),
+                SnackBar(content: Text(info), backgroundColor: context.appSurfaceElevated),
               );
             ref.read(partnerQueueActionProvider.notifier).clearMessages();
           }
@@ -234,7 +230,7 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
     _syncStopwatchTicker(hasInService: board?.hasAnyInService ?? false);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text(
           'Antrean Live',
@@ -272,7 +268,7 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('lq_fab_walk_in'),
         backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.background,
+        foregroundColor: context.appOnAccent,
         onPressed: () => unawaited(context.push('${AppRoutes.partnerManualBooking}?from=live')),
         icon: const Icon(Icons.person_add_alt_1_rounded),
         label: const Text('Walk-In'),
@@ -445,7 +441,7 @@ class _DateSwitcherBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.surface,
+      color: context.appSurface,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Row(
         children: [
@@ -513,7 +509,7 @@ class _StatusFilterRow extends StatelessWidget {
                 onSelected: (_) => onSelect(filter),
                 selectedColor: AppColors.primary.withValues(alpha: 0.22),
                 side: BorderSide(
-                  color: selected == filter ? AppColors.primary : AppColors.border,
+                  color: selected == filter ? AppColors.primary : context.appBorder,
                 ),
                 labelStyle: AppTypography.helper.copyWith(
                   color: selected == filter ? AppColors.primaryLight : AppColors.textPrimary,
@@ -549,9 +545,9 @@ class _ChairFilterRow extends StatelessWidget {
               label: const Text('Semua Kursi'),
               selected: selectedBarberId == null,
               onSelected: (_) => onSelect(null),
-              selectedColor: AppColors.surfaceElevated,
+              selectedColor: context.appSurfaceElevated,
               side: BorderSide(
-                color: selectedBarberId == null ? AppColors.primaryLight : AppColors.border,
+                color: selectedBarberId == null ? AppColors.primaryLight : context.appBorder,
               ),
               labelStyle: AppTypography.helper.copyWith(
                 color: selectedBarberId == null ? AppColors.primaryLight : AppColors.textSecondary,
@@ -565,9 +561,9 @@ class _ChairFilterRow extends StatelessWidget {
                 label: Text(barber.chipLabel),
                 selected: selectedBarberId == barber.id,
                 onSelected: (_) => onSelect(barber.id),
-                selectedColor: AppColors.surfaceElevated,
+                selectedColor: context.appSurfaceElevated,
                 side: BorderSide(
-                  color: selectedBarberId == barber.id ? AppColors.primaryLight : AppColors.border,
+                  color: selectedBarberId == barber.id ? AppColors.primaryLight : context.appBorder,
                 ),
                 labelStyle: AppTypography.helper.copyWith(
                   color: selectedBarberId == barber.id
@@ -705,7 +701,7 @@ class _LiveQueueItemCard extends StatelessWidget {
             children: [
               _TinyInfoPill(
                 label: item.isWalkIn ? 'Walk-in' : 'Online',
-                color: item.isWalkIn ? AppColors.primaryLight : _infoAccentFg,
+                color: item.isWalkIn ? AppColors.primaryLight : AppColors.infoText,
               ),
               if (item.status == 'checked_in' || item.status == 'on_hold' || item.status == 'in_service')
                 _TinyInfoPill(
@@ -754,12 +750,12 @@ class _LiveQueueItemCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 'Alasan: ${item.cancellationReason}',
-                style: AppTypography.helper.copyWith(color: _dangerAccentFg),
+                style: AppTypography.helper.copyWith(color: AppColors.dangerText),
               ),
             ),
           if (_hasActions) ...[
             const SizedBox(height: 10),
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: context.appBorder),
             const SizedBox(height: 10),
             if (isBusy)
               const Center(
@@ -776,7 +772,7 @@ class _LiveQueueItemCard extends StatelessWidget {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _buildActionButtons(canStart: canStart),
+                children: _buildActionButtons(context, canStart: canStart),
               ),
           ],
         ],
@@ -792,7 +788,7 @@ class _LiveQueueItemCard extends StatelessWidget {
       item.status == 'cancellation_requested' ||
       item.isWalkInUnpaid;
 
-  List<Widget> _buildActionButtons({required bool canStart}) {
+  List<Widget> _buildActionButtons(BuildContext context, {required bool canStart}) {
     final isPaidOnline = !item.isWalkIn && item.paymentStatus == 'verified';
     final markPaidButton = item.isWalkInUnpaid && item.paymentId != null
         ? OutlinedButton.icon(
@@ -824,7 +820,7 @@ class _LiveQueueItemCard extends StatelessWidget {
             onPressed: canStart ? onStart : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.success,
-              foregroundColor: AppColors.background,
+              foregroundColor: context.appOnAccent,
               minimumSize: const Size(0, 48),
             ),
             icon: const Icon(Icons.play_arrow_rounded, size: 20),
@@ -840,7 +836,7 @@ class _LiveQueueItemCard extends StatelessWidget {
             key: Key('lq_cancel_btn_${item.id}'),
             onPressed: disableActions ? null : onCancel,
             style: TextButton.styleFrom(
-              foregroundColor: _dangerAccentFg,
+              foregroundColor: AppColors.dangerText,
               minimumSize: const Size(0, 48),
             ),
             child: Text(isPaidOnline ? 'Ajukan Batal' : 'Batalkan'),
@@ -852,7 +848,7 @@ class _LiveQueueItemCard extends StatelessWidget {
             onPressed: canStart ? onStart : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.success,
-              foregroundColor: AppColors.background,
+              foregroundColor: context.appOnAccent,
               minimumSize: const Size(0, 48),
             ),
             icon: const Icon(Icons.play_arrow_rounded, size: 20),
@@ -868,7 +864,7 @@ class _LiveQueueItemCard extends StatelessWidget {
             key: Key('lq_cancel_btn_${item.id}'),
             onPressed: disableActions ? null : onCancel,
             style: TextButton.styleFrom(
-              foregroundColor: _dangerAccentFg,
+              foregroundColor: AppColors.dangerText,
               minimumSize: const Size(0, 48),
             ),
             child: Text(isPaidOnline ? 'Ajukan Batal' : 'Batalkan'),
@@ -887,7 +883,7 @@ class _LiveQueueItemCard extends StatelessWidget {
               key: Key('lq_cancel_btn_${item.id}'),
               onPressed: disableActions ? null : onCancel,
               style: TextButton.styleFrom(
-                foregroundColor: _dangerAccentFg,
+                foregroundColor: AppColors.dangerText,
                 minimumSize: const Size(0, 48),
               ),
               child: const Text('Batalkan'),

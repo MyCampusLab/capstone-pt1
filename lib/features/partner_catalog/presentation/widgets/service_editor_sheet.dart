@@ -10,8 +10,6 @@ import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/partner_catalog/domain/partner_catalog_models.dart';
 import 'package:geges_smartbarber/features/partner_catalog/presentation/providers/partner_catalog_providers.dart';
 
-const Color _dangerBg = Color(0xFFB91C1C);
-
 const List<String> _quickServiceGroups = [
   'Haircut',
   'Treatment',
@@ -31,7 +29,7 @@ Future<void> showServiceFormSheet(
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -214,7 +212,7 @@ class _ServiceFormSheetBodyState extends ConsumerState<_ServiceFormSheetBody> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: AppColors.border,
+                      color: context.appBorder,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -486,7 +484,7 @@ class _ServiceFormSheetBodyState extends ConsumerState<_ServiceFormSheetBody> {
                     key: const Key('sm_inline_error_banner'),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: _dangerBg,
+                      color: AppColors.dangerSolid,
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(

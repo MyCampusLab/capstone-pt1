@@ -15,8 +15,6 @@ enum ManualBookingSuccessAction {
   openLiveQueue,
 }
 
-const Color _dangerBg = Color(0xFFB91C1C);
-
 Future<ManualBookingSuccessAction?> showManualBookingSuccessSheet(
   BuildContext context, {
   required BookingResult result,
@@ -28,7 +26,7 @@ Future<ManualBookingSuccessAction?> showManualBookingSuccessSheet(
       isDismissible: false,
       enableDrag: false,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.appSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -226,7 +224,7 @@ class _ManualBookingSuccessSheetState extends ConsumerState<_ManualBookingSucces
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: _dangerBg,
+                    color: AppColors.dangerSolid,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -242,7 +240,7 @@ class _ManualBookingSuccessSheetState extends ConsumerState<_ManualBookingSucces
                   onPressed: _isMarkingPaid ? null : () => unawaited(_markPaid()),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.success,
-                    foregroundColor: AppColors.background,
+                    foregroundColor: context.appOnAccent,
                     minimumSize: const Size(0, 48),
                   ),
                   icon: _isMarkingPaid

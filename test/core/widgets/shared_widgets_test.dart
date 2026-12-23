@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 
@@ -156,6 +157,41 @@ void main() {
       );
       expect(find.bySemanticsLabel('Logo Geges SmartBarber'), findsOneWidget);
       expect(find.bySemanticsLabel('Logo SmartBarber Partner'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('AppModalDialog and AdminQueueCard adapt to Partner carbon-steel theme', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark(isPartner: true),
+          home: const Scaffold(
+            body: Column(
+              children: [
+                AppModalDialog(
+                  title: 'Konfirmasi',
+                  content: Text('Isi dialog'),
+                ),
+                AdminQueueCard(
+                  ticketNumber: 'W-02',
+                  customerName: 'Raka',
+                  serviceSummary: 'Cut Only',
+                  barberName: 'Ferdi',
+                  statusLabel: 'SIAP',
+                  statusTone: AppBadgeTone.primary,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
+      expect(dialog.backgroundColor, AppColors.partnerSurfaceElevated);
+      final shape = dialog.shape! as RoundedRectangleBorder;
+      expect(shape.side.color, AppColors.partnerBorder);
+
+      final ticketText = tester.widget<Text>(find.text('W-02'));
+      expect(ticketText.style?.color, AppColors.partnerBackground);
       expect(tester.takeException(), isNull);
     });
   });
