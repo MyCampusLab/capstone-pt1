@@ -103,10 +103,9 @@ class BoardingPassCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           booking.ticketNumber,
-                          style: AppTypography.display.copyWith(
-                            fontSize: 32,
+                          style: AppTypography.monoDisplay.copyWith(
+                            fontSize: 30,
                             color: AppColors.primaryLight,
-                            fontFeatures: AppTypography.tabular,
                           ),
                         ),
                       ],

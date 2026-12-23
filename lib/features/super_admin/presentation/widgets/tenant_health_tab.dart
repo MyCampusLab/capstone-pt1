@@ -225,8 +225,9 @@ class _TenantCard extends StatelessWidget {
             child: Text(
               tenant.slug,
               style: const TextStyle(
-                fontFamily: 'monospace',
+                fontFamily: AppTypography.monoFamily,
                 fontSize: 11,
+                fontWeight: FontWeight.w600,
                 color: AppColors.primaryLight,
               ),
             ),

@@ -1327,7 +1327,8 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                             key: const Key('bs_webhook_url_text'),
                             style: AppTypography.helper.copyWith(
                               color: AppColors.textPrimary,
-                              fontFamily: 'monospace',
+                              fontFamily: AppTypography.monoFamily,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -1358,7 +1359,8 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                             key: const Key('bs_webhook_secret_text'),
                             style: AppTypography.helper.copyWith(
                               color: AppColors.textPrimary,
-                              fontFamily: 'monospace',
+                              fontFamily: AppTypography.monoFamily,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),

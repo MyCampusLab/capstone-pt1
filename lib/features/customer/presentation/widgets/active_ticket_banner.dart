@@ -109,12 +109,9 @@ class ActiveTicketBanner extends StatelessWidget {
                               ticket.ticketNumber,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.tabularMetric.copyWith(
-                                fontFamily: AppTypography.displayFamily,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w800,
+                              style: AppTypography.monoDisplay.copyWith(
+                                fontSize: 21,
                                 color: AppColors.primaryLight,
-                                height: 1.05,
                               ),
                             ),
                           ),

@@ -264,28 +264,24 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          title: const Row(
+          title: Row(
             children: [
-              BrandLogoMark.partner(size: 32),
-              SizedBox(width: 10),
+              const BrandLogoMark.partner(size: 32),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'SMARTBARBER ECOSYSTEM',
+                      'SmartBarber',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppTypography.displayFamily,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.4,
-                        color: AppColors.textPrimary,
+                      style: AppTypography.sectionTitle.copyWith(
+                        fontSize: 15,
                       ),
                     ),
-                    Text(
-                      'Super Admin Console',
+                    const Text(
+                      'Super Admin',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

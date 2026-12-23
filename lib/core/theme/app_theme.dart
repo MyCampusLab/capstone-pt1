@@ -170,8 +170,9 @@ class AppTheme {
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,
       ),
-      textTheme: const TextTheme(
-        displaySmall: AppTypography.display,
+      textTheme: TextTheme(
+        displaySmall:
+            isPartner ? AppTypography.partnerDisplay : AppTypography.display,
         titleLarge: AppTypography.sectionTitle,
         titleMedium: AppTypography.cardTitle,
         bodyMedium: AppTypography.body,

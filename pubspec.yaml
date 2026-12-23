@@ -67,6 +67,8 @@ flutter:
   generate: true
   assets:
     - assets/images/
+    - assets/brand/logo_3d_customer.webp
+    - assets/brand/logo_3d_partner.webp
   fonts:
     - family: PlusJakartaSans
       fonts:
@@ -80,12 +82,18 @@ flutter:
           weight: 700
         - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
           weight: 800
-    - family: Syne
+    - family: BricolageGrotesque
       fonts:
-        - asset: assets/fonts/Syne-Bold.ttf
+        - asset: assets/fonts/BricolageGrotesque-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/BricolageGrotesque-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Syne-ExtraBold.ttf
-          weight: 800
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: true

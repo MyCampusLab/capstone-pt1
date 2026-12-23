@@ -280,7 +280,8 @@ void main() {
 
     await _pumpSuperAdmin(tester, repo: repo, authRepo: authRepo);
 
-    expect(find.text('SMARTBARBER ECOSYSTEM'), findsOneWidget);
+    expect(find.text('SmartBarber'), findsOneWidget);
+    expect(find.text('SMARTBARBER ECOSYSTEM'), findsNothing);
     expect(find.text('LIVE'), findsOneWidget);
     expect(find.text('Maju Jaya Barber'), findsOneWidget);
 

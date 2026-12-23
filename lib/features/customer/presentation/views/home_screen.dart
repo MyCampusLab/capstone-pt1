@@ -311,7 +311,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
-                          '$loadedShopsCount MITRA',
+                          '$loadedShopsCount lokasi',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.microBadge.copyWith(

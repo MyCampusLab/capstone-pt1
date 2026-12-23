@@ -96,30 +96,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const BrandLogoMark.customer(size: 92, showFrame: false),
+                    const BrandLogoMark.customer(size: 108, showFrame: false),
                     const SizedBox(height: 18),
                     Text(
-                      'GEGES',
+                      'Geges',
                       style: AppTypography.wordmark.copyWith(
-                        fontSize: 28,
-                        letterSpacing: 3.6,
+                        fontSize: 32,
+                        letterSpacing: -0.6,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 8),
                     Text(
-                      'SMARTBARBER',
-                      style: AppTypography.microBadge.copyWith(
-                        fontSize: 12,
-                        color: AppColors.primaryLight,
-                        letterSpacing: 3.2,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      'Antrean & Kasir Barbershop',
+                      'Cukur pas waktunya.',
                       style: AppTypography.helper.copyWith(
                         color: AppColors.textMuted,
-                        fontSize: 13,
+                        fontSize: 13.5,
                       ),
                     ),
                   ],

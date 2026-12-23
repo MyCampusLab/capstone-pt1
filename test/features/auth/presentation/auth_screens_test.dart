@@ -91,20 +91,21 @@ void main() {
       await tester.pumpWidget(_buildApp(flavor: AppFlavor.customer, authRepo: repo, onboarding: storage));
       await tester.pumpAndSettle();
 
-      expect(find.text('BEBAS REPOT'), findsOneWidget);
-      await tester.tap(find.text('LANJUTKAN'));
+      expect(find.text('Datang pas giliranmu'), findsOneWidget);
+      await tester.tap(find.text('Lanjut'));
       await tester.pumpAndSettle();
-      expect(find.text('JARINGAN KEMITRAAN'), findsOneWidget);
+      expect(find.text('Pilih barbershop favorit'), findsOneWidget);
 
-      await tester.tap(find.text('LANJUTKAN'));
+      await tester.tap(find.text('Lanjut'));
       await tester.pumpAndSettle();
-      expect(find.text('SISTEM CERDAS'), findsOneWidget);
+      expect(find.text('Bayar praktis, langsung duduk'), findsOneWidget);
 
-      await tester.tap(find.text('MULAI SEKARANG'));
+      await tester.tap(find.text('Mulai Sekarang'));
       await tester.pumpAndSettle();
 
       expect(storage.markedCount, 1);
-      expect(find.text('PORTAL PELANGGAN'), findsOneWidget);
+      expect(find.text('Masuk ke Geges'), findsOneWidget);
+      expect(find.text('PORTAL PELANGGAN'), findsNothing);
     });
 
     testWidgets('seen customer routes Splash directly to Login', (tester) async {
@@ -114,7 +115,8 @@ void main() {
       await tester.pumpWidget(_buildApp(flavor: AppFlavor.customer, authRepo: repo, onboarding: storage));
       await tester.pumpAndSettle();
 
-      expect(find.text('PORTAL PELANGGAN'), findsOneWidget);
+      expect(find.text('Masuk ke Geges'), findsOneWidget);
+      expect(find.text('PORTAL PELANGGAN'), findsNothing);
     });
   });
 
@@ -136,7 +138,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Switch to Daftar and verify PasswordStrengthMeter only appears when non-empty
-      await tester.tap(find.text('Daftar'));
+      await tester.tap(find.byKey(const Key('auth_tab_register')));
       await tester.pumpAndSettle();
       expect(find.byType(PasswordStrengthMeter), findsOneWidget);
       expect(find.textContaining('Kekuatan kata sandi:'), findsNothing);
@@ -145,7 +147,7 @@ void main() {
       expect(find.textContaining('Kuat'), findsOneWidget);
 
       // Switch back to Masuk and submit login
-      await tester.tap(find.text('Masuk'));
+      await tester.tap(find.byKey(const Key('auth_tab_login')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('auth_email_field')), 'budi@example.test');
       await tester.enterText(find.byKey(const Key('auth_password_field')), 'password123');
@@ -159,11 +161,11 @@ void main() {
       await tester.tap(find.text('Kirim'));
       await tester.pumpAndSettle();
       verify(() => repo.sendPasswordResetEmail(email: 'budi@example.test')).called(1);
-      expect(find.text('MASUK'), findsOneWidget);
+      expect(find.byKey(const Key('auth_submit_button')), findsOneWidget);
 
       // Legal pages reachable from footer
       final router = ProviderScope.containerOf(
-        tester.element(find.text('PORTAL PELANGGAN')),
+        tester.element(find.text('Masuk ke Geges')),
       ).read(appRouterProvider);
       unawaited(router.push(AppRoutes.terms));
       await tester.pumpAndSettle();
@@ -187,8 +189,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('PORTAL MITRA B2B'), findsOneWidget);
-      expect(find.text('Daftar'), findsNothing);
+      expect(find.text('Masuk Akun Mitra'), findsOneWidget);
+      expect(find.text('PORTAL MITRA B2B'), findsNothing);
+      expect(find.byKey(const Key('auth_tab_register')), findsNothing);
       expect(find.byKey(const Key('auth_google_button')), findsNothing);
     });
   });

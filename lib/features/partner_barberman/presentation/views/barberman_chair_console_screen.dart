@@ -890,7 +890,7 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             item.customerName,
-            style: AppTypography.display.copyWith(fontSize: 22),
+            style: AppTypography.partnerDisplay.copyWith(fontSize: 22),
           ),
           const SizedBox(height: 8),
           _ServiceAndNoteChips(item: item),
@@ -910,12 +910,9 @@ class _ActiveCuttingHeroCard extends StatelessWidget {
                   child: Text(
                     formatChairStopwatch(elapsed),
                     key: const Key('bc_stopwatch_text'),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 38,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                      fontFeatures: [FontFeature.tabularFigures()],
+                    style: AppTypography.monoDisplay.copyWith(
+                      fontSize: 36,
+                      letterSpacing: 0.6,
                     ),
                   ),
                 ),
@@ -1044,7 +1041,7 @@ class _NextGuestHeroCard extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             item.customerName,
-            style: AppTypography.display.copyWith(fontSize: 22),
+            style: AppTypography.partnerDisplay.copyWith(fontSize: 22),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1401,10 +1398,11 @@ class _TicketPill extends StatelessWidget {
       child: Text(
         ticketNumber,
         style: const TextStyle(
+          fontFamily: AppTypography.monoFamily,
           color: AppColors.primaryLight,
           fontSize: 12,
-          fontWeight: FontWeight.w800,
-          fontFeatures: [FontFeature.tabularFigures()],
+          fontWeight: FontWeight.w700,
+          fontFeatures: AppTypography.tabular,
         ),
       ),
     );

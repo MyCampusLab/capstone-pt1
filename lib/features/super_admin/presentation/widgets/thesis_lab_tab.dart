@@ -340,8 +340,9 @@ class _ThesisLabContent extends StatelessWidget {
                   Text(
                     ts.tenantSlug,
                     style: const TextStyle(
-                      fontFamily: 'monospace',
+                      fontFamily: AppTypography.monoFamily,
                       fontSize: 11,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.textMuted,
                     ),
                   ),

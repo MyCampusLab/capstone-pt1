@@ -67,9 +67,9 @@ class AdminDashboardScreen extends ConsumerWidget {
     final user = ref.watch(authUserProvider).valueOrNull;
     final role = user?.role;
     final roleSubtitle = switch (role) {
-      UserRole.adminOwner => 'Panel Kontrol Pemilik',
-      UserRole.cashier => 'Panel Kasir',
-      _ => 'Portal Mitra',
+      UserRole.adminOwner => 'Pemilik',
+      UserRole.cashier => 'Kasir',
+      _ => 'Mitra',
     };
     final summaryAsync = ref.watch(partnerDashboardSummaryProvider);
     final opState = ref.watch(partnerOperationalActionProvider);
@@ -221,7 +221,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                   if (summary.pendingRefundsBadge > 0) ...[
                     const SizedBox(height: 8),
                     Text(
-                      'Terdapat ${summary.pendingRefundsBadge} request batal/refund aktif di menu Request Batal.',
+                      '${summary.pendingRefundsBadge} pengajuan batal menunggu di menu Request Batal.',
                       style: AppTypography.helper.copyWith(color: AppColors.warning),
                     ),
                   ],
@@ -302,16 +302,12 @@ class _DashboardTopBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                tenantName.toUpperCase(),
+                tenantName,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: AppTypography.displayFamily,
+                style: AppTypography.partnerDisplay.copyWith(
                   fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  height: 1.15,
-                  letterSpacing: 0.2,
-                  color: AppColors.textPrimary,
+                  height: 1.2,
                 ),
               ),
               const SizedBox(height: 4),
@@ -403,7 +399,7 @@ class _OperationalStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = isOpen ? AppColors.success : AppColors.dangerText;
-    final statusLabel = isOpen ? 'OPERASIONAL BUKA' : 'OPERASIONAL TUTUP';
+    final statusLabel = isOpen ? 'Toko Buka' : 'Toko Tutup';
     final canToggle = summary.isActive && !isUpdating;
     final radius = BorderRadius.circular(AppTheme.bannerRadius);
 
@@ -722,7 +718,7 @@ class _NextScheduleCard extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  'JADWAL BERIKUTNYA',
+                                  'Jadwal Berikutnya',
                                   style: AppTypography.microBadge.copyWith(
                                     color: AppColors.primaryLight,
                                   ),
@@ -744,7 +740,7 @@ class _NextScheduleCard extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'JADWAL BERIKUTNYA',
+                                  'Jadwal Berikutnya',
                                   style: AppTypography.microBadge.copyWith(
                                     color: AppColors.primaryLight,
                                   ),
@@ -768,13 +764,8 @@ class _NextScheduleCard extends StatelessWidget {
                                   children: [
                                     Text(
                                       schedule.formattedStartTimeWib,
-                                      style: const TextStyle(
-                                        fontFamily: AppTypography.displayFamily,
+                                      style: AppTypography.monoDisplay.copyWith(
                                         fontSize: 24,
-                                        fontWeight: FontWeight.w800,
-                                        height: 1,
-                                        color: AppColors.textPrimary,
-                                        fontFeatures: AppTypography.tabular,
                                       ),
                                     ),
                                     const SizedBox(height: 3),

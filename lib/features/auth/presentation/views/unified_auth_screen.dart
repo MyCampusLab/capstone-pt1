@@ -172,30 +172,28 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
               Center(
                 child: BrandLogoMark(
                   isPartner: isPartner,
-                  size: 76,
+                  size: 84,
                 ),
               ),
-              const SizedBox(height: 16),
-              Center(
-                child: Text(
-                  isPartner ? 'PORTAL MITRA B2B' : 'PORTAL PELANGGAN',
-                  style: AppTypography.microBadge.copyWith(
-                    color: AppColors.primaryLight,
-                    letterSpacing: 1.4,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 18),
               Text(
-                flavor.displayName,
+                isPartner
+                    ? 'Masuk Akun Mitra'
+                    : (effectiveMode == AuthMode.login
+                        ? 'Masuk ke Geges'
+                        : 'Buat Akun Geges'),
                 textAlign: TextAlign.center,
-                style: AppTypography.display,
+                style: isPartner
+                    ? AppTypography.partnerDisplay
+                    : AppTypography.display,
               ),
               const SizedBox(height: 6),
               Text(
                 isPartner
-                    ? 'Masuk dengan akun pemilik, kasir, kapster, atau Super Admin.'
-                    : 'Masuk atau daftar akun untuk memesan antrean dengan cepat.',
+                    ? 'Khusus pemilik barbershop, kasir, dan kapster.'
+                    : (effectiveMode == AuthMode.login
+                        ? 'Pesan kursi dan pantau antrean langsung dari HP.'
+                        : 'Daftar gratis untuk pesan antrean tanpa tunggu lama.'),
                 textAlign: TextAlign.center,
                 style: AppTypography.body.copyWith(color: AppColors.textMuted),
               ),
@@ -336,22 +334,22 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
                   onPressed: actionState.isLoading ? null : () => unawaited(_submit()),
                   child: actionState.isLoading
                       ? const AppLoadingIndicator.button()
-                      : Text(effectiveMode == AuthMode.login ? 'MASUK' : 'BUAT AKUN'),
+                      : Text(effectiveMode == AuthMode.login ? 'Masuk' : 'Daftar Akun'),
                 ),
               ),
               if (!isPartner) ...[
                 const SizedBox(height: 20),
-                const Row(
+                Row(
                   children: [
-                    Expanded(child: Divider(color: AppColors.border)),
-                    Padding(
+                    Expanded(child: Divider(color: context.appBorder)),
+                    const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         'atau lanjutkan dengan',
                         style: AppTypography.helper,
                       ),
                     ),
-                    Expanded(child: Divider(color: AppColors.border)),
+                    Expanded(child: Divider(color: context.appBorder)),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -405,7 +403,7 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
                 const AppCard(
                   radius: AppTheme.bannerRadius,
                   child: Text(
-                    'Akun mitra didaftarkan melalui formulir kemitraan atau Super Admin.',
+                    'Belum punya akun mitra? Ajukan lewat menu kemitraan atau hubungi admin.',
                     style: AppTypography.helper,
                     textAlign: TextAlign.center,
                   ),
@@ -501,7 +499,7 @@ class _ModeTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tab(String label, AuthMode target) {
+    Widget tab(String label, AuthMode target, Key key) {
       final selected = mode == target;
       return Expanded(
         child: Semantics(
@@ -511,6 +509,7 @@ class _ModeTabs extends StatelessWidget {
             color: selected ? AppColors.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             child: InkWell(
+              key: key,
               onTap: () => onChanged(target),
               borderRadius: BorderRadius.circular(10),
               child: Padding(
@@ -520,7 +519,7 @@ class _ModeTabs extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: AppTypography.cta.copyWith(
                     fontSize: 14,
-                    color: selected ? AppColors.background : AppColors.textMuted,
+                    color: selected ? context.appOnAccent : AppColors.textMuted,
                   ),
                 ),
               ),
@@ -533,14 +532,14 @@ class _ModeTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appSurface,
         borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.appBorder),
       ),
       child: Row(
         children: [
-          tab('Masuk', AuthMode.login),
-          tab('Daftar', AuthMode.register),
+          tab('Masuk', AuthMode.login, const Key('auth_tab_login')),
+          tab('Daftar', AuthMode.register, const Key('auth_tab_register')),
         ],
       ),
     );

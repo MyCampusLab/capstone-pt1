@@ -70,10 +70,9 @@ class CheckInQrCard extends StatelessWidget {
           Center(
             child: Text(
               booking.ticketNumber,
-              style: AppTypography.display.copyWith(
-                fontSize: 36,
+              style: AppTypography.monoDisplay.copyWith(
+                fontSize: 34,
                 color: AppColors.primaryLight,
-                fontFeatures: AppTypography.tabular,
               ),
             ),
           ),

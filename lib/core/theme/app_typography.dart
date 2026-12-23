@@ -4,25 +4,36 @@ import 'package:geges_smartbarber/core/theme/app_colors.dart';
 class AppTypography {
   const AppTypography._();
 
-  static const String displayFamily = 'Syne';
+  static const String displayFamily = 'BricolageGrotesque';
   static const String bodyFamily = 'PlusJakartaSans';
+  static const String monoFamily = 'JetBrainsMono';
 
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 
   static const TextStyle display = TextStyle(
     fontFamily: displayFamily,
     fontSize: 26,
+    fontWeight: FontWeight.w700,
+    height: 1.18,
+    letterSpacing: -0.45,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle partnerDisplay = TextStyle(
+    fontFamily: bodyFamily,
+    fontSize: 24,
     fontWeight: FontWeight.w800,
-    height: 1.12,
-    letterSpacing: -0.4,
+    height: 1.2,
+    letterSpacing: -0.35,
     color: AppColors.textPrimary,
   );
 
   static const TextStyle wordmark = TextStyle(
     fontFamily: displayFamily,
-    fontSize: 22,
-    fontWeight: FontWeight.w800,
-    letterSpacing: 1.8,
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    height: 1.1,
+    letterSpacing: -0.5,
     color: AppColors.textPrimary,
   );
 
@@ -77,6 +88,25 @@ class AppTypography {
     fontFamily: bodyFamily,
     fontSize: 16,
     fontWeight: FontWeight.w700,
+    fontFeatures: tabular,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle monoMetric = TextStyle(
+    fontFamily: monoFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w700,
+    height: 1.15,
+    fontFeatures: tabular,
+    color: AppColors.textPrimary,
+  );
+
+  static const TextStyle monoDisplay = TextStyle(
+    fontFamily: monoFamily,
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    height: 1.1,
+    letterSpacing: -0.3,
     fontFeatures: tabular,
     color: AppColors.textPrimary,
   );

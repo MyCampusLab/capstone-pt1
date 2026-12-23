@@ -128,10 +128,9 @@ class _ManualBookingSuccessSheetState extends ConsumerState<_ManualBookingSucces
                     Text(
                       result.ticketNumber,
                       key: const Key('mb_success_ticket_number'),
-                      style: AppTypography.display.copyWith(
-                        fontSize: 40,
+                      style: AppTypography.monoDisplay.copyWith(
+                        fontSize: 36,
                         color: AppColors.primaryLight,
-                        fontFeatures: AppTypography.tabular,
                       ),
                     ),
                     const SizedBox(height: 4),

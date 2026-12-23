@@ -36,10 +36,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Geges SmartBarber'), findsOneWidget);
-      expect(find.text('PORTAL PELANGGAN'), findsOneWidget);
+      expect(find.text('Masuk ke Geges'), findsOneWidget);
+      expect(find.text('PORTAL PELANGGAN'), findsNothing);
 
-      final ctx = tester.element(find.text('Geges SmartBarber'));
+      final ctx = tester.element(find.text('Masuk ke Geges'));
       expect(AppLocalizations.of(ctx)!.termFooterPre.endsWith(' '), isTrue);
     });
 
@@ -58,10 +58,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('SmartBarber Partner'), findsOneWidget);
-      expect(find.text('PORTAL MITRA B2B'), findsOneWidget);
+      expect(find.text('Masuk Akun Mitra'), findsOneWidget);
+      expect(find.text('PORTAL MITRA B2B'), findsNothing);
 
-      final ctx = tester.element(find.text('SmartBarber Partner'));
+      final ctx = tester.element(find.text('Masuk Akun Mitra'));
       expect(AppLocalizations.of(ctx)!.btnRequestRefund, isNotEmpty);
       expect(AppLocalizations.of(ctx)!.appTitle, 'Geges SmartBarber');
     });

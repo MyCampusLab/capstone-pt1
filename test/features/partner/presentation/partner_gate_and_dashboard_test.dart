@@ -387,7 +387,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('adminOwner renders uppercase store, 6 KPIs, next schedule, and 10 tiles at 1.4x',
+    testWidgets('adminOwner renders title-case store, 6 KPIs, next schedule, and 10 tiles at 1.4x',
         (tester) async {
       final authRepo = _MockAuthRepository();
       final dashRepo = _MockPartnerDashboardRepository();
@@ -402,18 +402,18 @@ void main() {
         textScale: 1.4,
       );
 
-      expect(find.text('FEBRIAN BARBERSHOP'), findsOneWidget);
-      expect(find.text('Panel Kontrol Pemilik'), findsOneWidget);
+      expect(find.text('Febrian Barbershop'), findsOneWidget);
+      expect(find.text('Pemilik'), findsOneWidget);
       expect(find.text('LIVE'), findsOneWidget);
-      expect(find.text('OPERASIONAL BUKA'), findsOneWidget);
-      expect(find.textContaining('request batal/refund aktif'), findsOneWidget);
+      expect(find.text('Toko Buka'), findsOneWidget);
+      expect(find.textContaining('pengajuan batal menunggu'), findsOneWidget);
       expect(find.byKey(const Key('kpi_verification')), findsOneWidget);
       expect(find.byKey(const Key('kpi_scheduled')), findsOneWidget);
       expect(find.byKey(const Key('kpi_active')), findsOneWidget);
       expect(find.byKey(const Key('kpi_unpaid')), findsOneWidget);
       expect(find.byKey(const Key('kpi_completed')), findsOneWidget);
       expect(find.byKey(const Key('kpi_cancelled')), findsOneWidget);
-      expect(find.text('JADWAL BERIKUTNYA'), findsOneWidget);
+      expect(find.text('Jadwal Berikutnya'), findsOneWidget);
       expect(find.text('13:30'), findsOneWidget);
 
       final scrollable = find
@@ -469,7 +469,7 @@ void main() {
         dashboardRepo: dashRepo,
       );
 
-      expect(find.text('Panel Kasir'), findsOneWidget);
+      expect(find.text('Kasir'), findsOneWidget);
       final scrollable = find
           .descendant(
             of: find.byKey(const Key('admin_dashboard_scroll_list')),
@@ -557,7 +557,8 @@ void main() {
         user: _partnerUser(role: UserRole.superAdmin, tenantId: null),
         authRepo: authRepo,
       );
-      expect(find.text('SMARTBARBER ECOSYSTEM'), findsOneWidget);
+      expect(find.text('SmartBarber'), findsOneWidget);
+      expect(find.text('SMARTBARBER ECOSYSTEM'), findsNothing);
       for (final blocked in [AppRoutes.partnerAdmin, AppRoutes.partnerBarberman]) {
         container.read(appRouterProvider).go(blocked);
         await tester.pumpAndSettle();
@@ -643,7 +644,7 @@ void main() {
       await tester.pumpAndSettle();
       verify(() => dashRepo.setOperationalStatus(tenantId: _tenantId, isOpen: false)).called(1);
       // Confirmed state persists visually instead of snapping back.
-      expect(find.text('OPERASIONAL TUTUP'), findsOneWidget);
+      expect(find.text('Toko Tutup'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('partner_operational_switch')));
       await tester.pumpAndSettle();

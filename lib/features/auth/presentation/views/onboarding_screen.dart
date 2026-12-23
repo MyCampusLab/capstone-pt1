@@ -36,24 +36,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const List<_OnboardingSlide> _slides = [
     _OnboardingSlide(
       variant: OnboardingArtVariant.precisionQueue,
-      eyebrow: 'ESTIMASI FUZZY SUGENO',
-      title: 'BEBAS REPOT',
+      eyebrow: 'Estimasi Waktu Cerdas',
+      title: 'Datang pas giliranmu',
       subtitle:
-          'Estimasi durasi potong berbasis Fuzzy Sugeno membantu Anda datang tepat waktu tanpa antre lama di lokasi.',
+          'Estimasi jam potong dihitung otomatis sesuai layanan, jadi kamu tak perlu antre lama di tempat.',
     ),
     _OnboardingSlide(
       variant: OnboardingArtVariant.partnerNetwork,
-      eyebrow: '3 MITRA TEGAL',
-      title: 'JARINGAN KEMITRAAN',
+      eyebrow: 'Barbershop Tegal',
+      title: 'Pilih barbershop favorit',
       subtitle:
-          'Hadir bersama Febrian Barbershop, RR Barber Studio, dan Stupid Culture Barbershop di Tegal.',
+          'Pesan kursi di Febrian Barbershop, RR Barber Studio, dan mitra pilihan lainnya di Tegal.',
     ),
     _OnboardingSlide(
       variant: OnboardingArtVariant.smartDispatch,
-      eyebrow: 'DISPATCH & QR H-10',
-      title: 'SISTEM CERDAS',
+      eyebrow: 'QRIS & Check-In Cepat',
+      title: 'Bayar praktis, langsung duduk',
       subtitle:
-          'Pembagian kapster adil Smart Dispatch, QRIS dinamis 15 menit, dan tiket check-in QR H-10.',
+          'Bayar lewat QRIS, tunjukkan QR tiket 10 menit sebelum jadwal, dan kapster siap melayanimu.',
     ),
   ];
 
@@ -187,9 +187,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             Text(
                               slide.title,
                               style: AppTypography.display.copyWith(
-                                fontSize: 28,
-                                height: 1.08,
-                                letterSpacing: -0.2,
+                                fontSize: 27,
+                                height: 1.16,
+                                letterSpacing: -0.5,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -239,7 +239,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: _submitting ? null : _next,
-                      child: Text(isLast ? 'MULAI SEKARANG' : 'LANJUTKAN'),
+                      child: Text(isLast ? 'Mulai Sekarang' : 'Lanjut'),
                     ),
                   ),
                 ],
