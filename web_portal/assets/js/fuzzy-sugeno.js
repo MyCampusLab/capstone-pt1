@@ -414,3 +414,30 @@ export function generateBookingTimeSlots({
 
   return slots;
 }
+
+export function groupServicesPrioritizingHaircut(services) {
+  if (!Array.isArray(services) || services.length === 0) return [];
+  const buckets = new Map();
+  for (const svc of services) {
+    const rawGroup = String(svc?.service_group || "").trim();
+    const label = rawGroup || "Layanan";
+    const key = label.toLowerCase();
+    if (!buckets.has(key)) {
+      buckets.set(key, { group: label, items: [] });
+    }
+    buckets.get(key).items.push(svc);
+  }
+  const ordered = [...buckets.values()];
+  for (const bucket of ordered) {
+    bucket.items.sort(
+      (a, b) =>
+        Number(a?.sort_order ?? 0) - Number(b?.sort_order ?? 0) ||
+        String(a?.name || "").localeCompare(String(b?.name || ""), "id"),
+    );
+  }
+  const isHaircut = (name) => /hair\s*cut|cukur/i.test(String(name || ""));
+  return [
+    ...ordered.filter((b) => isHaircut(b.group)),
+    ...ordered.filter((b) => !isHaircut(b.group)),
+  ];
+}

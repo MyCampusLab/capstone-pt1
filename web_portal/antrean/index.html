@@ -14,6 +14,7 @@
     <script type="module" src="/assets/js/booking.js"></script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Lewati ke isi utama</a>
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand-link" href="/">
@@ -25,12 +26,42 @@
           <a href="/antrean/" aria-current="page">Antrean</a>
           <a href="/mitra/">Mitra</a>
           <a href="/hapus-akun/">Hapus Akun</a>
+          <button type="button" class="btn btn-ghost btn-sm nav-a11y-btn" id="text-size-toggle" aria-pressed="false">
+            A+ Teks Besar
+          </button>
         </nav>
       </div>
     </header>
 
-    <main class="site-main">
+    <main class="site-main" id="main-content">
       <div class="container">
+        <div class="account-bar" aria-label="Status akun dan tiket">
+          <p class="account-bar-copy" id="account-bar-copy">
+            Lihat antrean bebas tanpa login. Masuk hanya saat mau pesan.
+          </p>
+          <div class="account-bar-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="open-auth-btn">
+              Masuk / Tiket Saya
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="my-tickets-btn">
+              Tiket Saya
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="auth-logout-btn">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <div class="active-ticket-banner hidden" id="active-ticket-banner" role="status" aria-live="polite">
+          <div>
+            <strong id="active-ticket-banner-title">Kamu punya tiket aktif</strong>
+            <div class="muted" id="active-ticket-banner-meta">-</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="open-active-ticket-btn">
+            Buka QR Tiket
+          </button>
+        </div>
+
         <div class="notice hidden" id="booking-notice" role="status" aria-live="polite"></div>
 
         <section class="hidden" id="shop-picker-section">
@@ -78,12 +109,13 @@
           <div class="booking-grid">
             <div>
               <section class="panel" aria-labelledby="heading-date">
-                <h2 id="heading-date">1. Pilih tanggal kunjungan</h2>
+                <h2 id="heading-date">1. Pilih hari kunjungan</h2>
                 <div class="date-strip" id="date-strip" role="group" aria-label="14 hari ke depan"></div>
               </section>
 
               <section class="panel" aria-labelledby="heading-service">
-                <h2 id="heading-service">2. Pilih layanan</h2>
+                <h2 id="heading-service">2. Pilih layanan cukur</h2>
+                <p class="muted">Pilih satu atau lebih layanan. Layanan potong rambut ditampilkan paling atas.</p>
                 <div class="option-list" id="service-list"></div>
               </section>
 
@@ -93,58 +125,19 @@
               </section>
 
               <section class="panel" aria-labelledby="heading-slot">
-                <h2 id="heading-slot">4. Perkiraan jam hadir</h2>
-                <p class="muted" id="slot-hint">Pilih minimal satu layanan untuk melihat perkiraan slot jam.</p>
+                <h2 id="heading-slot">4. Jam hadir, cara bayar &amp; catatan</h2>
+                <p class="muted" id="slot-hint">Pilih minimal satu layanan untuk melihat perkiraan jam hadir.</p>
                 <div class="slot-grid" id="slot-grid"></div>
-              </section>
-
-              <section class="panel" aria-labelledby="heading-auth">
-                <h2 id="heading-auth">5. Akun pemesan &amp; metode bayar</h2>
-
-                <div class="auth-summary hidden" id="auth-logged-in">
-                  <div>
-                    <div class="muted">Masuk sebagai</div>
-                    <strong id="auth-email-label"></strong>
-                  </div>
-                  <button type="button" class="btn btn-ghost btn-sm" id="auth-logout-btn">Keluar</button>
-                </div>
-
-                <div id="auth-logged-out">
-                  <div class="tab-bar" role="tablist" aria-label="Mode akun">
-                    <button type="button" class="tab-btn" role="tab" id="tab-login-btn" aria-selected="true">
-                      Masuk
-                    </button>
-                    <button type="button" class="tab-btn" role="tab" id="tab-signup-btn" aria-selected="false">
-                      Daftar cepat
-                    </button>
-                  </div>
-                  <div class="notice hidden" id="auth-notice" role="status" aria-live="polite"></div>
-                  <form id="inline-auth-form">
-                    <div class="field hidden" id="signup-name-wrap">
-                      <label for="auth-name">Nama lengkap</label>
-                      <input type="text" id="auth-name" autocomplete="name" maxlength="120" />
-                    </div>
-                    <div class="field">
-                      <label for="auth-email">Email</label>
-                      <input type="email" id="auth-email" autocomplete="email" required />
-                    </div>
-                    <div class="field">
-                      <label for="auth-password">Kata sandi</label>
-                      <input type="password" id="auth-password" autocomplete="current-password" minlength="8" required />
-                    </div>
-                    <button type="submit" class="btn btn-secondary" id="auth-submit-btn">Masuk</button>
-                  </form>
-                </div>
 
                 <div class="section-block">
-                  <h3>Metode pembayaran</h3>
+                  <h3>Cara pembayaran</h3>
                   <div class="option-list">
                     <label class="option-row">
                       <span class="option-row-left">
                         <input type="radio" name="pay-method" id="pay-qris-radio" value="qris" checked />
                         <span>
-                          <span class="option-title">QRIS Dinamis (0% biaya gateway)</span>
-                          <span class="option-desc">Dana langsung ke QRIS merchant toko dengan kode unik 3 digit.</span>
+                          <span class="option-title">QRIS (Scan Langsung, Tanpa Biaya Admin)</span>
+                          <span class="option-desc">Dana langsung ke QRIS toko memakai kode unik 3 digit agar cepat terdeteksi.</span>
                         </span>
                       </span>
                     </label>
@@ -152,7 +145,7 @@
                       <span class="option-row-left">
                         <input type="radio" name="pay-method" id="pay-manual-radio" value="transfer_manual" />
                         <span>
-                          <span class="option-title">Transfer Manual</span>
+                          <span class="option-title">Transfer Bank Manual</span>
                           <span class="option-desc">Transfer ke rekening toko lalu unggah foto bukti bayar.</span>
                         </span>
                       </span>
@@ -176,7 +169,7 @@
                   </div>
                   <div class="field">
                     <label for="booking-notes">Catatan gaya rambut (opsional)</label>
-                    <textarea id="booking-notes" placeholder="Mis. rapikan samping saja, skin fade rendah." maxlength="400"></textarea>
+                    <textarea id="booking-notes" placeholder="Mis. rapikan samping saja, tidak terlalu pendek." maxlength="400"></textarea>
                   </div>
                 </div>
               </section>
@@ -186,7 +179,7 @@
               <div class="panel panel-accent">
                 <h2>Ringkasan booking</h2>
                 <div class="summary-line">
-                  <span>Tanggal</span>
+                  <span>Hari</span>
                   <strong id="summary-date">-</strong>
                 </div>
                 <div class="summary-line">
@@ -195,10 +188,10 @@
                 </div>
                 <div class="summary-line">
                   <span>Kapster</span>
-                  <strong id="summary-barber">Antrean Tercepat</strong>
+                  <strong id="summary-barber">Kapster Tercepat</strong>
                 </div>
                 <div class="summary-line">
-                  <span>Estimasi durasi</span>
+                  <span>Perkiraan lama</span>
                   <span class="mono" id="summary-duration">-</span>
                 </div>
                 <div class="summary-line">
@@ -214,14 +207,63 @@
                     Buat tiket &amp; lanjut bayar
                   </button>
                 </div>
+                <p class="field-hint" id="login-hint-under-cta">
+                  Kamu baru diminta masuk saat menekan tombol di atas. Pilihan layananmu tetap tersimpan.
+                </p>
               </div>
             </aside>
           </div>
         </section>
 
+        <section class="hidden container-narrow" id="my-tickets-section" aria-live="polite"></section>
         <section class="hidden container-narrow" id="ticket-section" aria-live="polite"></section>
       </div>
     </main>
+
+    <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-dialog-title">
+      <div class="dialog-header">
+        <h2 id="auth-dialog-title">Masuk untuk menyimpan tiket</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="auth-dialog-close" aria-label="Tutup jendela masuk">
+          Tutup
+        </button>
+      </div>
+      <p class="muted" id="auth-dialog-desc">
+        Agar QR tiket dan status antreanmu aman tersimpan saat browser ditutup, masuk atau daftar dulu sebentar.
+      </p>
+      <div class="tab-bar" role="tablist" aria-label="Mode akun">
+        <button type="button" class="tab-btn" role="tab" id="tab-login-btn" aria-selected="true">
+          Masuk
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-signup-btn" aria-selected="false">
+          Daftar Baru
+        </button>
+      </div>
+      <div class="notice hidden" id="auth-notice" role="status" aria-live="polite"></div>
+      <form id="inline-auth-form">
+        <div class="field hidden" id="signup-name-wrap">
+          <label for="auth-name">Nama panggilan atau lengkap</label>
+          <input type="text" id="auth-name" autocomplete="name" maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" autocomplete="email" placeholder="nama@email.com" required />
+        </div>
+        <div class="field">
+          <label for="auth-password">Kata sandi (minimal 8 huruf/angka)</label>
+          <div class="password-row">
+            <input type="password" id="auth-password" autocomplete="current-password" minlength="8" required />
+            <button type="button" class="btn btn-ghost btn-sm" id="auth-toggle-pw-btn" aria-pressed="false">
+              Tampilkan
+            </button>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn btn-primary btn-block" id="auth-submit-btn">
+            Masuk &amp; lanjutkan
+          </button>
+        </div>
+      </form>
+    </dialog>
 
     <footer class="site-footer">
       <div class="container footer-inner">

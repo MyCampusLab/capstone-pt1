@@ -1,14 +1,61 @@
 import { getConfig, isConfigured } from "./config.js";
 
-// Keep auth tokens strictly in module memory (never localStorage/sessionStorage).
+const SESSION_STORAGE_KEY = "geges_web_session_v1";
+
+// Keep auth tokens strictly in module memory + tab-scoped sessionStorage (never localStorage).
 let memorySession = null;
 
+function persistSession(session) {
+  memorySession = session;
+  try {
+    if (typeof globalThis.sessionStorage === "undefined") return;
+    if (session) {
+      globalThis.sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
+    } else {
+      globalThis.sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage failures in restricted browsing modes.
+  }
+}
+
+function hydrateSession() {
+  try {
+    if (typeof globalThis.sessionStorage === "undefined") return null;
+    const raw = globalThis.sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && typeof parsed.accessToken === "string" && parsed.accessToken) {
+      return parsed;
+    }
+  } catch {
+    // Corrupt session entry is ignored safely.
+  }
+  return null;
+}
+
+function buildSession(data) {
+  const expiresIn = Number(data?.expires_in || 3600);
+  const expiresAt = Number.isFinite(Number(data?.expires_at))
+    ? Number(data.expires_at)
+    : Math.floor(Date.now() / 1000) + Math.max(60, expiresIn);
+  return {
+    accessToken: data.access_token,
+    refreshToken: typeof data.refresh_token === "string" ? data.refresh_token : null,
+    expiresAt,
+    user: data.user || null,
+  };
+}
+
 export function getSession() {
+  if (!memorySession) {
+    memorySession = hydrateSession();
+  }
   return memorySession;
 }
 
 export function clearSession() {
-  memorySession = null;
+  persistSession(null);
 }
 
 function requireConfig(cfgOverride) {
@@ -174,11 +221,9 @@ export async function signIn(email, password, { fetchImpl = fetch, config } = {}
     err.code = data?.error_code || data?.error || "auth_failed";
     throw err;
   }
-  memorySession = {
-    accessToken: data.access_token,
-    user: data.user || null,
-  };
-  return memorySession;
+  const session = buildSession(data);
+  persistSession(session);
+  return session;
 }
 
 export async function signUp(fullName, email, password, { fetchImpl = fetch, config } = {}) {
@@ -203,13 +248,84 @@ export async function signUp(fullName, email, password, { fetchImpl = fetch, con
     throw err;
   }
   if (data?.access_token) {
-    memorySession = {
-      accessToken: data.access_token,
-      user: data.user || null,
-    };
-    return { needsEmailConfirmation: false, session: memorySession };
+    const session = buildSession(data);
+    persistSession(session);
+    return { needsEmailConfirmation: false, session };
   }
   return { needsEmailConfirmation: true, session: null };
+}
+
+export async function refreshAuthSession({ fetchImpl = fetch, config } = {}) {
+  const current = getSession();
+  if (!current?.accessToken) return null;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const needsRefresh = !current.expiresAt || current.expiresAt - nowSec <= 60;
+  if (!needsRefresh) return current;
+  if (!current.refreshToken) {
+    clearSession();
+    return null;
+  }
+  const cfg = requireConfig(config);
+  const res = await fetchImpl(`${cfg.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, {
+    method: "POST",
+    headers: {
+      apikey: cfg.supabaseAnonKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ refresh_token: current.refreshToken }),
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok || !data?.access_token) {
+    if (res.status === 400 || res.status === 401) {
+      clearSession();
+      return null;
+    }
+    return current;
+  }
+  const next = buildSession(data);
+  persistSession(next);
+  return next;
+}
+
+export async function fetchMyBookings(userId, token, { fetchImpl = fetch, config } = {}) {
+  const cfg = requireConfig(config);
+  const select = [
+    "id",
+    "tenant_id",
+    "tenant_name",
+    "barber_name",
+    "chair_number",
+    "service_name",
+    "queue_date",
+    "ticket_number",
+    "status",
+    "charged_price",
+    "estimated_duration",
+    "estimated_start_time",
+    "checkin_qr_token",
+    "expires_at",
+    "payment_id",
+    "payment_method",
+    "unique_code",
+    "payment_amount",
+    "payment_status",
+    "proof_locked",
+    "payment_rejection_reason",
+    "payment_expires_at",
+    "created_at",
+  ].join(",");
+  const url = `${cfg.supabaseUrl}/rest/v1/v_customer_bookings?customer_id=eq.${encodeURIComponent(userId)}&select=${select}&order=created_at.desc&limit=20`;
+  const res = await fetchImpl(url, {
+    method: "GET",
+    headers: jsonHeaders(cfg, token),
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok) {
+    const err = new Error("Gagal memuat daftar tiket kamu.");
+    err.status = res.status;
+    throw err;
+  }
+  return Array.isArray(data) ? data : [];
 }
 
 export async function fetchTenantBankInfo(tenantId, token, { fetchImpl = fetch, config } = {}) {

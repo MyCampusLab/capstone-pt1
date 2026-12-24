@@ -13,6 +13,7 @@
     <script type="module" src="/assets/js/directory.js"></script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Lewati ke isi utama</a>
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand-link" href="/">
@@ -24,11 +25,14 @@
           <a href="/antrean/">Antrean</a>
           <a href="/mitra/">Mitra</a>
           <a href="/hapus-akun/">Hapus Akun</a>
+          <button type="button" class="btn btn-ghost btn-sm nav-a11y-btn" id="text-size-toggle" aria-pressed="false">
+            A+ Teks Besar
+          </button>
         </nav>
       </div>
     </header>
 
-    <main class="site-main">
+    <main class="site-main" id="main-content">
       <div class="container">
         <section class="page-intro">
           <h1>Cek antrean cukur tanpa perlu unduh aplikasi</h1>

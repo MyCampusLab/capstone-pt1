@@ -6,6 +6,7 @@ import {
   computeSelectionSummary,
   formatRupiah,
   generateBookingTimeSlots,
+  groupServicesPrioritizingHaircut,
   selectPrimaryAndAdditional,
 } from "../assets/js/fuzzy-sugeno.js";
 
@@ -173,5 +174,22 @@ describe("generateBookingTimeSlots and formatting", () => {
     assert.equal(dates[13], "2027-01-07");
     assert.equal(formatRupiah(45000), "Rp45.000");
     assert.equal(formatRupiah(0), "Rp0");
+  });
+
+  it("groups services prioritizing Haircut and Cukur above Treatment and Coloring", () => {
+    const grouped = groupServicesPrioritizingHaircut([
+      { id: "t1", service_group: "Treatment", name: "Hair Mask", sort_order: 1 },
+      { id: "c1", service_group: "Coloring", name: "Highlight", sort_order: 1 },
+      { id: "h2", service_group: "Haircut", name: "Full Service", sort_order: 2 },
+      { id: "h1", service_group: "Haircut", name: "Cut Only", sort_order: 1 },
+    ]);
+    assert.deepEqual(
+      grouped.map((g) => g.group),
+      ["Haircut", "Treatment", "Coloring"],
+    );
+    assert.deepEqual(
+      grouped[0].items.map((s) => s.name),
+      ["Cut Only", "Full Service"],
+    );
   });
 });

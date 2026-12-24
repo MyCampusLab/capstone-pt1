@@ -1,3 +1,4 @@
+import { initTextScaleToggle } from "./a11y.js";
 import { fetchDirectory } from "./api.js";
 import { buildWhatsAppUrl, isConfigured } from "./config.js";
 import { clear, el, safeHttpsLink, setNotice } from "./dom.js";
@@ -118,5 +119,6 @@ async function loadDirectory() {
   }
 }
 
+initTextScaleToggle();
 refreshBtn?.addEventListener("click", loadDirectory);
 loadDirectory();

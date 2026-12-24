@@ -1,3 +1,4 @@
+import { initTextScaleToggle } from "./a11y.js";
 import { fetchDirectory } from "./api.js";
 import { buildWhatsAppUrl, getConfig, isConfigured } from "./config.js";
 import { clear, el, setNotice } from "./dom.js";
@@ -128,5 +129,6 @@ downloadQrBtn?.addEventListener("click", () => {
   }
 });
 
+initTextScaleToggle();
 updateSimulation();
 loadPartnerShops();

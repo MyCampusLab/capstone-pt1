@@ -1,16 +1,19 @@
+import { initTextScaleToggle } from "./a11y.js";
 import {
   clearSession,
   createOnlineBooking,
   fetchDirectory,
+  fetchMyBookings,
   fetchPaymentAndReservation,
   fetchShopSnapshot,
   fetchTenantBankInfo,
   getSession,
+  refreshAuthSession,
   signIn,
   signUp,
   uploadPaymentProof,
 } from "./api.js";
-import { isConfigured } from "./config.js";
+import { getConfig, isConfigured } from "./config.js";
 import { clear, el, safeHttpsLink, setNotice } from "./dom.js";
 import {
   buildNext14JakartaDates,
@@ -21,6 +24,7 @@ import {
   formatShortDateChip,
   formatWibTime,
   generateBookingTimeSlots,
+  groupServicesPrioritizingHaircut,
   isBarberEligibleOnDate,
   selectPrimaryAndAdditional,
   servicePriceForBarber,
@@ -42,6 +46,8 @@ const state = {
   bookingFingerprint: "",
   activeTicket: null,
   activePayment: null,
+  myBookings: [],
+  pendingBookingAfterAuth: false,
   bankInfo: null,
   countdownTimer: null,
   pollTimer: null,
@@ -51,8 +57,18 @@ const state = {
 const pickerSection = document.getElementById("shop-picker-section");
 const pickerList = document.getElementById("shop-picker-list");
 const workspaceSection = document.getElementById("booking-workspace");
+const myTicketsSection = document.getElementById("my-tickets-section");
 const ticketSection = document.getElementById("ticket-section");
 const pageNotice = document.getElementById("booking-notice");
+
+const accountBarCopy = document.getElementById("account-bar-copy");
+const openAuthBtn = document.getElementById("open-auth-btn");
+const myTicketsBtn = document.getElementById("my-tickets-btn");
+const activeTicketBanner = document.getElementById("active-ticket-banner");
+const activeTicketBannerTitle = document.getElementById("active-ticket-banner-title");
+const activeTicketBannerMeta = document.getElementById("active-ticket-banner-meta");
+const openActiveTicketBtn = document.getElementById("open-active-ticket-btn");
+const loginHintUnderCta = document.getElementById("login-hint-under-cta");
 
 const shopTitleEl = document.getElementById("shop-title");
 const shopMetaEl = document.getElementById("shop-meta");
@@ -86,9 +102,10 @@ const payCashOption = document.getElementById("pay-cash-option");
 const payCashBtn = document.getElementById("pay-cash-radio");
 const summaryPolicyHint = document.getElementById("summary-policy-hint");
 
-const authLoggedOut = document.getElementById("auth-logged-out");
-const authLoggedIn = document.getElementById("auth-logged-in");
-const authEmailLabel = document.getElementById("auth-email-label");
+const authDialog = document.getElementById("auth-dialog");
+const authDialogClose = document.getElementById("auth-dialog-close");
+const authDialogTitle = document.getElementById("auth-dialog-title");
+const authDialogDesc = document.getElementById("auth-dialog-desc");
 const logoutBtn = document.getElementById("auth-logout-btn");
 const tabLoginBtn = document.getElementById("tab-login-btn");
 const tabSignupBtn = document.getElementById("tab-signup-btn");
@@ -97,6 +114,7 @@ const authForm = document.getElementById("inline-auth-form");
 const authNameInput = document.getElementById("auth-name");
 const authEmailInput = document.getElementById("auth-email");
 const authPasswordInput = document.getElementById("auth-password");
+const authTogglePwBtn = document.getElementById("auth-toggle-pw-btn");
 const authSubmitBtn = document.getElementById("auth-submit-btn");
 const authNotice = document.getElementById("auth-notice");
 
@@ -125,16 +143,88 @@ function getSummary() {
   });
 }
 
+const ACTIVE_TICKET_STATUSES = new Set(["waiting", "checked_in", "on_hold", "in_service"]);
+
+function plainTicketStatusLabel(status, paymentStatus, paymentMethod) {
+  if (status === "in_service") return { cls: "badge-open", label: "Sedang cukur" };
+  if (status === "checked_in" && paymentMethod === "cash" && paymentStatus !== "verified") {
+    return { cls: "badge-open", label: "Siap hadir · Bayar di Toko" };
+  }
+  if (status === "checked_in") return { cls: "badge-open", label: "Siap Check-In" };
+  if (status === "on_hold") return { cls: "badge-warn", label: "Ditunda sementara" };
+  if (status === "waiting") {
+    if (paymentStatus === "proof_submitted") return { cls: "badge-info", label: "Dicek kasir" };
+    if (paymentStatus === "rejected") return { cls: "badge-closed", label: "Bukti ditolak" };
+    return { cls: "badge-warn", label: "Menunggu bayar" };
+  }
+  if (status === "cancellation_requested") return { cls: "badge-warn", label: "Proses batal" };
+  if (status === "completed") return { cls: "badge-neutral", label: "Selesai" };
+  if (status === "cancelled") return { cls: "badge-closed", label: "Dibatalkan" };
+  return { cls: "badge-neutral", label: status || "-" };
+}
+
+function renderActiveTicketBanner() {
+  if (!activeTicketBanner) return;
+  const active = state.myBookings.find((b) => ACTIVE_TICKET_STATUSES.has(b.status));
+  const session = getSession();
+  if (!session?.accessToken || !active || !ticketSection.classList.contains("hidden")) {
+    activeTicketBanner.classList.add("hidden");
+    return;
+  }
+  const meta = plainTicketStatusLabel(active.status, active.payment_status, active.payment_method);
+  activeTicketBannerTitle.textContent = `Tiket aktif: ${active.ticket_number || "-"} · ${meta.label}`;
+  activeTicketBannerMeta.textContent = `${active.tenant_name || "Barbershop"} | ${active.service_name || "Layanan"} | ${formatWibTime(active.estimated_start_time)}`;
+  activeTicketBanner.classList.remove("hidden");
+}
+
 function renderAuthBox() {
   const session = getSession();
   if (session?.accessToken) {
-    authLoggedOut.classList.add("hidden");
-    authLoggedIn.classList.remove("hidden");
-    const email = session.user?.email || "Pelanggan masuk";
-    authEmailLabel.textContent = email;
+    const email = session.user?.email || "Pelanggan";
+    const activeCount = state.myBookings.filter((b) => ACTIVE_TICKET_STATUSES.has(b.status)).length;
+    if (accountBarCopy) {
+      accountBarCopy.textContent = `Masuk sebagai ${email}`;
+    }
+    openAuthBtn?.classList.add("hidden");
+    myTicketsBtn?.classList.remove("hidden");
+    if (myTicketsBtn) {
+      myTicketsBtn.textContent = activeCount > 0 ? `Tiket Saya (${activeCount})` : "Tiket Saya";
+    }
+    logoutBtn?.classList.remove("hidden");
+    loginHintUnderCta?.classList.add("hidden");
   } else {
-    authLoggedOut.classList.remove("hidden");
-    authLoggedIn.classList.add("hidden");
+    if (accountBarCopy) {
+      accountBarCopy.textContent = "Lihat antrean bebas tanpa login. Masuk hanya saat mau pesan.";
+    }
+    openAuthBtn?.classList.remove("hidden");
+    myTicketsBtn?.classList.add("hidden");
+    logoutBtn?.classList.add("hidden");
+    loginHintUnderCta?.classList.remove("hidden");
+  }
+  renderActiveTicketBanner();
+}
+
+function openAuthModal({ forBooking = false } = {}) {
+  state.pendingBookingAfterAuth = forBooking;
+  setNotice(authNotice, "");
+  if (authDialogTitle) {
+    authDialogTitle.textContent = forBooking ? "Masuk untuk lanjut buat tiket" : "Masuk / Tiket Saya";
+  }
+  if (authDialogDesc) {
+    authDialogDesc.textContent = forBooking
+      ? "Pilihan layanan dan jam kamu sudah tersimpan. Masuk atau daftar sebentar agar tiket & QR langsung terbit."
+      : "Masuk agar kamu bisa membuka ulang QR tiket dan riwayat booking.";
+  }
+  if (authDialog && typeof authDialog.showModal === "function") {
+    if (!authDialog.open) authDialog.showModal();
+  }
+  authEmailInput?.focus();
+}
+
+function closeAuthModal({ clearPending = true } = {}) {
+  if (clearPending) state.pendingBookingAfterAuth = false;
+  if (authDialog?.open && typeof authDialog.close === "function") {
+    authDialog.close();
   }
 }
 
@@ -143,8 +233,158 @@ function setAuthMode(mode) {
   tabLoginBtn.setAttribute("aria-selected", mode === "login" ? "true" : "false");
   tabSignupBtn.setAttribute("aria-selected", mode === "signup" ? "true" : "false");
   signupNameWrap.classList.toggle("hidden", mode !== "signup");
-  authSubmitBtn.textContent = mode === "login" ? "Masuk" : "Daftar & lanjutkan";
+  authSubmitBtn.textContent = mode === "login" ? "Masuk & lanjutkan" : "Daftar & lanjutkan";
+  if (authPasswordInput) {
+    authPasswordInput.setAttribute("autocomplete", mode === "login" ? "current-password" : "new-password");
+  }
   setNotice(authNotice, "");
+}
+
+async function loadMyBookings() {
+  const session = getSession();
+  const userId = session?.user?.id;
+  if (!session?.accessToken || !userId) {
+    state.myBookings = [];
+    renderAuthBox();
+    return;
+  }
+  try {
+    state.myBookings = await fetchMyBookings(userId, session.accessToken);
+  } catch (err) {
+    if (err?.status === 401) {
+      clearSession();
+      state.myBookings = [];
+    }
+  }
+  renderAuthBox();
+}
+
+async function openStoredTicket(booking) {
+  const session = getSession();
+  if (!session?.accessToken || !booking?.id) return;
+  try {
+    const { reservation, payment } = await fetchPaymentAndReservation(booking.id, session.accessToken);
+    state.activeTicket = {
+      ...booking,
+      ...(reservation || {}),
+      reservation_id: booking.id,
+      expected_amount: payment?.amount ?? booking.payment_amount ?? booking.charged_price,
+      unique_code: payment?.unique_code ?? booking.unique_code ?? 0,
+      payment_method: payment?.payment_method || booking.payment_method,
+      payment_status: payment?.status || booking.payment_status,
+      qris_dynamic_payload: payment?.qris_dynamic_payload || "",
+      service_name: booking.service_name || "Layanan",
+    };
+    state.activePayment = payment || {
+      id: booking.payment_id,
+      status: booking.payment_status || "pending",
+      payment_method: booking.payment_method,
+      amount: booking.payment_amount ?? booking.charged_price,
+      unique_code: booking.unique_code ?? 0,
+      expires_at: booking.payment_expires_at || booking.expires_at,
+    };
+    if (state.activePayment?.payment_method === "transfer_manual" && booking.tenant_id) {
+      state.bankInfo = await fetchTenantBankInfo(booking.tenant_id, session.accessToken);
+    }
+    myTicketsSection?.classList.add("hidden");
+    pickerSection?.classList.add("hidden");
+    renderTicketView();
+    renderActiveTicketBanner();
+  } catch (err) {
+    setNotice(pageNotice, err.message || "Gagal membuka detail tiket.", "danger");
+  }
+}
+
+async function renderMyTicketsView() {
+  stopTicketTimers();
+  const session = getSession();
+  if (!session?.accessToken) {
+    openAuthModal({ forBooking: false });
+    return;
+  }
+  await loadMyBookings();
+  workspaceSection?.classList.add("hidden");
+  ticketSection?.classList.add("hidden");
+  pickerSection?.classList.add("hidden");
+  activeTicketBanner?.classList.add("hidden");
+  myTicketsSection.classList.remove("hidden");
+  clear(myTicketsSection);
+
+  const header = el("div", { className: "shop-header-bar" }, [
+    el("div", {}, [
+      el("h1", { text: "Tiket Saya" }),
+      el("p", { className: "muted", text: "QR Check-In dan status antrean tersimpan aman selama kamu masuk." }),
+    ]),
+    el("div", { className: "action-row" }, [
+      el("button", {
+        type: "button",
+        className: "btn btn-secondary btn-sm",
+        text: "Muat ulang",
+        onClick: renderMyTicketsView,
+      }),
+      el("button", {
+        type: "button",
+        className: "btn btn-ghost btn-sm",
+        text: "Kembali ke Antrean",
+        onClick: returnToWorkspace,
+      }),
+    ]),
+  ]);
+  myTicketsSection.appendChild(header);
+
+  if (state.myBookings.length === 0) {
+    myTicketsSection.appendChild(
+      el("div", { className: "panel" }, [
+        el("h3", { text: "Belum ada tiket" }),
+        el("p", { className: "muted", text: "Pilih barbershop dan layanan cukur dulu untuk mengambil antrean." }),
+      ]),
+    );
+    return;
+  }
+
+  const list = el("div", { className: "ticket-list" });
+  for (const booking of state.myBookings) {
+    const isActive = ACTIVE_TICKET_STATUSES.has(booking.status);
+    const meta = plainTicketStatusLabel(booking.status, booking.payment_status, booking.payment_method);
+    const card = el("article", { className: isActive ? "ticket-list-card is-active" : "ticket-list-card" }, [
+      el("div", { className: "ticket-list-main" }, [
+        el("div", { className: "ticket-list-title" }, [
+          el("strong", { className: "mono", text: `Tiket ${booking.ticket_number || "-"}` }),
+          el("span", { className: `badge ${meta.cls}`, text: meta.label }),
+        ]),
+        el("p", {
+          text: `${booking.tenant_name || "Barbershop"} · ${booking.service_name || "Layanan"}`,
+        }),
+        el("p", {
+          className: "muted",
+          text: `${formatIndonesianDateLong(booking.queue_date)} | ${formatWibTime(booking.estimated_start_time)} | ${booking.barber_name || "Kapster"}`,
+        }),
+      ]),
+      el("button", {
+        type: "button",
+        className: isActive ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm",
+        text: "Buka QR & Detail",
+        onClick: () => openStoredTicket(booking),
+      }),
+    ]);
+    list.appendChild(card);
+  }
+  myTicketsSection.appendChild(list);
+}
+
+async function returnToWorkspace() {
+  stopTicketTimers();
+  state.activeTicket = null;
+  state.activePayment = null;
+  myTicketsSection?.classList.add("hidden");
+  ticketSection?.classList.add("hidden");
+  if (slug) {
+    workspaceSection?.classList.remove("hidden");
+    await loadSnapshot(state.selectedDate);
+  } else {
+    await showShopPicker();
+  }
+  renderActiveTicketBanner();
 }
 
 function renderDateStrip() {
@@ -189,51 +429,57 @@ function renderServices() {
     return;
   }
 
-  for (const svc of services) {
-    const selected = state.selectedServiceIds.has(svc.id);
-    let priceLabel = formatRupiah(svc.price);
-    if (!state.isSmartDispatch && state.selectedBarberId) {
-      priceLabel = formatRupiah(servicePriceForBarber(svc, state.selectedBarberId));
-    } else if (pool.length > 0) {
-      const prices = pool.map((b) => servicePriceForBarber(svc, b.id));
-      const minP = Math.min(...prices);
-      const maxP = Math.max(...prices);
-      priceLabel = maxP > minP ? `${formatRupiah(minP)}–${formatRupiah(maxP)}` : formatRupiah(minP);
-    }
-    if (svc.is_starting_price) {
-      priceLabel = `Mulai ${priceLabel}`;
-    }
+  const grouped = groupServicesPrioritizingHaircut(services);
+  for (const bucket of grouped) {
+    serviceListEl.appendChild(
+      el("h3", { className: "service-group-heading", text: bucket.group }),
+    );
+    for (const svc of bucket.items) {
+      const selected = state.selectedServiceIds.has(svc.id);
+      let priceLabel = formatRupiah(svc.price);
+      if (!state.isSmartDispatch && state.selectedBarberId) {
+        priceLabel = formatRupiah(servicePriceForBarber(svc, state.selectedBarberId));
+      } else if (pool.length > 0) {
+        const prices = pool.map((b) => servicePriceForBarber(svc, b.id));
+        const minP = Math.min(...prices);
+        const maxP = Math.max(...prices);
+        priceLabel = maxP > minP ? `${formatRupiah(minP)}–${formatRupiah(maxP)}` : formatRupiah(minP);
+      }
+      if (svc.is_starting_price) {
+        priceLabel = `Mulai ${priceLabel}`;
+      }
 
-    const input = el("input", {
-      type: "checkbox",
-      checked: selected,
-      onChange: () => {
-        if (state.selectedServiceIds.has(svc.id)) {
-          state.selectedServiceIds.delete(svc.id);
-        } else {
-          state.selectedServiceIds.add(svc.id);
-        }
-        state.selectedSlotLabel = "";
-        renderAllSelection();
-      },
-    });
+      const input = el("input", {
+        type: "checkbox",
+        checked: selected,
+        onChange: () => {
+          if (state.selectedServiceIds.has(svc.id)) {
+            state.selectedServiceIds.delete(svc.id);
+          } else {
+            state.selectedServiceIds.add(svc.id);
+          }
+          state.selectedSlotLabel = "";
+          renderAllSelection();
+        },
+      });
 
-    const row = el("label", { className: selected ? "option-row is-selected" : "option-row" }, [
-      el("span", { className: "option-row-left" }, [
-        input,
-        el("span", {}, [
-          el("span", { className: "option-title", text: svc.name }),
-          el("span", {
-            className: "option-desc",
-            text: svc.description
-              ? `${svc.description} (${svc.base_duration_min} mnt dasar)`
-              : `${svc.service_group || "Layanan"} · ${svc.base_duration_min} mnt dasar`,
-          }),
+      const row = el("label", { className: selected ? "option-row is-selected" : "option-row" }, [
+        el("span", { className: "option-row-left" }, [
+          input,
+          el("span", {}, [
+            el("span", { className: "option-title", text: svc.name }),
+            el("span", {
+              className: "option-desc",
+              text: svc.description
+                ? `${svc.description} (~${svc.base_duration_min} mnt)`
+                : `Perkiraan ~${svc.base_duration_min} mnt`,
+            }),
+          ]),
         ]),
-      ]),
-      el("span", { className: "option-price", text: priceLabel }),
-    ]);
-    serviceListEl.appendChild(row);
+        el("span", { className: "option-price", text: priceLabel }),
+      ]);
+      serviceListEl.appendChild(row);
+    }
   }
 }
 
@@ -275,10 +521,10 @@ function renderBarbers() {
           },
         }),
         el("span", {}, [
-          el("span", { className: "option-title", text: "Antrean Tercepat (Smart Dispatch)" }),
+          el("span", { className: "option-title", text: "Pilihkan Kapster Tercepat (Otomatis · Gratis)" }),
           el("span", {
             className: "option-desc",
-            text: "Sistem memilih kapster yang selesai paling cepat tanpa biaya pilih kapster.",
+            text: "Sistem mencarikan kursi kosong paling cepat tanpa biaya tambahan.",
           }),
         ]),
       ]),
@@ -545,7 +791,7 @@ function renderTicketView() {
     ]),
     el("p", {
       className: "muted",
-      text: `${state.snapshot?.tenant?.name || "Barbershop"} | ${ticket.barber_name || "Kapster"} (Kursi ${ticket.chair_number || 1})`,
+      text: `${ticket.tenant_name || state.snapshot?.tenant?.name || "Barbershop"} | ${ticket.barber_name || "Kapster"} (Kursi ${ticket.chair_number || 1})`,
     }),
     el("div", { className: "summary-line" }, [
       el("span", { text: "Layanan utama" }),
@@ -556,7 +802,7 @@ function renderTicketView() {
       el("span", { className: "mono", text: formatWibTime(ticket.estimated_start_time) }),
     ]),
     el("div", { className: "summary-line" }, [
-      el("span", { text: "Durasi Fuzzy Sugeno" }),
+      el("span", { text: "Perkiraan lama cukur" }),
       el("span", { className: "mono", text: `~${ticket.estimated_duration || 30} mnt` }),
     ]),
   ]);
@@ -738,21 +984,47 @@ function renderTicketView() {
     }),
     el("button", {
       type: "button",
+      className: "btn btn-secondary",
+      text: "Lihat Tiket Saya",
+      onClick: renderMyTicketsView,
+    }),
+    el("button", {
+      type: "button",
       className: "btn btn-ghost",
       text: "Buat booking baru",
       onClick: async () => {
-        stopTicketTimers();
-        state.activeTicket = null;
-        state.activePayment = null;
         state.idempotencyKey = null;
         state.bookingFingerprint = "";
-        ticketSection.classList.add("hidden");
-        workspaceSection.classList.remove("hidden");
-        await loadSnapshot(state.selectedDate);
+        await returnToWorkspace();
       },
     }),
   ]);
   ticketSection.appendChild(actions);
+
+  const customerApkUrl = safeHttpsLink(getConfig().customerApkUrl);
+  const apkBridge = el("div", { className: "apk-bridge-card" }, [
+    el("h3", { text: "Mau diingatkan otomatis saat giliran hampir tiba?" }),
+    el("p", {
+      className: "muted",
+      text: "Aplikasi Android Geges SmartBarber memberi pengingat sebelum giliranmu dan fitur ganti jadwal 1x gratis.",
+    }),
+    customerApkUrl
+      ? el("div", { className: "action-row" }, [
+          el("a", {
+            className: "btn btn-primary btn-sm",
+            href: customerApkUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            text: "Unduh Aplikasi Android",
+          }),
+        ])
+      : el("p", {
+          className: "field-hint",
+          text: "Tanyakan tautan APK resmi ke kasir atau pantau langsung di menu Tiket Saya ini.",
+        }),
+  ]);
+  ticketSection.appendChild(apkBridge);
+  activeTicketBanner?.classList.add("hidden");
 
   const expiresIso = payment?.expires_at || ticket.expires_at;
   if (!isVerified && !isExpired && !isPayAtShop && expiresIso) {
@@ -871,49 +1143,38 @@ payCashBtn?.addEventListener("change", () => {
 
 tabLoginBtn?.addEventListener("click", () => setAuthMode("login"));
 tabSignupBtn?.addEventListener("click", () => setAuthMode("signup"));
-logoutBtn?.addEventListener("click", () => {
-  clearSession();
-  renderAuthBox();
+openAuthBtn?.addEventListener("click", () => openAuthModal({ forBooking: false }));
+myTicketsBtn?.addEventListener("click", () => renderMyTicketsView());
+openActiveTicketBtn?.addEventListener("click", () => {
+  const active = state.myBookings.find((b) => ACTIVE_TICKET_STATUSES.has(b.status));
+  if (active) openStoredTicket(active);
 });
-
-authForm?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  setNotice(authNotice, "");
-  authSubmitBtn.disabled = true;
-  try {
-    const email = authEmailInput.value.trim();
-    const password = authPasswordInput.value;
-    if (state.authMode === "login") {
-      await signIn(email, password);
-      renderAuthBox();
-      setNotice(authNotice, "");
-    } else {
-      const fullName = authNameInput.value.trim();
-      const res = await signUp(fullName, email, password);
-      if (res.needsEmailConfirmation) {
-        setNotice(
-          authNotice,
-          "Akun dibuat. Buka email konfirmasi lalu klik tab Masuk untuk menyelesaikan booking.",
-          "success",
-        );
-        setAuthMode("login");
-      } else {
-        renderAuthBox();
-      }
-    }
-    authPasswordInput.value = "";
-  } catch (err) {
-    setNotice(authNotice, err.message || "Autentikasi gagal.", "danger");
-  } finally {
-    authSubmitBtn.disabled = false;
+authDialogClose?.addEventListener("click", () => closeAuthModal());
+authDialog?.addEventListener("cancel", () => {
+  state.pendingBookingAfterAuth = false;
+});
+authTogglePwBtn?.addEventListener("click", () => {
+  if (!authPasswordInput) return;
+  const showing = authPasswordInput.type === "text";
+  authPasswordInput.type = showing ? "password" : "text";
+  authTogglePwBtn.textContent = showing ? "Tampilkan" : "Sembunyikan";
+  authTogglePwBtn.setAttribute("aria-pressed", showing ? "false" : "true");
+});
+logoutBtn?.addEventListener("click", async () => {
+  clearSession();
+  state.myBookings = [];
+  state.activeTicket = null;
+  state.activePayment = null;
+  renderAuthBox();
+  if (!myTicketsSection.classList.contains("hidden") || !ticketSection.classList.contains("hidden")) {
+    await returnToWorkspace();
   }
 });
 
-submitBtn?.addEventListener("click", async () => {
+async function submitBooking() {
   const session = getSession();
   if (!session?.accessToken) {
-    setNotice(submitNotice, "Masuk atau daftar akun dulu pada bagian Akun Pemesan di atas.", "warn");
-    authEmailInput.focus();
+    openAuthModal({ forBooking: true });
     return;
   }
 
@@ -923,7 +1184,7 @@ submitBtn?.addEventListener("click", async () => {
     return;
   }
   if (!state.isSmartDispatch && !state.selectedBarberId) {
-    setNotice(submitNotice, "Pilih kapster favorit atau aktifkan Antrean Tercepat.", "warn");
+    setNotice(submitNotice, "Pilih kapster favorit atau aktifkan Kapster Tercepat.", "warn");
     return;
   }
 
@@ -960,6 +1221,7 @@ submitBtn?.addEventListener("click", async () => {
     const result = await createOnlineBooking(payload, state.idempotencyKey, session.accessToken);
     state.activeTicket = {
       ...result,
+      tenant_name: state.snapshot?.tenant?.name,
       payment_method: state.paymentMethod,
       service_name: result.service_name || primary.name,
     };
@@ -975,17 +1237,79 @@ submitBtn?.addEventListener("click", async () => {
     if (state.paymentMethod === "transfer_manual") {
       state.bankInfo = await fetchTenantBankInfo(state.snapshot.tenant.id, session.accessToken);
     }
+    await loadMyBookings();
     renderTicketView();
   } catch (err) {
     setNotice(submitNotice, err.message || "Gagal menerbitkan tiket.", "danger");
   } finally {
     submitBtn.disabled = false;
   }
+}
+
+authForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  setNotice(authNotice, "");
+  authSubmitBtn.disabled = true;
+  const shouldContinueBooking = state.pendingBookingAfterAuth;
+  try {
+    const email = authEmailInput.value.trim();
+    const password = authPasswordInput.value;
+    if (state.authMode === "login") {
+      await signIn(email, password);
+      closeAuthModal({ clearPending: false });
+      state.pendingBookingAfterAuth = false;
+      await loadMyBookings();
+      setNotice(authNotice, "");
+      if (shouldContinueBooking) {
+        await submitBooking();
+      }
+    } else {
+      const fullName = authNameInput.value.trim();
+      const res = await signUp(fullName, email, password);
+      if (res.needsEmailConfirmation) {
+        setNotice(
+          authNotice,
+          "Akun berhasil dibuat. Buka kotak masuk emailmu untuk klik tautan konfirmasi, lalu kembali ke tab Masuk. Pilihan layananmu tetap tersimpan.",
+          "success",
+        );
+        setAuthMode("login");
+      } else {
+        closeAuthModal({ clearPending: false });
+        state.pendingBookingAfterAuth = false;
+        await loadMyBookings();
+        if (shouldContinueBooking) {
+          await submitBooking();
+        }
+      }
+    }
+    authPasswordInput.value = "";
+  } catch (err) {
+    setNotice(authNotice, err.message || "Autentikasi gagal.", "danger");
+  } finally {
+    authSubmitBtn.disabled = false;
+  }
+});
+
+submitBtn?.addEventListener("click", async () => {
+  const selectedServices = getSelectedServices();
+  if (selectedServices.length === 0) {
+    setNotice(submitNotice, "Pilih minimal satu layanan dulu.", "warn");
+    return;
+  }
+  if (!state.isSmartDispatch && !state.selectedBarberId) {
+    setNotice(submitNotice, "Pilih kapster favorit atau aktifkan Kapster Tercepat.", "warn");
+    return;
+  }
+  await submitBooking();
 });
 
 refreshQueueBtn?.addEventListener("click", () => loadSnapshot(state.selectedDate));
 
 async function init() {
+  initTextScaleToggle();
+  if (isConfigured() && getSession()?.accessToken) {
+    await refreshAuthSession();
+  }
   renderAuthBox();
   if (!isConfigured()) {
     setNotice(
@@ -997,11 +1321,17 @@ async function init() {
   }
   if (!slug) {
     await showShopPicker();
+    await loadMyBookings();
     return;
   }
   await loadSnapshot(state.selectedDate);
+  await loadMyBookings();
   state.liveRefreshTimer = setInterval(() => {
-    if (document.visibilityState === "visible" && !state.activeTicket) {
+    if (
+      document.visibilityState === "visible" &&
+      !state.activeTicket &&
+      myTicketsSection.classList.contains("hidden")
+    ) {
       loadSnapshot(state.selectedDate);
     }
   }, 30000);

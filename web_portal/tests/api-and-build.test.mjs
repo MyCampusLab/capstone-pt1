@@ -7,6 +7,7 @@ import {
   clearSession,
   createOnlineBooking,
   deleteAccountPermanent,
+  fetchMyBookings,
   mapAuthError,
   mapBookingError,
   mapDeleteError,
@@ -112,6 +113,28 @@ describe("API error mapping and request contracts", () => {
         }),
       /antrean aktif/i,
     );
+  });
+
+  it("queries v_customer_bookings with Authorization header for fetchMyBookings", async () => {
+    let seenUrl = "";
+    let seenInit = null;
+    const mockFetch = async (url, init) => {
+      seenUrl = url;
+      seenInit = init;
+      return new Response(JSON.stringify([{ id: "res-9", ticket_number: "S-09" }]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    };
+    const rows = await fetchMyBookings("user-1", "tok-user", {
+      fetchImpl: mockFetch,
+      config: testCfg,
+    });
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].ticket_number, "S-09");
+    assert.match(seenUrl, /\/rest\/v1\/v_customer_bookings\?customer_id=eq\.user-1/);
+    assert.equal(seenInit.headers.Authorization, "Bearer tok-user");
+    assert.equal(seenInit.headers.apikey, testCfg.supabaseAnonKey);
   });
 });
 
@@ -237,6 +260,10 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     const antreanHtml = fs.readFileSync(path.join(distDir, "antrean/index.html"), "utf8");
     assert.match(antreanHtml, /pay-cash-radio/);
     assert.match(antreanHtml, /Bayar di Toko \(Mode Solo\)/);
+    assert.match(antreanHtml, /id="auth-dialog"/);
+    assert.match(antreanHtml, /id="my-tickets-section"/);
+    assert.match(antreanHtml, /id="text-size-toggle"/);
+    assert.match(antreanHtml, /class="skip-link"/);
   });
 
   it("contains zero inline scripts, zero inline styles, and zero hardcoded JWTs", () => {
