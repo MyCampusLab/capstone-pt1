@@ -1,0 +1,26 @@
+Blok,Periode_Atau_Kode,Toko_Atau_Skenario,Metrik_1_Label,Metrik_1_Nilai,Metrik_2_Label,Metrik_2_Nilai,Target_Lulus_Atau_Basis,Status_Atau_Gagal,Catatan_Pivot_Atau_Rumus
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_1,febrian-barbershop,Potong_Riil_Manual,,Completed_Cuts_App,,Capture_Rate_Target_80pct,,Isi jumlah potong buku vs aplikasi (North Star)
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_1,rr-barber-studio,Potong_Riil_Manual,,Completed_Cuts_App,,Mode_Solo_Aktif,,Uji Bayar di Toko vs QRIS manual
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_1,stupid-culture,Potong_Riil_Manual,,Completed_Cuts_App,,Mode_Solo_Aktif,,Uji toggle OFF ad-hoc & Bayar di Toko
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_2,febrian-barbershop,Potong_Riil_Manual,,Completed_Cuts_App,,Walkin_Input_Lt_15dtk,,Catat rata2 detik stopwatch & cek komisi
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_2,rr-barber-studio,Potong_Riil_Manual,,Completed_Cuts_App,,Respon_Order_Lt_2mnt,,Catat gangguan saat pegang gunting
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_2,stupid-culture,Potong_Riil_Manual,,Completed_Cuts_App,,Respon_Order_Lt_2mnt,,Catat gangguan saat pegang gunting
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_3,febrian-barbershop,Scan_QR_Meja,,Booking_Selesai,,Konversi_Qr_Ge_25pct,,Sertakan jumlah Reschedule 1x & Refund 10pct
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_3,rr-barber-studio,Scan_QR_Meja,,Booking_Selesai,,Wawancara_Van_Westendorp,,Catat harga nyaman & syarat fitur
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_3,stupid-culture,Scan_QR_Meja,,Booking_Selesai,,Wawancara_Van_Westendorp,,Catat harga nyaman & syarat fitur
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_4,febrian-barbershop,Completed_Cuts_Kumulatif,,Rata2_Detik_Walkin,,Total_3_Toko_Ge_60,,Pastikan data bebas akun @geges.test
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_4,rr-barber-studio,Completed_Cuts_Kumulatif,,Status_Komitmen_L4,,Total_3_Toko_Ge_60,,Starter Rp0 atau syarat fitur berbayar
+BLOK_1_AARRR_MINGGUAN_PILOT,Minggu_4,stupid-culture,Completed_Cuts_Kumulatif,,Status_Komitmen_L4,,Total_3_Toko_Ge_60,,Starter Rp0 atau syarat fitur berbayar
+BLOK_2_SCORECARD_RAT,RAT_1,Akuisisi_Web_vs_APK,Penawaran_QR_Nyata,,Booking_Selesai,,Lulus: >=25pct dari 50,Gagal: <10pct,Pivot ke Web Booking penuh + Bayar di Toko web
+BLOK_2_SCORECARD_RAT,RAT_2,Disiplin_Kasir_Febrian,Rata2_Detik_Walkin,,Capture_Rate_Persen,,Lulus: <15dtk dan >=80pct,Gagal: <50pct tercatat,Sederhanakan input 1-layar & wajibkan Rekap Komisi
+BLOK_2_SCORECARD_RAT,RAT_3,Kecocokan_Solo_Barber,Waktu_Respon_Menit,,Gangguan_Cukur_Jml,,Lulus: <2mnt & nyaman,Gagal: sering terlewat,Gunakan Mode Solo Bayar di Toko atau webhook penuh
+BLOK_2_SCORECARD_RAT,RAT_4,Kepercayaan_Refund_10pct,Konversi_Bayar_Persen,,Batal_Karena_10pct_Dari_10,,Lulus: >=50pct & <2/10,Gagal: >=5/10 batal,Tonjolkan Reschedule 1x Gratis (>=H-2 jam)
+BLOK_2_SCORECARD_RAT,RAT_5,Kesediaan_Bayar_Per_Kursi,Jml_Mitra_Sepakat_L4,,Harga_Median_Pro_Rp,,Lulus: >=2/3 mitra,Gagal: 0/3 walau Rp35rb,Cari 1 fitur wajib bayar (komisi/WA) atau ubah model
+BLOK_3_BEP_DAN_UNIT_ECONOMICS,Tahap_1_Pilot,3_Toko_Tegal_Free_Tier,Biaya_Tetap_Kas_Rp_Bln,0,MRR_Target_Rp,0,Low_Confidence_Asumsi_Kurs_16rb,,Supabase Free Tier (wajib aktif tiap <7 hari)
+BLOK_3_BEP_DAN_UNIT_ECONOMICS,Biaya_Komersial_Awal,Supabase_Pro_Plus_Ops,Supabase_Pro_Rp_Bln,400000,Domain_Dan_Ops_Rp_Bln,100000,Total_Tetap_500000_Rp_Bln,,$25/bln asumsi kurs Rp16.000/USD [Low confidence]
+BLOK_3_BEP_DAN_UNIT_ECONOMICS,BEP_Skenario_A,ARPU_Rp59000_Flat,BEP_Supabase_Pro_Toko,7,BEP_Total_Ops_500rb_Toko,9,7x59k=413k | 9x59k=531k,,Hitung aktual pasca uji harga Van Westendorp
+BLOK_3_BEP_DAN_UNIT_ECONOMICS,BEP_Skenario_B,ARPU_Rp75000_Pro_3_Kursi,BEP_Supabase_Pro_Toko,6,BEP_Total_Ops_500rb_Toko,7,6x75k=450k | 7x75k=525k,,Target utama Multi-Chair (3 kapster x Rp25rb)
+BLOK_3_BEP_DAN_UNIT_ECONOMICS,BEP_Skenario_C,ARPU_Rp99000_Flat_Lama,BEP_Supabase_Pro_Toko,5,BEP_Total_Ops_500rb_Toko,6,5x99k=495k | 6x99k=594k,,Tarif lama di kode awal (kurang pas utk solo barber)
+BLOK_3_BEP_DAN_UNIT_ECONOMICS,Tahun_1_Model,15_Toko_10_Pro_5_Starter,MRR_Rp,750000,ARR_Rp,9000000,Arus_Kas_Pra_Gaji_250rb_Bln,,Asumsi 10 Pro @Rp75k minus Rp500k infra [Low confidence]
+BLOK_3_BEP_DAN_UNIT_ECONOMICS,Tahun_1_Unit_Econ,Gross_Margin_80pct_Churn_5pct,CAC_Tunai_Rp,150000,LTV_Rp,1200000,LTV_CAC_8_0x | Payback_2_5_Bln,,Rumus LTV = ARPU x 0.80 / Churn [Low confidence]
+BLOK_3_BEP_DAN_UNIT_ECONOMICS,Aktual_Lapangan,Isi_Pasca_30_Hari,Total_Toko_Siap_Bayar,,Estimasi_ARPU_Aktual_Rp,,Bandingkan_vs_BEP_7_Toko,,Diisi setelah wawancara harga & surat komitmen selesai
