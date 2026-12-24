@@ -1,16 +1,16 @@
 # Kit Standee QR Meja, Bio Instagram & SOP Onboarding 15 Menit
 
-> **Peringatan Pra-Cetak:** Jangan cetak standee akrilik atau stiker permanen sebelum `web_portal/` selesai di-deploy gratis ke domain tetap (Cloudflare Pages atau Vercel, `$0`). Selama tahap uji awal, cetak di kertas HVS tebal atau laminating murah dulu supaya jika alamat domain berubah, tidak ada biaya cetak ulang yang terbuang.
+> **Status Domain:** Portal produksi sudah aktif gratis (`$0`) di `https://geges-smartbarber.pages.dev` (Cloudflare Pages). Gunakan selalu domain permanen tersebut (hindari URL snapshot ber-hash sekali deploy). Untuk uji awal Minggu 1–2, cetak di karton laminating murah dulu sebelum memesan standee akrilik permanen.
 
 ## 1. Daftar Tautan QR Resmi 3 Mitra Pilot
 
-Ganti `<DOMAIN_WEB>` dengan alamat portal produksi final (contoh format Cloudflare Pages: `https://geges-smartbarber.pages.dev`).
+Semua tautan di bawah memakai domain produksi permanen `https://geges-smartbarber.pages.dev`.
 
 | Barbershop | Slug Resmi Database | Tautan QR Antrean Browser |
 |---|---|---|
-| **Febrian Barbershop** | `febrian-barbershop` | `<DOMAIN_WEB>/antrean/?toko=febrian-barbershop` |
-| **RR Barber Studio** | `rr-barber-studio` | `<DOMAIN_WEB>/antrean/?toko=rr-barber-studio` |
-| **Stupid Culture Barbershop** | `stupid-culture` | `<DOMAIN_WEB>/antrean/?toko=stupid-culture` |
+| **Febrian Barbershop** | `febrian-barbershop` | `https://geges-smartbarber.pages.dev/antrean/?toko=febrian-barbershop` |
+| **RR Barber Studio** | `rr-barber-studio` | `https://geges-smartbarber.pages.dev/antrean/?toko=rr-barber-studio` |
+| **Stupid Culture Barbershop** | `stupid-culture` | `https://geges-smartbarber.pages.dev/antrean/?toko=stupid-culture` |
 
 Catatan: halaman `/antrean/` langsung membuka papan antrean live milik toko sesuai parameter `?toko=...` tanpa mengharuskan pelanggan memasang APK. `[High confidence — diverifikasi di web_portal/assets/js/partner.js]`
 
@@ -18,10 +18,10 @@ Catatan: halaman `/antrean/` langsung membuka papan antrean live milik toko sesu
 
 Mengikuti antarmuka aktual di [web_portal/mitra/index.html](file:///home/mirsydfchrynto/Projects/capstone-pt1/web_portal/mitra/index.html#L92-L114):
 
-1. Buka `<DOMAIN_WEB>/mitra/` di laptop atau HP.
+1. Buka `https://geges-smartbarber.pages.dev/mitra/` di laptop atau HP.
 2. Gulir ke panel **`Generator QR meja & bio IG`**.
 3. Pada dropdown **`Pilih barbershop mitra`**, pilih nama toko (`Febrian Barbershop`, `RR Barber Studio`, atau `Stupid Culture Barbershop`).
-4. Periksa alamat yang muncul di bawah pratinjau QR sudah memakai `<DOMAIN_WEB>` produksi (bukan `localhost`).
+4. Periksa alamat yang muncul di bawah pratinjau QR sudah memakai `https://geges-smartbarber.pages.dev` (bukan `localhost` atau URL ber-hash).
 5. Klik **`Salin tautan`** untuk ditempel ke bio Instagram atau balasan cepat WhatsApp.
 6. Klik **`Unduh QR (PNG 960px)`** -> file otomatis tersimpan sebagai `qr-meja-<slug>.png` siap dipasang ke template desain A5/A6 (Canva / percetakan).
 7. **Uji scan wajib sebelum cetak banyak:** scan gambar QR di layar laptop dengan minimal 2 kamera HP berbeda (Android & iPhone jika ada) dan pastikan halaman antrean toko langsung terbuka.
@@ -99,18 +99,18 @@ Stupid Culture    : 09.00–20.30 WIB (Cek status buka live)
 ### Bio Instagram (Salin ke Profil Toko)
 - **Febrian Barbershop (`@febrianbarbershop`):**
   `Cek antrean live & booking (tanpa antre lama):`
-  `<DOMAIN_WEB>/antrean/?toko=febrian-barbershop`
+  `https://geges-smartbarber.pages.dev/antrean/?toko=febrian-barbershop`
 - **RR Barber Studio (`@rrbarberstudio4`):**
   `Cek jadwal buka & antrean (libur rutin Senin):`
-  `<DOMAIN_WEB>/antrean/?toko=rr-barber-studio`
+  `https://geges-smartbarber.pages.dev/antrean/?toko=rr-barber-studio`
 - **Stupid Culture (`@stup.idculture`):**
   `Cek status buka & ambil antrean live:`
-  `<DOMAIN_WEB>/antrean/?toko=stupid-culture`
+  `https://geges-smartbarber.pages.dev/antrean/?toko=stupid-culture`
 
 ### Balasan Cepat WhatsApp Business (Pintasan `/antre`)
 ```text
 Halo Mas, terima kasih sudah chat [Nama Toko]. Biar cepat, cek jumlah antrean aktif dan status buka kami langsung di sini ya (tanpa perlu install aplikasi):
-<DOMAIN_WEB>/antrean/?toko=<slug>
+https://geges-smartbarber.pages.dev/antrean/?toko=<slug>
 
 Kalau sudah sampai toko, langsung tunjukkan kode tiketnya.
 ```
@@ -126,7 +126,7 @@ Ikuti urutan ini agar pemilik dan kasir langsung percaya diri memakai aplikasi p
 | **0–3** | Login & verifikasi peran | Masuk aplikasi **SmartBarber Partner** dengan akun pemilik (`owner`), lalu pastikan kasir (khusus Febrian: Irma) memakai akun `cashier` dan kapster memakai akun `barber` agar data omzet tetap terpisah rapi. |
 | **3–6** | Lengkapi Checklist Aktivasi 5 Langkah | Di dasbor pemilik (`AdminDashboardScreen`), cek seluruh item aktif: layanan & tarif dasar (termasuk *override* Febrian Rp45k/Rp50k vs Ferdi/Hakim Rp40k/Rp45k), daftar kapster aktif, jam buka & jadwal libur `OFF`, foto/profil toko, serta QRIS statis toko. |
 | **6–9** | Sesuaikan pengaturan kasir / Solo Mode | Buka **Pengaturan Barbershop** (`BarbershopSettingsScreen`):<br>- **Febrian:** aktifkan `Memiliki Meja Kasir` ON, `Mode Solo: Izinkan Bayar di Toko` OFF (uji QRIS/Transfer dulu).<br>- **RR Studio & Stupid Culture:** matikan `Memiliki Meja Kasir` bila tanpa staf kasir, nyalakan **`Mode Solo: Izinkan Bayar di Toko`** ON (untuk uji banding RAT #3). |
-| **9–12** | Uji 1 transaksi nyata + tombol `OFF` | Lakukan 1 simulasi tiket walk-in (ukur waktu kasir pertama kali), 1 simulasi pemesanan lewat QR meja, dan contohkan cara mengaktifkan toggle `OFF` saat kapster libur atau istirahat. Pastikan HP kasir sudah lolos checklist baterai webhook di dokumen `02`. |
+| **9–12** | Uji 1 transaksi nyata + `Selesai & Bayar` + `Jeda Cepat` | Lakukan 1 simulasi tiket walk-in (ukur waktu kasir pertama kali), 1 simulasi pemesanan lewat QR meja, contohkan tombol **`Selesai & Bayar`** (POS 2-ketuk: pilih Tunai/QRIS/Transfer) untuk tiket belum lunas, dan contohkan **`Jeda Cepat`** (`Shalat` / `Makan` / `Istirahat` / `Urusan Toko`) agar kapster tahu jeda ibadah tidak mengurangi penilaian kecepatan. Pastikan HP kasir sudah lolos checklist baterai webhook di dokumen `02`. |
 | **12–15** | Pasang QR & sepakati aturan main | Taruh standee QR di sisi kanan meja kasir / cermin kursi yang terang, tempel tautan `/antrean/?toko=<slug>` di bio IG & pintasan WA `/antre`, lalu sepakati jadwal kunjungan evaluasi akhir pekan berikutnya. |
 
 ---

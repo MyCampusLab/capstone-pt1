@@ -51,3 +51,4 @@ android/build/reports/
 web_portal/public-config.js
 web_portal/dist/
 web_portal/node_modules/
+web_portal/.wrangler/
