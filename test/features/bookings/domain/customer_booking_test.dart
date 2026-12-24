@@ -283,6 +283,22 @@ void main() {
       expect(refundSteps.length, 6);
       expect(refundSteps.last.title, 'Refund / Pembatalan');
       expect(refundSteps.last.state, TimelineStepState.danger);
+
+      final cashPendingSteps = _makeBooking(
+        paymentMethod: PaymentMethodType.cash,
+        paymentStatus: PaymentStatus.pending,
+      ).buildTimelineSteps(nowUtc: _baseNow);
+      expect(cashPendingSteps[1].state, TimelineStepState.active);
+      expect(cashPendingSteps[1].subtitle, 'Bayar di toko saat tiba (Mode Solo)');
+
+      final cashCancelledSteps = _makeBooking(
+        status: 'cancelled',
+        paymentMethod: PaymentMethodType.cash,
+        paymentStatus: PaymentStatus.pending,
+      ).buildTimelineSteps(nowUtc: _baseNow);
+      expect(cashCancelledSteps[1].state, TimelineStepState.danger);
+      expect(cashCancelledSteps[1].subtitle, 'Dibatalkan sebelum bayar di toko');
+      expect(cashCancelledSteps[2].subtitle, 'Tiket dibatalkan sebelum kedatangan');
     });
   });
 

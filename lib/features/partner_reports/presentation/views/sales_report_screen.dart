@@ -300,7 +300,7 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
               },
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 120),
                 children: [
                   if (!data.tenantIsActive) ...[
                     Container(

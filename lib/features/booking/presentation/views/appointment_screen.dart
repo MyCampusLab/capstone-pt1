@@ -350,10 +350,7 @@ class _ServiceStep extends StatelessWidget {
       );
     }
 
-    final grouped = <String, List<BarbershopService>>{};
-    for (final service in services) {
-      grouped.putIfAbsent(service.serviceGroup, () => []).add(service);
-    }
+    final grouped = groupServicesPrioritizingHaircut(services);
 
     return ListView(
       key: const PageStorageKey<String>('booking_step_services'),

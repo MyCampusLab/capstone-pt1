@@ -754,7 +754,57 @@ void main() {
       await tester.tap(find.byKey(const Key('booking_pay_cash')));
       await tester.pumpAndSettle();
       expect(find.textContaining('Mode Solo aktif'), findsOneWidget);
+      expect(
+        find.textContaining('pembayaran dilakukan saat tiba (Mode Solo)'),
+        findsOneWidget,
+      );
+      expect(find.text('Buat Tiket (Bayar di Toko)'), findsOneWidget);
+      expect(find.textContaining('kode unik Rp 1–50'), findsNothing);
       expect(tester.takeException(), isNull);
+    });
+
+    test('groupServicesPrioritizingHaircut places haircut before treatment and coloring', () {
+      const treatment = BarbershopService(
+        id: 's1',
+        tenantId: 't1',
+        serviceGroup: 'Treatment',
+        name: 'Keratin',
+        price: 230000,
+        isStartingPrice: false,
+        complexityScore: 9,
+        complexityClass: 'rumit',
+        baseDurationMin: 80,
+        isActive: true,
+        sortOrder: 1,
+      );
+      const coloring = BarbershopService(
+        id: 's2',
+        tenantId: 't1',
+        serviceGroup: 'Coloring',
+        name: 'Fashion Color',
+        price: 200000,
+        isStartingPrice: false,
+        complexityScore: 9,
+        complexityClass: 'rumit',
+        baseDurationMin: 110,
+        isActive: true,
+        sortOrder: 2,
+      );
+      const haircut = BarbershopService(
+        id: 's3',
+        tenantId: 't1',
+        serviceGroup: 'Hair Cut',
+        name: 'Cut Only',
+        price: 40000,
+        isStartingPrice: false,
+        complexityScore: 2,
+        complexityClass: 'ringan',
+        baseDurationMin: 20,
+        isActive: true,
+        sortOrder: 3,
+      );
+      final ordered = groupServicesPrioritizingHaircut([treatment, coloring, haircut]);
+      expect(ordered.keys.toList(), ['Hair Cut', 'Treatment', 'Coloring']);
     });
   });
 }

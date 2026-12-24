@@ -217,7 +217,10 @@ class _TenantCard extends StatelessWidget {
                 ),
               ),
               AppStatusBadge(
-                label: '${tenant.subscriptionTierLabel} · ${tenant.subscriptionStatusLabel}',
+                label: tenant.subscriptionTierLabel.toLowerCase() ==
+                        tenant.subscriptionStatusLabel.toLowerCase()
+                    ? tenant.subscriptionTierLabel
+                    : '${tenant.subscriptionTierLabel} · ${tenant.subscriptionStatusLabel}',
                 tone: switch (tenant.subscriptionStatus) {
                   'suspended_readonly' => AppBadgeTone.danger,
                   'grace_period' => AppBadgeTone.warning,

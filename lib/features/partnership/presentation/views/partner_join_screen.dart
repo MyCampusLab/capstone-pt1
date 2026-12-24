@@ -125,7 +125,7 @@ class PartnerJoinScreen extends ConsumerWidget {
                   _JoinStepRow(
                     number: '2',
                     title: 'Isi data toko & unggah dokumen',
-                    subtitle: 'Nama usaha, alamat, foto lokasi/KTP maks. 1 MB',
+                    subtitle: 'Nama usaha, alamat, foto lokasi/KTP (maks.\u00A01\u00A0MB)',
                   ),
                   SizedBox(height: 12),
                   _JoinStepRow(

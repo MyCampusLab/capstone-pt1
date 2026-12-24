@@ -659,10 +659,7 @@ class _ServicesTab extends StatelessWidget {
       );
     }
 
-    final grouped = <String, List<BarbershopService>>{};
-    for (final service in services) {
-      grouped.putIfAbsent(service.serviceGroup, () => []).add(service);
-    }
+    final grouped = groupServicesPrioritizingHaircut(services);
 
     return ListView(
       key: const PageStorageKey<String>('detail_services'),

@@ -388,3 +388,69 @@ class BarbershopDetail {
   final List<GalleryPhoto> gallery;
   final int activeBarbersCount;
 }
+
+int _serviceGroupPriorityTier(String groupName) {
+  final lower = groupName.trim().toLowerCase();
+  if (lower.contains('haircut') ||
+      lower.contains('hair cut') ||
+      lower.contains('pangkas') ||
+      lower.contains('cukur') ||
+      lower.contains('cut') ||
+      lower.contains('reguler')) {
+    return 0;
+  }
+  if (lower.contains('color') || lower.contains('semir') || lower.contains('cat')) {
+    return 3;
+  }
+  if (lower.contains('treatment') ||
+      lower.contains('perawatan') ||
+      lower.contains('mask') ||
+      lower.contains('perm') ||
+      lower.contains('keratin')) {
+    return 2;
+  }
+  if (lower.contains('styling') ||
+      lower.contains('shav') ||
+      lower.contains('trim') ||
+      lower.contains('wash') ||
+      lower.contains('keramas') ||
+      lower.contains('paket') ||
+      lower.contains('groom') ||
+      lower.contains('basic')) {
+    return 1;
+  }
+  return 1;
+}
+
+/// Groups services by [BarbershopService.serviceGroup] while placing core
+/// haircut groups ahead of add-ons, treatments, and coloring.
+Map<String, List<BarbershopService>> groupServicesPrioritizingHaircut(
+  List<BarbershopService> services,
+) {
+  final grouped = <String, List<BarbershopService>>{};
+  final insertionOrder = <String, int>{};
+  for (final service in services) {
+    final key = service.serviceGroup;
+    if (!grouped.containsKey(key)) {
+      insertionOrder[key] = insertionOrder.length;
+      grouped[key] = [];
+    }
+    grouped[key]!.add(service);
+  }
+  for (final list in grouped.values) {
+    list.sort((a, b) {
+      final sortCmp = a.sortOrder.compareTo(b.sortOrder);
+      return sortCmp != 0 ? sortCmp : a.price.compareTo(b.price);
+    });
+  }
+  final sortedKeys = grouped.keys.toList(growable: false)
+    ..sort((a, b) {
+      final tierCmp =
+          _serviceGroupPriorityTier(a).compareTo(_serviceGroupPriorityTier(b));
+      if (tierCmp != 0) return tierCmp;
+      return (insertionOrder[a] ?? 0).compareTo(insertionOrder[b] ?? 0);
+    });
+  return {
+    for (final key in sortedKeys) key: grouped[key]!,
+  };
+}

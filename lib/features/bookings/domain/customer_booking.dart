@@ -442,12 +442,14 @@ class CustomerBooking {
 
   List<BookingTimelineStep> buildTimelineSteps({DateTime? nowUtc}) {
     final now = (nowUtc ?? DateTime.now()).toUtc();
+    final isCashPayAtShop = paymentMethod == PaymentMethodType.cash;
     final isPaid = paymentStatus == PaymentStatus.verified ||
-        status == 'checked_in' ||
-        status == 'on_hold' ||
-        status == 'in_service' ||
-        status == 'completed' ||
-        status == 'cancellation_requested';
+        (!isCashPayAtShop &&
+            (status == 'checked_in' ||
+                status == 'on_hold' ||
+                status == 'in_service' ||
+                status == 'completed' ||
+                status == 'cancellation_requested'));
     final isInService = status == 'in_service';
     final isCompleted = status == 'completed';
     final isCancelled = status == 'cancelled';
@@ -460,13 +462,17 @@ class CustomerBooking {
             : TimelineStepState.active);
     final paySubtitle = isPaid
         ? 'Lunas${paymentVerifiedAt != null ? ' • ${formatTimeWib(paymentVerifiedAt!)}' : ''}'
-        : (isPaymentProofSubmitted
-            ? 'Bukti terkirim — menunggu verifikasi kasir'
-            : (isPaymentRejected
-                ? 'Bukti ditolak — unggah ulang'
-                : (isUnpaidExpiredAt(now)
-                    ? 'Waktu bayar habis'
-                    : 'Menunggu pembayaran QRIS / Transfer')));
+        : isCashPayAtShop
+            ? (isCancelled
+                ? 'Dibatalkan sebelum bayar di toko'
+                : 'Bayar di toko saat tiba (Mode Solo)')
+            : (isPaymentProofSubmitted
+                ? 'Bukti terkirim — menunggu verifikasi kasir'
+                : (isPaymentRejected
+                    ? 'Bukti ditolak — unggah ulang'
+                    : (isUnpaidExpiredAt(now)
+                        ? 'Waktu bayar habis'
+                        : 'Menunggu pembayaran QRIS / Transfer')));
 
     final confirmState = (isCompleted || isInService || arrivedAt != null)
         ? TimelineStepState.completed
@@ -479,7 +485,9 @@ class CustomerBooking {
             ? 'Dialihkan sementara — hubungi kasir'
             : (status == 'checked_in'
                 ? 'Tunjukkan QR Check-In H-10 di kasir'
-                : 'Menunggu konfirmasi bayar'));
+                : (isCashPayAtShop && isCancelled
+                    ? 'Tiket dibatalkan sebelum kedatangan'
+                    : 'Menunggu konfirmasi bayar')));
 
     final serviceState = isCompleted
         ? TimelineStepState.completed

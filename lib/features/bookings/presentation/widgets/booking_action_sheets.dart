@@ -348,7 +348,6 @@ class _RescheduleBookingFormState extends State<_RescheduleBookingForm> {
                   key: Key('reschedule_date_$dateKey'),
                   label: Text(formatIndonesianDateLong(dateKey)),
                   selected: _selectedDate == dateKey,
-                  selectedColor: AppColors.primary.withValues(alpha: 0.22),
                   onSelected: (_) => setState(() => _selectedDate = dateKey),
                 ),
             ],

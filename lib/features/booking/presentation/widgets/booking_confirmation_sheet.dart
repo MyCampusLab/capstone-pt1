@@ -160,9 +160,13 @@ class _BookingConfirmationBody extends ConsumerWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            summary.hasPriceRange
-                                ? 'Nominal akhir mengikuti kapster terpilih Smart Dispatch + kode unik Rp 1–50 (atau hingga Rp 999 saat jam sibuk).'
-                                : 'Saat tagihan dibuat, sistem menambahkan kode unik Rp 1–50 (atau hingga Rp 999 saat jam sibuk) untuk verifikasi otomatis.',
+                            state.paymentMethod == 'cash'
+                                ? (summary.hasPriceRange
+                                    ? 'Nominal akhir mengikuti kapster terpilih Smart Dispatch, dibayar langsung di barbershop tanpa kode unik.'
+                                    : 'Tanpa kode unik atau transfer di muka. Bayar langsung saat tiba di barbershop.')
+                                : (summary.hasPriceRange
+                                    ? 'Nominal akhir mengikuti kapster terpilih Smart Dispatch + kode unik Rp 1–50 (atau hingga Rp 999 saat jam sibuk).'
+                                    : 'Saat tagihan dibuat, sistem menambahkan kode unik Rp 1–50 (atau hingga Rp 999 saat jam sibuk) untuk verifikasi otomatis.'),
                             style: AppTypography.helper,
                           ),
                         ],
@@ -272,7 +276,9 @@ class _BookingConfirmationBody extends ConsumerWidget {
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
                       title: Text(
-                        'Saya memahami batas bayar 15 menit, hadir H-10, dan potongan admin refund 10%.',
+                        state.paymentMethod == 'cash'
+                            ? 'Saya memahami hadir H-10 menit di toko dan pembayaran dilakukan saat tiba (Mode Solo).'
+                            : 'Saya memahami batas bayar 15 menit, hadir H-10, dan potongan admin refund 10%.',
                         style: AppTypography.helper.copyWith(
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w500,
@@ -340,7 +346,11 @@ class _BookingConfirmationBody extends ConsumerWidget {
                           }()),
                   child: state.isSubmitting
                       ? const AppLoadingIndicator.button()
-                      : const Text('Buat Booking & Tagihan'),
+                      : Text(
+                          state.paymentMethod == 'cash'
+                              ? 'Buat Tiket (Bayar di Toko)'
+                              : 'Buat Booking & Tagihan',
+                        ),
                 ),
               ),
             ),

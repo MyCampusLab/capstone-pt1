@@ -347,10 +347,7 @@ class _StepServices extends StatelessWidget {
       );
     }
 
-    final groups = <String, List<BarbershopService>>{};
-    for (final s in services) {
-      groups.putIfAbsent(s.serviceGroup, () => []).add(s);
-    }
+    final groups = groupServicesPrioritizingHaircut(services);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),

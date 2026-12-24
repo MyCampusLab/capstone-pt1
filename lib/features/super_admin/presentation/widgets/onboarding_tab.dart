@@ -45,24 +45,21 @@ class _OnboardingTabState extends State<OnboardingTab> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final status in ApplicationFilterStatus.values) ...[
-                  ChoiceChip(
-                    key: Key('sa_app_filter_${status.name}'),
-                    label: Text('${status.label} (${_chipCountFor(status)})'),
-                    selected: _filter == status,
-                    onSelected: (selected) {
-                      if (!selected) return;
-                      setState(() => _filter = status);
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ],
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final status in ApplicationFilterStatus.values)
+                ChoiceChip(
+                  key: Key('sa_app_filter_${status.name}'),
+                  label: Text('${status.label} (${_chipCountFor(status)})'),
+                  selected: _filter == status,
+                  onSelected: (selected) {
+                    if (!selected) return;
+                    setState(() => _filter = status);
+                  },
+                ),
+            ],
           ),
           if (widget.applications.length >= 100) ...[
             const SizedBox(height: 8),
