@@ -4,15 +4,18 @@ Paket ini dipakai langsung saat turun ke 3 barbershop pilot di Tegal selama 30 h
 
 Semua angka target di dalam kit ini adalah **ambang uji hipotesis**, bukan hasil lapangan. Kolom hasil nyata dibiarkan kosong sampai diisi di lokasi.
 
-## Isi Paket (5 Dokumen)
+## Isi Paket (8 Item)
 
 | File | Kegunaan di Lapangan | Kapan Dipakai |
 |---|---|---|
 | [README.md](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/README.md) | Peta 3 mitra pilot, jadwal 4 minggu, dan cek kesiapan teknis sebelum kunjungan. | Sebelum mulai Minggu 1 |
 | [01_PANDUAN_WAWANCARA_MOM_TEST_DAN_HARGA.md](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/01_PANDUAN_WAWANCARA_MOM_TEST_DAN_HARGA.md) | Skrip wawancara anti-bias (*The Mom Test*) per tipe toko, wawancara harga Van Westendorp + komitmen Level 4, dan draf surat kesediaan pilot 1 halaman. | Minggu 1 (baseline) & Minggu 3 (harga) |
 | [02_LEMBAR_PELACAKAN_RAT_30_HARI.md](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/02_LEMBAR_PELACAKAN_RAT_30_HARI.md) | Form catat RAT #1–#5, stopwatch kasir `< 15 detik`, perbandingan Mode Solo vs QRIS manual, cek baterai Android untuk webhook Dompetku, dan cek kelengkapan data Bab 4. | Minggu 1–4 (harian/akhir pekan) |
-| [03_KIT_STANDEE_QR_DAN_ONBOARDING_TOKO.md](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/03_KIT_STANDEE_QR_DAN_ONBOARDING_TOKO.md) | Naskah siap cetak standee meja A5 & stiker cermin A6, tautan QR resmi 3 mitra, cara ekspor PNG `960px` dari `/mitra/`, naskah bio IG/WA, dan SOP setup 15 menit. | Pra-cetak & Minggu 1 kunjungan setup |
-| [04_TRACKER_RAT_DAN_UNIT_ECONOMICS.csv](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/04_TRACKER_RAT_DAN_UNIT_ECONOMICS.csv) | Tabel siap impor Excel / Google Sheets (3 blok: metrik mingguan AARRR, scorecard RAT #1–#5, dan baseline BEP/unit economics). | Rekap tiap Minggu malam |
+| [03_KIT_STANDEE_QR_DAN_ONBOARDING_TOKO.md](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/03_KIT_STANDEE_QR_DAN_ONBOARDING_TOKO.md) | Naskah siap cetak standee meja A5 & stiker cermin A6, tautan QR resmi 3 mitra (`https://geges-smartbarber.pages.dev`), cara ekspor PNG dari `/mitra/`, naskah bio IG/WA, dan SOP setup 15 menit. | Pra-cetak & Minggu 1 kunjungan setup |
+| [04_TRACKER_RAT_DAN_UNIT_ECONOMICS.csv](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/04_TRACKER_RAT_DAN_UNIT_ECONOMICS.csv) | Data mentah CSV (AARRR mingguan, scorecard RAT #1–#5, dan baseline BEP/unit economics). | Arsip / impor cepat |
+| [04_TRACKER_RAT_DAN_UNIT_ECONOMICS.xlsx](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/04_TRACKER_RAT_DAN_UNIT_ECONOMICS.xlsx) | Workbook Excel berformula otomatis (`66` rumus, `0` error) untuk rekap mingguan, BEP, LTV/CAC, dan payback period. | Rekap tiap Minggu malam |
+| [05_NASKAH_WA_DAN_CHECKLIST_KUNJUNGAN_HARI_1.md](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/05_NASKAH_WA_DAN_CHECKLIST_KUNJUNGAN_HARI_1.md) | Naskah WA pembuka per pemilik, checklist saku barang bawaan, daftar data database yang masih kosong, dan urutan demo 3 menit. | Sebelum & saat kunjungan hari ke-1 |
+| [qr/](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/qr/) | 3 file QR PNG `945×945` px hasil ekspor produksi `https://geges-smartbarber.pages.dev/mitra/` siap kirim ke percetakan. | Pra-cetak & demo hari ke-1 |
 
 ## Data Terverifikasi 3 Mitra Pilot Tegal
 
@@ -28,10 +31,10 @@ Catatan slug: pakai tepat `stupid-culture` untuk Stupid Culture Barbershop (jang
 
 ## Cek Kesiapan Teknis Sebelum Turun ke Toko
 
-1. **Deploy `web_portal/` gratis (`$0`) terlebih dahulu sebelum cetak standee permanen.** Tautan QR meja memakai format `https://<DOMAIN_WEB>/antrean/?toko=<slug>`. Cetak massal hanya dilakukan setelah domain produksi Cloudflare Pages atau Vercel aktif dan diuji scan dari HP berbeda. `[High confidence]`
+1. **Web Portal produksi sudah aktif gratis (`$0`) di `https://geges-smartbarber.pages.dev`** (Cloudflare Pages, `18/18` pengecekan live desktop/mobile lulus, `0` error CSP) dan Supabase Auth Redirect URLs sudah dikonfigurasi (`https://geges-smartbarber.pages.dev/**`). File QR PNG `945×945` px final tersimpan di [qr/](file:///home/mirsydfchrynto/Projects/capstone-pt1/docs/field_validation_kit/qr/). Untuk tahap awal, tetap cetak di karton laminating sebelum memesan standee akrilik permanen. `[High confidence]`
 2. **Perbedaan fitur Web vs APK saat ini:**
-   - Portal browser (`web_portal/assets/js/booking.js`) sudah melayani cek antrean live, booking Fuzzy Sugeno + Smart Dispatch, QRIS dinamis, unggah bukti transfer manual, serta **Mode Solo: Izinkan Bayar di Toko** (`allow_pay_at_shop`, tampil otomatis saat toko mengaktifkannya). `[High confidence]`
-   - Fitur **Reschedule 1x Gratis** tersedia di APK Customer Flutter Sprint 3B (beserta *Bayar di Toko*, *Rekap Komisi Kapster*, dan *Checklist Aktivasi 5 Langkah* pada APK Partner). Bangun dan pasang APK rilis `--split-per-abi` terbaru (sekitar `30,8 MB`–`32,3 MB` untuk `arm64-v8a` dibanding `82,3 MB`–`86,3 MB` universal) sebelum pengujian penuh di HP mitra. `[High confidence]`
+   - Portal browser (`web_portal/assets/js/booking.js`) melayani cek antrean live, status jeda kapster (`Jeda · Shalat/Makan/Istirahat/Urusan Toko`), booking Fuzzy Sugeno + Smart Dispatch, QRIS dinamis, unggah bukti transfer manual, serta **Mode Solo: Izinkan Bayar di Toko** (`allow_pay_at_shop`, tampil otomatis saat toko mengaktifkannya). `[High confidence]`
+   - Fitur **Reschedule 1x Gratis** tersedia di APK Customer Flutter; fitur **Selesai & Bayar** (POS 2-ketuk), **Jeda Cepat** (`Shalat`/`Makan`/`Istirahat`/`Urusan Toko`), **Rekap Komisi Kapster**, dan **Checklist Aktivasi 5 Langkah** tersedia di APK Partner (build `80dba316`, `30,90 MB` `arm64-v8a`, terverifikasi di perangkat fisik). `[High confidence]`
 3. **Jaga Supabase Free Tier tetap bangun.** Proyek gratis `tnatlrsagnsebdbljxoy` berhenti otomatis (*auto-pause*) bila 7 hari tanpa aktivitas `[High confidence]`. Pastikan minimal 1 transaksi atau pengecekan operasional tercatat setiap 5 hari.
 4. **Pisahkan akun uji `@geges.test` dari data lapangan.** Akun `customer@geges.test`, `owner@geges.test`, `kasir@geges.test`, `barber@geges.test`, dan `superadmin@geges.test` hanya dipakai untuk demo dan pengujian internal. Jangan campur transaksi uji tersebut ke laporan Bab 4, lalu hapus seluruh akun `@geges.test` sebelum rilis publik Play Store. `[High confidence]`
 5. **Cek surat kesediaan & izin data.** Gunakan draf 1 halaman di dokumen `01` jika ingin memperbarui kesepakatan uji coba 30 hari dan persetujuan pengambilan data anonim penelitian.
