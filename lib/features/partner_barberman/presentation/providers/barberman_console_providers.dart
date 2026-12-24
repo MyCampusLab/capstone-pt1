@@ -167,6 +167,44 @@ class BarbermanConsoleActionController extends StateNotifier<BarbermanConsoleAct
     }
   }
 
+  Future<bool> setBreakStatus({
+    required String barberId,
+    required bool isOnDuty,
+    String? breakReason,
+  }) async {
+    if (state.isAnyBusy) return false;
+    final link = _ref.keepAlive();
+    state = const BarbermanConsoleActionState(isTogglingDuty: true);
+    try {
+      final repo = _ref.read(barbermanConsoleRepositoryProvider);
+      await repo.setBreakStatus(
+        barberId: barberId,
+        isOnDuty: isOnDuty,
+        breakReason: breakReason,
+      );
+      _emitRefreshSignal();
+      if (mounted) {
+        final label = switch (breakReason) {
+          'shalat' => 'Shalat',
+          'makan' => 'Makan',
+          'urusan_toko' => 'Urusan Toko',
+          _ => 'Istirahat',
+        };
+        state = BarbermanConsoleActionState(
+          infoMessage: isOnDuty
+              ? 'Shift aktif — siap menerima dan mencukur antrean.'
+              : 'Jeda $label aktif — waktu ibadah/istirahat tidak mengurangi penilaian kecepatan.',
+        );
+      }
+      return true;
+    } on Object catch (error) {
+      _handleFailure(BarbermanConsoleFailure.fromError(error));
+      return false;
+    } finally {
+      link.close();
+    }
+  }
+
   Future<bool> transitionStatus({
     required String reservationId,
     required String newStatus,

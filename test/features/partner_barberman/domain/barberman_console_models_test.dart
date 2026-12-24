@@ -275,6 +275,30 @@ void main() {
         ).code,
         'forbidden_chair_action',
       );
+      expect(
+        BarbermanConsoleFailure.fromError(
+          const PostgrestException(message: 'invalid_break_reason', code: '22023'),
+        ).code,
+        'invalid_break_reason',
+      );
+    });
+
+    test('parses break_reason and break_started_at on BarbermanChairProfile', () {
+      final profile = BarbermanChairProfile.fromMap(const {
+        'id': 'b-1',
+        'name': 'Raka',
+        'chair_number': 1,
+        'is_on_duty': false,
+        'is_active': true,
+        'is_reserve_chair': false,
+        'speed_val': 26.5,
+        'break_reason': 'shalat',
+        'break_started_at': '2026-12-25T05:10:00Z',
+      });
+      expect(profile.breakReason, 'shalat');
+      expect(profile.breakReasonLabel, 'Shalat');
+      expect(profile.breakStartedAt, DateTime.utc(2026, 12, 25, 5, 10));
+      expect(profile.copyWith(isOnDuty: true, clearBreak: true).breakReason, isNull);
     });
   });
 }

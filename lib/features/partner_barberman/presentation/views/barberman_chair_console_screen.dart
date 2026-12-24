@@ -176,6 +176,21 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
     await ref.read(barbermanConsoleActionProvider.notifier).toggleDuty(isOnDuty: nextValue);
   }
 
+  Future<void> _handleSelectBreak(BarbermanChairConsole console, String reason) async {
+    await ref.read(barbermanConsoleActionProvider.notifier).setBreakStatus(
+          barberId: console.barber.id,
+          isOnDuty: false,
+          breakReason: reason,
+        );
+  }
+
+  Future<void> _handleResumeShift(BarbermanChairConsole console) async {
+    await ref.read(barbermanConsoleActionProvider.notifier).setBreakStatus(
+          barberId: console.barber.id,
+          isOnDuty: true,
+        );
+  }
+
   Future<void> _handleStartCut(BarbermanQueueItem item) async {
     await ref.read(barbermanConsoleActionProvider.notifier).transitionStatus(
           reservationId: item.id,
@@ -447,6 +462,8 @@ class _BarbermanChairConsoleScreenState extends ConsumerState<BarbermanChairCons
                     console: live,
                     isBusy: actionState.isAnyBusy,
                     onChanged: (value) => unawaited(_handleToggleShift(value)),
+                    onSelectBreak: (reason) => unawaited(_handleSelectBreak(live, reason)),
+                    onResume: () => unawaited(_handleResumeShift(live)),
                   ),
                   const SizedBox(height: 12),
                   _TodayKpiStrip(summary: live.summary),
@@ -655,18 +672,30 @@ class _ShiftToggleCard extends StatelessWidget {
     required this.console,
     required this.isBusy,
     required this.onChanged,
+    required this.onSelectBreak,
+    required this.onResume,
   });
+
+  static const List<({String code, String label})> _breakReasons = [
+    (code: 'shalat', label: 'Shalat'),
+    (code: 'makan', label: 'Makan'),
+    (code: 'istirahat', label: 'Istirahat'),
+    (code: 'urusan_toko', label: 'Urusan Toko'),
+  ];
 
   final BarbermanChairConsole console;
   final bool isBusy;
   final ValueChanged<bool> onChanged;
+  final ValueChanged<String> onSelectBreak;
+  final VoidCallback onResume;
 
   @override
   Widget build(BuildContext context) {
     final isOnDuty = console.barber.isOnDuty;
     final locked = console.isShiftLockActive;
     final canSwitch = console.canOperate && !isBusy && !locked;
-    final statusColor = isOnDuty ? AppColors.success : AppColors.dangerText;
+    final statusColor = isOnDuty ? AppColors.success : AppColors.warning;
+    final breakLabel = console.barber.breakReasonLabel ?? 'Istirahat';
     final radius = BorderRadius.circular(AppTheme.bannerRadius);
 
     return Container(
@@ -679,7 +708,7 @@ class _ShiftToggleCard extends StatelessWidget {
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(7, 4, 4, 4),
+            padding: const EdgeInsets.fromLTRB(7, 4, 4, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -691,7 +720,7 @@ class _ShiftToggleCard extends StatelessWidget {
                     activeTrackColor: AppColors.success.withValues(alpha: 0.45),
                     activeThumbColor: AppColors.success,
                     title: Text(
-                      isOnDuty ? 'SHIFT AKTIF — SIAP MENCUKUR' : 'Sedang Off / Istirahat',
+                      isOnDuty ? 'SHIFT AKTIF — SIAP MENCUKUR' : 'Sedang Jeda: $breakLabel',
                       style: AppTypography.body.copyWith(
                         color: statusColor,
                         fontWeight: FontWeight.w800,
@@ -701,16 +730,66 @@ class _ShiftToggleCard extends StatelessWidget {
                     subtitle: Text(
                       isOnDuty
                           ? 'Kursi terbuka untuk antrean berikutnya.'
-                          : 'Aktifkan kembali shift untuk mulai mencukur.',
+                          : 'Waktu jeda ibadah/istirahat tidak mengurangi penilaian kecepatanmu.',
                       style: AppTypography.helper,
                     ),
                     value: isOnDuty,
                     onChanged: canSwitch ? onChanged : null,
                   ),
                 ),
+                if (isOnDuty && !locked && console.canOperate)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Jeda Cepat:',
+                          style: AppTypography.helper.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final reason in _breakReasons)
+                              ActionChip(
+                                key: Key('bc_break_${reason.code}'),
+                                label: Text(reason.label),
+                                onPressed: isBusy ? null : () => onSelectBreak(reason.code),
+                                side: BorderSide(color: context.appBorder),
+                                labelStyle: AppTypography.helper.copyWith(
+                                  color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                if (!isOnDuty && console.canOperate)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 2, 10, 4),
+                    child: ElevatedButton.icon(
+                      key: const Key('bc_resume_shift_btn'),
+                      onPressed: isBusy ? null : onResume,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.success,
+                        foregroundColor: context.appOnAccent,
+                        minimumSize: const Size(double.infinity, 48),
+                      ),
+                      icon: const Icon(Icons.play_arrow_rounded, size: 20),
+                      label: const Text('Lanjut Cukur'),
+                    ),
+                  ),
                 if (locked)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
                     child: Row(
                       children: [
                         const Icon(

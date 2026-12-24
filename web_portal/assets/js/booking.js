@@ -237,6 +237,21 @@ function renderServices() {
   }
 }
 
+function formatBreakReasonLabel(reason) {
+  switch (String(reason || "").trim().toLowerCase()) {
+    case "shalat":
+      return "Shalat";
+    case "makan":
+      return "Makan";
+    case "istirahat":
+      return "Istirahat";
+    case "urusan_toko":
+      return "Urusan Toko";
+    default:
+      return "";
+  }
+}
+
 function renderBarbers() {
   clear(barberListEl);
   const tenant = state.snapshot?.tenant;
@@ -275,6 +290,20 @@ function renderBarbers() {
   for (const barber of barbers) {
     const eligible = isBarberEligibleOnDate(barber, state.selectedDate, tenant?.default_off_day);
     const selected = !state.isSmartDispatch && state.selectedBarberId === barber.id;
+    const isPaused = barber.is_on_duty === false;
+    const breakLabel = isPaused ? formatBreakReasonLabel(barber.break_reason) : "";
+    const rowDesc = eligible
+      ? `${Number(barber.active_queue_count || 0)} antrean aktif`
+      : breakLabel
+        ? `Sedang jeda (${breakLabel}) — kembali sebentar lagi`
+        : "Libur atau sedang tidak bertugas pada tanggal ini";
+    const badgeText = eligible
+      ? fee > 0
+        ? `+${formatRupiah(fee)}`
+        : "Normal"
+      : breakLabel
+        ? `Jeda · ${breakLabel}`
+        : "Libur";
     const row = el(
       "label",
       { className: selected ? "option-row is-selected" : "option-row" },
@@ -299,15 +328,13 @@ function renderBarbers() {
             }),
             el("span", {
               className: "option-desc",
-              text: eligible
-                ? `${Number(barber.active_queue_count || 0)} antrean aktif`
-                : "Libur atau sedang tidak bertugas pada tanggal ini",
+              text: rowDesc,
             }),
           ]),
         ]),
         el("span", {
           className: eligible ? "option-price" : "badge badge-closed",
-          text: eligible ? (fee > 0 ? `+${formatRupiah(fee)}` : "Normal") : "Libur",
+          text: badgeText,
         }),
       ],
     );

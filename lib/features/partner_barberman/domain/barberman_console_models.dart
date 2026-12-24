@@ -91,6 +91,14 @@ String formatChairStopwatch(Duration elapsed) {
   return '$mm:$ss';
 }
 
+String? _formatBreakReasonLabel(String? code) => switch (code) {
+      'shalat' => 'Shalat',
+      'makan' => 'Makan',
+      'istirahat' => 'Istirahat',
+      'urusan_toko' => 'Urusan Toko',
+      _ => null,
+    };
+
 @immutable
 class BarbermanChairProfile {
   const BarbermanChairProfile({
@@ -101,6 +109,8 @@ class BarbermanChairProfile {
     required this.isActive,
     required this.isReserveChair,
     required this.speedVal,
+    this.breakReason,
+    this.breakStartedAt,
     this.avatarUrl,
   });
 
@@ -112,6 +122,8 @@ class BarbermanChairProfile {
         isActive: map['is_active'] != false,
         isReserveChair: map['is_reserve_chair'] == true,
         speedVal: _parseDouble(map['speed_val'], fallback: 27.5),
+        breakReason: _parseNullableString(map['break_reason']),
+        breakStartedAt: _parseDateTime(map['break_started_at']),
         avatarUrl: _parseNullableString(map['avatar_url']),
       );
 
@@ -122,13 +134,19 @@ class BarbermanChairProfile {
   final bool isActive;
   final bool isReserveChair;
   final double speedVal;
+  final String? breakReason;
+  final DateTime? breakStartedAt;
   final String? avatarUrl;
 
+  String? get breakReasonLabel => _formatBreakReasonLabel(breakReason);
   String get chairLabel => 'KURSI #${chairNumber.toString().padLeft(2, '0')}';
 
   BarbermanChairProfile copyWith({
     bool? isOnDuty,
     bool? isActive,
+    String? breakReason,
+    bool clearBreak = false,
+    DateTime? breakStartedAt,
     String? avatarUrl,
   }) =>
       BarbermanChairProfile(
@@ -139,6 +157,8 @@ class BarbermanChairProfile {
         isActive: isActive ?? this.isActive,
         isReserveChair: isReserveChair,
         speedVal: speedVal,
+        breakReason: clearBreak ? null : (breakReason ?? this.breakReason),
+        breakStartedAt: clearBreak ? null : (breakStartedAt ?? this.breakStartedAt),
         avatarUrl: avatarUrl ?? this.avatarUrl,
       );
 }
@@ -614,6 +634,12 @@ class BarbermanConsoleFailure implements Exception {
         return const BarbermanConsoleFailure(
           code: 'invalid_duty_status',
           message: 'Status shift tidak valid.',
+        );
+      }
+      if (raw.contains('invalid_break_reason')) {
+        return const BarbermanConsoleFailure(
+          code: 'invalid_break_reason',
+          message: 'Alasan jeda tidak valid. Pilih Shalat, Makan, Istirahat, atau Urusan Toko.',
         );
       }
       if (raw.contains('invalid_reservation_id') || raw.contains('reservation not found')) {

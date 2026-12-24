@@ -73,6 +73,7 @@ BarbermanQueueItem _sampleItem({
 BarbermanChairConsole _sampleConsole({
   required DateTime serverNow,
   bool isOnDuty = true,
+  String? breakReason,
   bool isActive = true,
   bool tenantIsOpen = true,
   bool tenantIsActive = true,
@@ -97,6 +98,7 @@ BarbermanChairConsole _sampleConsole({
         name: 'Raka Pratama',
         chairNumber: 1,
         isOnDuty: isOnDuty,
+        breakReason: breakReason,
         isActive: isActive,
         isReserveChair: false,
         speedVal: 27.5,
@@ -753,6 +755,65 @@ void main() {
     );
 
     await _scrollToKey(tester, const Key('bc_waiting_item_$_resWaitingId'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('quick break chips pause with reason and paused card exposes Lanjut Cukur',
+      (tester) async {
+    final now = DateTime.utc(2026, 12, 20, 5, 10);
+    final repo = _MockBarbermanConsoleRepository();
+    final authRepo = _MockAuthRepository();
+    final streamCtrl = StreamController<BarbermanChairConsole>();
+    addTearDown(streamCtrl.close);
+
+    when(
+      () => repo.watchChairConsole(
+        tenantId: _tenantId,
+        refreshTrigger: any(named: 'refreshTrigger'),
+      ),
+    ).thenAnswer((_) => streamCtrl.stream);
+    when(
+      () => repo.setBreakStatus(
+        barberId: 'barber-1',
+        isOnDuty: false,
+        breakReason: 'shalat',
+      ),
+    ).thenAnswer((_) async {});
+    when(
+      () => repo.setBreakStatus(
+        barberId: 'barber-1',
+        isOnDuty: true,
+      ),
+    ).thenAnswer((_) async {});
+
+    await _pumpConsole(tester, repo: repo, authRepo: authRepo, clockNow: () => now);
+    streamCtrl.add(_sampleConsole(serverNow: now));
+    await _settle(tester);
+
+    await _scrollToKey(tester, const Key('bc_break_shalat'));
+    await tester.tap(find.byKey(const Key('bc_break_shalat')));
+    await _settle(tester);
+    verify(
+      () => repo.setBreakStatus(
+        barberId: 'barber-1',
+        isOnDuty: false,
+        breakReason: 'shalat',
+      ),
+    ).called(1);
+
+    streamCtrl.add(_sampleConsole(serverNow: now, isOnDuty: false, breakReason: 'shalat'));
+    await _settle(tester);
+    expect(find.text('Sedang Jeda: Shalat'), findsOneWidget);
+    expect(find.textContaining('tidak mengurangi penilaian kecepatanmu'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('bc_resume_shift_btn')));
+    await _settle(tester);
+    verify(
+      () => repo.setBreakStatus(
+        barberId: 'barber-1',
+        isOnDuty: true,
+      ),
+    ).called(1);
     expect(tester.takeException(), isNull);
   });
 

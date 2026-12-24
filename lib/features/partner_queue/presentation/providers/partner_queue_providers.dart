@@ -67,17 +67,19 @@ class PartnerQueueActionState {
   const PartnerQueueActionState({
     this.busyReservationId,
     this.isCheckingIn = false,
+    this.isUpdatingBreak = false,
     this.errorMessage,
     this.infoMessage,
   });
 
   final String? busyReservationId;
   final bool isCheckingIn;
+  final bool isUpdatingBreak;
   final String? errorMessage;
   final String? infoMessage;
 
   bool isBusyFor(String reservationId) => busyReservationId == reservationId;
-  bool get isAnyBusy => busyReservationId != null || isCheckingIn;
+  bool get isAnyBusy => busyReservationId != null || isCheckingIn || isUpdatingBreak;
 }
 
 class PartnerQueueActionController extends StateNotifier<PartnerQueueActionState> {
@@ -90,6 +92,7 @@ class PartnerQueueActionController extends StateNotifier<PartnerQueueActionState
     state = PartnerQueueActionState(
       busyReservationId: state.busyReservationId,
       isCheckingIn: state.isCheckingIn,
+      isUpdatingBreak: state.isUpdatingBreak,
     );
   }
 
@@ -208,6 +211,84 @@ class PartnerQueueActionController extends StateNotifier<PartnerQueueActionState
         state = PartnerQueueActionState(errorMessage: failure.message);
       }
       return (ok: false, errorMessage: failure.message);
+    } finally {
+      link.close();
+    }
+  }
+
+  Future<bool> completeAndSettlePos({
+    required String reservationId,
+    required String paymentMethod,
+    required String successMessage,
+    String? note,
+  }) async {
+    if (state.isAnyBusy) return false;
+    final link = _ref.keepAlive();
+    state = PartnerQueueActionState(busyReservationId: reservationId);
+    try {
+      await _ref.read(partnerQueueRepositoryProvider).completeAndSettlePos(
+            reservationId: reservationId,
+            paymentMethod: paymentMethod,
+            note: note,
+          );
+      final isRealtimeConnected =
+          _ref.read(partnerLiveQueueBoardProvider).valueOrNull?.isRealtimeConnected ?? false;
+      _ref.invalidate(partnerDashboardSummaryProvider);
+      if (!isRealtimeConnected) {
+        _ref.invalidate(partnerLiveQueueBoardProvider);
+      }
+      if (mounted) {
+        state = PartnerQueueActionState(infoMessage: successMessage);
+      }
+      return true;
+    } on Object catch (error) {
+      final failure = PartnerQueueFailure.fromError(error);
+      if (failure.isAuthBlocked) {
+        _ref.invalidate(partnerLiveQueueBoardProvider);
+      }
+      if (mounted) {
+        state = PartnerQueueActionState(errorMessage: failure.message);
+      }
+      return false;
+    } finally {
+      link.close();
+    }
+  }
+
+  Future<bool> setBarberBreakStatus({
+    required String barberId,
+    required bool isOnDuty,
+    required String successMessage,
+    String? breakReason,
+  }) async {
+    if (state.isAnyBusy) return false;
+    final link = _ref.keepAlive();
+    state = const PartnerQueueActionState(isUpdatingBreak: true);
+    try {
+      await _ref.read(partnerQueueRepositoryProvider).setBarberBreakStatus(
+            barberId: barberId,
+            isOnDuty: isOnDuty,
+            breakReason: breakReason,
+          );
+      final isRealtimeConnected =
+          _ref.read(partnerLiveQueueBoardProvider).valueOrNull?.isRealtimeConnected ?? false;
+      _ref.invalidate(partnerDashboardSummaryProvider);
+      if (!isRealtimeConnected) {
+        _ref.invalidate(partnerLiveQueueBoardProvider);
+      }
+      if (mounted) {
+        state = PartnerQueueActionState(infoMessage: successMessage);
+      }
+      return true;
+    } on Object catch (error) {
+      final failure = PartnerQueueFailure.fromError(error);
+      if (failure.isAuthBlocked) {
+        _ref.invalidate(partnerLiveQueueBoardProvider);
+      }
+      if (mounted) {
+        state = PartnerQueueActionState(errorMessage: failure.message);
+      }
+      return false;
     } finally {
       link.close();
     }

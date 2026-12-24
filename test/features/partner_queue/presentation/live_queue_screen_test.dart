@@ -372,14 +372,25 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
   });
 
-  testWidgets('unpaid completed walk-in exposes Tandai Lunas and paid online uses Ajukan Batal',
+  testWidgets('unpaid completed walk-in opens POS sheet and paid online uses Ajukan Batal',
       (tester) async {
     when(
-      () => repo.verifyWalkInPaymentManual(
-        paymentId: _payCompletedUnpaidWalkIn,
+      () => repo.completeAndSettlePos(
+        reservationId: _resCompletedUnpaidWalkIn,
+        paymentMethod: 'qris',
         note: any(named: 'note'),
       ),
-    ).thenAnswer((_) async {});
+    ).thenAnswer(
+      (_) async => const PosCheckoutResult(
+        reservationId: _resCompletedUnpaidWalkIn,
+        ticketNumber: 'W-02',
+        status: 'completed',
+        paymentId: _payCompletedUnpaidWalkIn,
+        paymentMethod: 'qris',
+        paymentStatus: 'verified',
+        amount: 40011,
+      ),
+    );
 
     await _pumpScreen(tester, repo: repo);
 
@@ -402,7 +413,7 @@ void main() {
       ),
     ).called(1);
 
-    // Switch to Selesai tab and verify unpaid completed walk-in has Tandai Lunas.
+    // Switch to Selesai tab and verify unpaid completed walk-in opens POS checkout sheet.
     final completedChip = find.byKey(const Key('lq_status_chip_completed'));
     await tester.ensureVisible(completedChip);
     await tester.pump();
@@ -413,14 +424,138 @@ void main() {
     await tester.tap(markPaidBtn);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.byKey(const Key('confirm_mark_walkin_paid_btn')));
+    await tester.tap(find.byKey(const Key('pos_checkout_method_qris')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('pos_checkout_confirm_btn')));
     await tester.pump(const Duration(milliseconds: 300));
     verify(
-      () => repo.verifyWalkInPaymentManual(
-        paymentId: _payCompletedUnpaidWalkIn,
+      () => repo.completeAndSettlePos(
+        reservationId: _resCompletedUnpaidWalkIn,
+        paymentMethod: 'qris',
         note: any(named: 'note'),
       ),
     ).called(1);
+  });
+
+  testWidgets('in_service pay-at-shop exposes Selesai & Bayar POS and chair break sheet works',
+      (tester) async {
+    final soloBoard = LiveQueueBoard(
+      tenantId: _tenantId,
+      tenantName: 'RR Barber Studio',
+      tenantIsOpen: true,
+      tenantIsActive: true,
+      queueDate: '2026-12-20',
+      serverNow: _fixedNow,
+      isRealtimeConnected: true,
+      barbers: const [
+        LiveQueueBarber(
+          id: _barber1,
+          name: 'Riyanto',
+          chairNumber: 1,
+          isOnDuty: true,
+          isReserveChair: false,
+          speedVal: 24,
+        ),
+        LiveQueueBarber(
+          id: _barber2,
+          name: 'Dinar',
+          chairNumber: 2,
+          isOnDuty: false,
+          breakReason: 'shalat',
+          isReserveChair: false,
+          speedVal: 25,
+        ),
+      ],
+      items: [
+        LiveQueueItem(
+          id: _resInService,
+          tenantId: _tenantId,
+          ticketNumber: 'S-11',
+          queueDate: '2026-12-20',
+          bookingType: 'online',
+          isSmartDispatch: true,
+          status: 'in_service',
+          customerName: 'Fajar Nugroho',
+          barberId: _barber1,
+          barberName: 'Riyanto',
+          chairNumber: 1,
+          serviceId: 's1',
+          serviceName: 'Cut Only',
+          chargedPrice: 35000,
+          estimatedDuration: 25,
+          estimatedStartTime: _fixedNow.subtract(const Duration(minutes: 20)),
+          actualStartTime: _fixedNow.subtract(const Duration(minutes: 15)),
+          paymentId: _payCompletedUnpaidWalkIn,
+          paymentMethod: 'cash',
+          paymentStatus: 'pending',
+          paymentAmount: 35000,
+        ),
+      ],
+    );
+
+    when(
+      () => repo.watchLiveQueueBoard(
+        tenantId: any(named: 'tenantId'),
+        queueDate: any(named: 'queueDate'),
+      ),
+    ).thenAnswer((_) => Stream.value(soloBoard));
+    when(
+      () => repo.completeAndSettlePos(
+        reservationId: _resInService,
+        paymentMethod: 'cash',
+        note: any(named: 'note'),
+      ),
+    ).thenAnswer(
+      (_) async => const PosCheckoutResult(
+        reservationId: _resInService,
+        ticketNumber: 'S-11',
+        status: 'completed',
+        paymentId: _payCompletedUnpaidWalkIn,
+        paymentMethod: 'cash',
+        paymentStatus: 'verified',
+        amount: 35000,
+        actualDuration: 15,
+      ),
+    );
+    when(
+      () => repo.setBarberBreakStatus(
+        barberId: _barber2,
+        isOnDuty: true,
+      ),
+    ).thenAnswer((_) async {});
+
+    await _pumpScreen(tester, repo: repo);
+
+    expect(find.byKey(const Key('lq_finish_and_pay_btn_$_resInService')), findsOneWidget);
+    expect(find.textContaining('Jeda: Shalat'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('lq_finish_and_pay_btn_$_resInService')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.byKey(const Key('pos_checkout_confirm_btn')));
+    await tester.pump(const Duration(milliseconds: 300));
+    verify(
+      () => repo.completeAndSettlePos(
+        reservationId: _resInService,
+        paymentMethod: 'cash',
+        note: any(named: 'note'),
+      ),
+    ).called(1);
+
+    await tester.tap(find.byKey(const Key('lq_chair_break_btn')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final readyChip = find.byKey(const Key('lq_break_chip_${_barber2}_ready'));
+    await tester.ensureVisible(readyChip);
+    await tester.tap(readyChip);
+    await tester.pump(const Duration(milliseconds: 300));
+    verify(
+      () => repo.setBarberBreakStatus(
+        barberId: _barber2,
+        isOnDuty: true,
+      ),
+    ).called(1);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('renders TERJEDA state without overflow at 1.4x textScale', (tester) async {

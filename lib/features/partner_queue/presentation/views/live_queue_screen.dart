@@ -171,8 +171,48 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
     await ref.read(partnerQueueActionProvider.notifier).verifyWalkInPayment(
           reservationId: item.id,
           paymentId: paymentId,
-          note: 'Pelunasan walk-in (${item.paymentMethodLabel})',
+          note: 'Pelunasan di toko (${item.paymentMethodLabel})',
         );
+  }
+
+  Future<void> _handleFinishAndPay(LiveQueueItem item) async {
+    final elapsed = item.isInService ? item.elapsedDurationAt(_effectiveNowUtc()) : null;
+    final method = await showPosCheckoutSheet(
+      context,
+      item: item,
+      elapsed: elapsed,
+    );
+    if (method == null || !mounted) return;
+    final methodLabel = switch (method) {
+      'qris' => 'QRIS',
+      'transfer_manual' => 'Transfer',
+      _ => 'Tunai',
+    };
+    await ref.read(partnerQueueActionProvider.notifier).completeAndSettlePos(
+          reservationId: item.id,
+          paymentMethod: method,
+          successMessage: item.isInService
+              ? '${item.ticketNumber} selesai & lunas ($methodLabel).'
+              : 'Pembayaran ${item.ticketNumber} lunas ($methodLabel).',
+        );
+  }
+
+  Future<void> _openChairBreakSheet(List<LiveQueueBarber> barbers) async {
+    await showChairBreakStatusSheet(
+      context,
+      barbers: barbers,
+      onApply: (barber, {required isOnDuty, breakReason}) {
+        final reasonLabel = formatBarberBreakReason(breakReason) ?? 'Istirahat';
+        return ref.read(partnerQueueActionProvider.notifier).setBarberBreakStatus(
+              barberId: barber.id,
+              isOnDuty: isOnDuty,
+              breakReason: breakReason,
+              successMessage: isOnDuty
+                  ? 'Kursi #${barber.chairNumber} (${barber.name}) siap melayani.'
+                  : 'Kursi #${barber.chairNumber} jeda: $reasonLabel.',
+            );
+      },
+    );
   }
 
   String _formatDateLabel(String dateKey, String todayKey) {
@@ -320,6 +360,7 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
                   barbers: liveBoard.barbers,
                   selectedBarberId: _selectedBarberId,
                   onSelect: (id) => setState(() => _selectedBarberId = id),
+                  onOpenBreakSheet: () => unawaited(_openChairBreakSheet(liveBoard.barbers)),
                 ),
                 if (isTruncated)
                   Container(
@@ -400,6 +441,7 @@ class _LiveQueueScreenState extends ConsumerState<LiveQueueScreen> {
                                   ),
                                 ),
                                 onFinish: () => unawaited(_handleFinish(item)),
+                                onFinishAndPay: () => unawaited(_handleFinishAndPay(item)),
                                 onCancel: () => unawaited(_handleCancel(item)),
                                 onMarkWalkInPaid: () => unawaited(_handleMarkWalkInPaid(item)),
                                 onVerifyPayment: () => unawaited(
@@ -529,55 +571,84 @@ class _ChairFilterRow extends StatelessWidget {
     required this.barbers,
     required this.selectedBarberId,
     required this.onSelect,
+    required this.onOpenBreakSheet,
   });
 
   final List<LiveQueueBarber> barbers;
   final String? selectedBarberId;
   final ValueChanged<String?> onSelect;
+  final VoidCallback onOpenBreakSheet;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-        child: Row(
-          children: [
-            ChoiceChip(
-              key: const Key('lq_chair_chip_all'),
-              label: const Text('Semua Kursi'),
-              selected: selectedBarberId == null,
-              onSelected: (_) => onSelect(null),
-              selectedColor: context.appSurfaceElevated,
-              side: BorderSide(
-                color: selectedBarberId == null ? AppColors.primaryLight : context.appBorder,
-              ),
-              labelStyle: AppTypography.helper.copyWith(
-                color: selectedBarberId == null ? AppColors.primaryLight : AppColors.textSecondary,
-                fontWeight: selectedBarberId == null ? FontWeight.w700 : FontWeight.w500,
+  Widget build(BuildContext context) => Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 4, 8, 6),
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    key: const Key('lq_chair_chip_all'),
+                    label: const Text('Semua Kursi'),
+                    selected: selectedBarberId == null,
+                    onSelected: (_) => onSelect(null),
+                    selectedColor: context.appSurfaceElevated,
+                    side: BorderSide(
+                      color: selectedBarberId == null ? AppColors.primaryLight : context.appBorder,
+                    ),
+                    labelStyle: AppTypography.helper.copyWith(
+                      color:
+                          selectedBarberId == null ? AppColors.primaryLight : AppColors.textSecondary,
+                      fontWeight: selectedBarberId == null ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  for (final barber in barbers) ...[
+                    ChoiceChip(
+                      key: Key('lq_chair_chip_${barber.id}'),
+                      label: Text(barber.chipLabel),
+                      selected: selectedBarberId == barber.id,
+                      onSelected: (_) => onSelect(barber.id),
+                      selectedColor: context.appSurfaceElevated,
+                      side: BorderSide(
+                        color: selectedBarberId == barber.id
+                            ? AppColors.primaryLight
+                            : (!barber.isOnDuty && !barber.isReserveChair
+                                ? AppColors.warning.withValues(alpha: 0.55)
+                                : context.appBorder),
+                      ),
+                      labelStyle: AppTypography.helper.copyWith(
+                        color: selectedBarberId == barber.id
+                            ? AppColors.primaryLight
+                            : (!barber.isOnDuty && !barber.isReserveChair
+                                ? AppColors.warning
+                                : AppColors.textSecondary),
+                        fontWeight:
+                            selectedBarberId == barber.id ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                ],
               ),
             ),
-            const SizedBox(width: 8),
-            for (final barber in barbers) ...[
-              ChoiceChip(
-                key: Key('lq_chair_chip_${barber.id}'),
-                label: Text(barber.chipLabel),
-                selected: selectedBarberId == barber.id,
-                onSelected: (_) => onSelect(barber.id),
-                selectedColor: context.appSurfaceElevated,
-                side: BorderSide(
-                  color: selectedBarberId == barber.id ? AppColors.primaryLight : context.appBorder,
-                ),
-                labelStyle: AppTypography.helper.copyWith(
-                  color: selectedBarberId == barber.id
-                      ? AppColors.primaryLight
-                      : AppColors.textSecondary,
-                  fontWeight:
-                      selectedBarberId == barber.id ? FontWeight.w700 : FontWeight.w500,
-                ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: TextButton.icon(
+              key: const Key('lq_chair_break_btn'),
+              onPressed: onOpenBreakSheet,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.warning,
+                minimumSize: const Size(0, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
               ),
-              const SizedBox(width: 8),
-            ],
-          ],
-        ),
+              icon: const Icon(Icons.pause_circle_outline_rounded, size: 18),
+              label: const Text('Jeda Kursi'),
+            ),
+          ),
+        ],
       );
 }
 
@@ -594,6 +665,7 @@ class _LiveQueueItemCard extends StatelessWidget {
     required this.onHold,
     required this.onRecall,
     required this.onFinish,
+    required this.onFinishAndPay,
     required this.onCancel,
     required this.onMarkWalkInPaid,
     required this.onVerifyPayment,
@@ -611,6 +683,7 @@ class _LiveQueueItemCard extends StatelessWidget {
   final VoidCallback onHold;
   final VoidCallback onRecall;
   final VoidCallback onFinish;
+  final VoidCallback onFinishAndPay;
   final VoidCallback onCancel;
   final VoidCallback onMarkWalkInPaid;
   final VoidCallback onVerifyPayment;
@@ -709,7 +782,7 @@ class _LiveQueueItemCard extends StatelessWidget {
                   label: item.hasArrived ? 'H-10 Hadir' : 'Belum Hadir',
                   color: item.hasArrived ? AppColors.success : AppColors.warning,
                 ),
-              if (item.isWalkInUnpaid)
+              if (item.isUnpaidPayAtShop)
                 _TinyInfoPill(
                   label: 'Belum Lunas (${item.paymentMethodLabel})',
                   color: AppColors.warning,
@@ -781,11 +854,14 @@ class _LiveQueueItemCard extends StatelessWidget {
       item.status == 'on_hold' ||
       item.status == 'waiting' ||
       item.status == 'cancellation_requested' ||
-      item.isWalkInUnpaid;
+      item.isUnpaidPayAtShop;
 
   List<Widget> _buildActionButtons(BuildContext context, {required bool canStart}) {
     final isPaidOnline = !item.isWalkIn && item.paymentStatus == 'verified';
-    final markPaidButton = item.isWalkInUnpaid && item.paymentId != null
+    final markPaidButton = item.isUnpaidPayAtShop &&
+            item.paymentId != null &&
+            item.status != 'in_service' &&
+            item.status != 'completed'
         ? OutlinedButton.icon(
             key: Key('lq_mark_paid_btn_${item.id}'),
             onPressed: disableActions ? null : onMarkWalkInPaid,
@@ -800,15 +876,50 @@ class _LiveQueueItemCard extends StatelessWidget {
         : null;
 
     final buttons = switch (item.status) {
-      'in_service' => [
-          ElevatedButton.icon(
-            key: Key('lq_finish_btn_${item.id}'),
-            onPressed: disableActions ? null : onFinish,
-            style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
-            icon: const Icon(Icons.check_rounded, size: 18),
-            label: const Text('Selesai Potong'),
-          ),
-        ],
+      'in_service' => item.isUnpaidPayAtShop
+          ? [
+              ElevatedButton.icon(
+                key: Key('lq_finish_and_pay_btn_${item.id}'),
+                onPressed: disableActions ? null : onFinishAndPay,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.success,
+                  foregroundColor: context.appOnAccent,
+                  minimumSize: const Size(0, 48),
+                ),
+                icon: const Icon(Icons.point_of_sale_rounded, size: 18),
+                label: const Text('Selesai & Bayar'),
+              ),
+              OutlinedButton(
+                key: Key('lq_finish_btn_${item.id}'),
+                onPressed: disableActions ? null : onFinish,
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                child: const Text('Selesai Saja'),
+              ),
+            ]
+          : [
+              ElevatedButton.icon(
+                key: Key('lq_finish_btn_${item.id}'),
+                onPressed: disableActions ? null : onFinish,
+                style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
+                icon: const Icon(Icons.check_rounded, size: 18),
+                label: const Text('Selesai Potong'),
+              ),
+            ],
+      'completed' => item.isUnpaidPayAtShop
+          ? [
+              ElevatedButton.icon(
+                key: Key('lq_mark_paid_btn_${item.id}'),
+                onPressed: disableActions ? null : onFinishAndPay,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.success,
+                  foregroundColor: context.appOnAccent,
+                  minimumSize: const Size(0, 48),
+                ),
+                icon: const Icon(Icons.payments_outlined, size: 18),
+                label: const Text('Terima Bayar'),
+              ),
+            ]
+          : <Widget>[],
       'checked_in' => [
           ElevatedButton.icon(
             key: Key('lq_start_btn_${item.id}'),

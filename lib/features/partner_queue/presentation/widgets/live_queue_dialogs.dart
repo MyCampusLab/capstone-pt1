@@ -228,6 +228,358 @@ Future<bool> showConfirmMarkWalkInPaidDialog(
   return result ?? false;
 }
 
+Future<String?> showPosCheckoutSheet(
+  BuildContext context, {
+  required LiveQueueItem item,
+  Duration? elapsed,
+}) =>
+    showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.appSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _PosCheckoutSheet(item: item, elapsed: elapsed),
+    );
+
+class _PosCheckoutSheet extends StatefulWidget {
+  const _PosCheckoutSheet({
+    required this.item,
+    this.elapsed,
+  });
+
+  final LiveQueueItem item;
+  final Duration? elapsed;
+
+  @override
+  State<_PosCheckoutSheet> createState() => _PosCheckoutSheetState();
+}
+
+class _PosCheckoutSheetState extends State<_PosCheckoutSheet> {
+  static const List<({String code, String label, IconData icon})> _methods = [
+    (code: 'cash', label: 'Tunai', icon: Icons.payments_outlined),
+    (code: 'qris', label: 'QRIS', icon: Icons.qr_code_2_rounded),
+    (code: 'transfer_manual', label: 'Transfer', icon: Icons.account_balance_outlined),
+  ];
+
+  late String _selectedMethod;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.item.paymentMethod;
+    _selectedMethod = (initial == 'qris' || initial == 'transfer_manual' || initial == 'cash')
+        ? initial!
+        : 'cash';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = widget.item;
+    final amount = item.paymentAmount ?? item.chargedPrice;
+    final elapsed = widget.elapsed;
+    final showEarlyHint = item.isInService && elapsed != null && elapsed.inSeconds < 120;
+    final mins = elapsed == null ? '00' : elapsed.inMinutes.toString().padLeft(2, '0');
+    final secs = elapsed == null ? '00' : (elapsed.inSeconds % 60).toString().padLeft(2, '0');
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: context.appBorder,
+                  borderRadius: BorderRadius.circular(AppTheme.pillRadius),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              item.isInService ? 'Selesai & Terima Bayar' : 'Terima Bayar Kasir',
+              style: AppTypography.sectionTitle,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${item.ticketNumber} · ${item.customerName}',
+              style: AppTypography.helper.copyWith(fontFeatures: AppTypography.tabular),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: context.appBackground,
+                borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                border: Border.all(color: context.appBorder),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text('Total Tagihan', style: AppTypography.helper),
+                  ),
+                  Text(
+                    formatRupiah(amount),
+                    style: AppTypography.sectionTitle.copyWith(
+                      color: AppColors.primaryLight,
+                      fontFeatures: AppTypography.tabular,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (showEarlyHint) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.warning.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                  border: Border.all(color: AppColors.warning.withValues(alpha: 0.45)),
+                ),
+                child: Text(
+                  'Durasi baru berjalan $mins:$secs. Pastikan layanan benar-benar sudah selesai sebelum konfirmasi.',
+                  style: AppTypography.helper.copyWith(color: AppColors.textPrimary),
+                ),
+              ),
+            ],
+            const SizedBox(height: 14),
+            const Text('Metode Pembayaran', style: AppTypography.cardTitle),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final method in _methods)
+                  ChoiceChip(
+                    key: Key('pos_checkout_method_${method.code}'),
+                    avatar: Icon(method.icon, size: 18),
+                    label: Text(method.label),
+                    selected: _selectedMethod == method.code,
+                    onSelected: (_) => setState(() => _selectedMethod = method.code),
+                    selectedColor: AppColors.primary.withValues(alpha: 0.22),
+                    side: BorderSide(
+                      color: _selectedMethod == method.code ? AppColors.primary : context.appBorder,
+                    ),
+                    labelStyle: AppTypography.body.copyWith(
+                      color: _selectedMethod == method.code
+                          ? AppColors.primaryLight
+                          : AppColors.textPrimary,
+                      fontWeight:
+                          _selectedMethod == method.code ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              key: const Key('pos_checkout_confirm_btn'),
+              onPressed: () => Navigator.of(context).pop(_selectedMethod),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.success,
+                foregroundColor: context.appOnAccent,
+                minimumSize: const Size(0, 48),
+              ),
+              icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+              label: Text(item.isInService ? 'Selesai & Terima Bayar' : 'Terima Bayar'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showChairBreakStatusSheet(
+  BuildContext context, {
+  required List<LiveQueueBarber> barbers,
+  required Future<bool> Function(
+    LiveQueueBarber barber, {
+    required bool isOnDuty,
+    String? breakReason,
+  }) onApply,
+}) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.appSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => _ChairBreakStatusSheet(barbers: barbers, onApply: onApply),
+    );
+
+class _ChairBreakStatusSheet extends StatefulWidget {
+  const _ChairBreakStatusSheet({
+    required this.barbers,
+    required this.onApply,
+  });
+
+  final List<LiveQueueBarber> barbers;
+  final Future<bool> Function(
+    LiveQueueBarber barber, {
+    required bool isOnDuty,
+    String? breakReason,
+  }) onApply;
+
+  @override
+  State<_ChairBreakStatusSheet> createState() => _ChairBreakStatusSheetState();
+}
+
+class _ChairBreakStatusSheetState extends State<_ChairBreakStatusSheet> {
+  String? _busyBarberId;
+
+  Future<void> _select(LiveQueueBarber barber, {required bool isOnDuty, String? reason}) async {
+    if (_busyBarberId != null) return;
+    setState(() => _busyBarberId = barber.id);
+    final ok = await widget.onApply(barber, isOnDuty: isOnDuty, breakReason: reason);
+    if (!mounted) return;
+    setState(() => _busyBarberId = null);
+    if (ok) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: context.appBorder,
+                    borderRadius: BorderRadius.circular(AppTheme.pillRadius),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text('Atur Jeda Kursi', style: AppTypography.sectionTitle),
+                  ),
+                  IconButton(
+                    tooltip: 'Tutup',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+              const Text(
+                'Jeda ibadah, makan, atau istirahat tidak mengurangi penilaian kecepatan kapster.',
+                style: AppTypography.helper,
+              ),
+              const SizedBox(height: 12),
+              if (widget.barbers.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Text('Belum ada kursi kapster aktif.', style: AppTypography.body),
+                )
+              else
+                for (final barber in widget.barbers) ...[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: context.appBackground,
+                      borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                      border: Border.all(color: context.appBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Kursi #${barber.chairNumber} · ${barber.name}',
+                                style: AppTypography.cardTitle,
+                              ),
+                            ),
+                            AppStatusBadge(
+                              label: barber.isOnDuty
+                                  ? 'Siap'
+                                  : 'Jeda: ${barber.breakReasonLabel ?? 'Off'}',
+                              tone: barber.isOnDuty ? AppBadgeTone.success : AppBadgeTone.warning,
+                              compact: true,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            ChoiceChip(
+                              key: Key('lq_break_chip_${barber.id}_ready'),
+                              label: const Text('Siap'),
+                              selected: barber.isOnDuty,
+                              onSelected: _busyBarberId != null
+                                  ? null
+                                  : (_) => _select(barber, isOnDuty: true),
+                              selectedColor: AppColors.success.withValues(alpha: 0.22),
+                              side: BorderSide(
+                                color: barber.isOnDuty ? AppColors.success : context.appBorder,
+                              ),
+                              labelStyle: AppTypography.helper.copyWith(
+                                color: barber.isOnDuty ? AppColors.success : AppColors.textPrimary,
+                                fontWeight: barber.isOnDuty ? FontWeight.w700 : FontWeight.w500,
+                              ),
+                            ),
+                            for (final reason in kBarberBreakReasons)
+                              ChoiceChip(
+                                key: Key('lq_break_chip_${barber.id}_${reason.code}'),
+                                label: Text(reason.label),
+                                selected: !barber.isOnDuty &&
+                                    (barber.breakReason ?? 'istirahat') == reason.code,
+                                onSelected: _busyBarberId != null
+                                    ? null
+                                    : (_) => _select(barber, isOnDuty: false, reason: reason.code),
+                                selectedColor: AppColors.warning.withValues(alpha: 0.22),
+                                side: BorderSide(
+                                  color: !barber.isOnDuty &&
+                                          (barber.breakReason ?? 'istirahat') == reason.code
+                                      ? AppColors.warning
+                                      : context.appBorder,
+                                ),
+                                labelStyle: AppTypography.helper.copyWith(
+                                  color: !barber.isOnDuty &&
+                                          (barber.breakReason ?? 'istirahat') == reason.code
+                                      ? AppColors.warning
+                                      : AppColors.textPrimary,
+                                  fontWeight: !barber.isOnDuty &&
+                                          (barber.breakReason ?? 'istirahat') == reason.code
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> showQueueItemDetailSheet(
   BuildContext context, {
   required LiveQueueItem item,

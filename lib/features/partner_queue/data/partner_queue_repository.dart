@@ -45,6 +45,18 @@ abstract interface class PartnerQueueRepository {
     required String paymentId,
     String? note,
   });
+
+  Future<PosCheckoutResult> completeAndSettlePos({
+    required String reservationId,
+    required String paymentMethod,
+    String? note,
+  });
+
+  Future<void> setBarberBreakStatus({
+    required String barberId,
+    required bool isOnDuty,
+    String? breakReason,
+  });
 }
 
 class SupabasePartnerQueueRepository implements PartnerQueueRepository {
@@ -206,6 +218,17 @@ class SupabasePartnerQueueRepository implements PartnerQueueRepository {
                 event: PostgresChangeEvent.all,
                 schema: 'public',
                 table: 'payments',
+                filter: PostgresChangeFilter(
+                  type: PostgresChangeFilterType.eq,
+                  column: 'tenant_id',
+                  value: cleanTenantId,
+                ),
+                callback: (_) => scheduleEmit(),
+              )
+              .onPostgresChanges(
+                event: PostgresChangeEvent.all,
+                schema: 'public',
+                table: 'barbers',
                 filter: PostgresChangeFilter(
                   type: PostgresChangeFilterType.eq,
                   column: 'tenant_id',
@@ -536,6 +559,72 @@ class SupabasePartnerQueueRepository implements PartnerQueueRepository {
       throw PartnerQueueFailure.fromError(error);
     }
   }
+
+  @override
+  Future<PosCheckoutResult> completeAndSettlePos({
+    required String reservationId,
+    required String paymentMethod,
+    String? note,
+  }) async {
+    final cleanId = reservationId.trim();
+    if (!isValidUuid(cleanId)) {
+      throw const PartnerQueueFailure(
+        code: 'reservation_not_found',
+        message: 'ID antrean tidak valid.',
+      );
+    }
+    final cleanNote = sanitizeNoteText(note, maxChars: 300);
+    try {
+      final result = await _client.rpc<dynamic>(
+        'complete_and_settle_queue_pos',
+        params: {
+          'p_reservation_id': cleanId,
+          'p_payment_method': paymentMethod,
+          if (cleanNote.isNotEmpty) 'p_note': cleanNote,
+        },
+      );
+      if (result is Map<String, dynamic>) {
+        return PosCheckoutResult.fromMap(result);
+      }
+      if (result is Map) {
+        return PosCheckoutResult.fromMap(Map<String, dynamic>.from(result));
+      }
+      throw const PartnerQueueFailure(
+        code: 'invalid_response',
+        message: 'Format respons penyelesaian kasir tidak valid.',
+      );
+    } on Object catch (error) {
+      throw PartnerQueueFailure.fromError(error);
+    }
+  }
+
+  @override
+  Future<void> setBarberBreakStatus({
+    required String barberId,
+    required bool isOnDuty,
+    String? breakReason,
+  }) async {
+    final cleanId = barberId.trim();
+    if (!isValidUuid(cleanId)) {
+      throw const PartnerQueueFailure(
+        code: 'barber_not_found',
+        message: 'ID kursi kapster tidak valid.',
+      );
+    }
+    try {
+      await _client.rpc<dynamic>(
+        'set_barber_break_status',
+        params: {
+          'p_barber_id': cleanId,
+          'p_is_on_duty': isOnDuty,
+          if (!isOnDuty && breakReason != null && breakReason.trim().isNotEmpty)
+            'p_break_reason': breakReason.trim(),
+        },
+      );
+    } on Object catch (error) {
+      throw PartnerQueueFailure.fromError(error);
+    }
+  }
 }
 
 class UnconfiguredPartnerQueueRepository implements PartnerQueueRepository {
@@ -600,6 +689,22 @@ class UnconfiguredPartnerQueueRepository implements PartnerQueueRepository {
   Future<void> verifyWalkInPaymentManual({
     required String paymentId,
     String? note,
+  }) async =>
+      throw _err();
+
+  @override
+  Future<PosCheckoutResult> completeAndSettlePos({
+    required String reservationId,
+    required String paymentMethod,
+    String? note,
+  }) async =>
+      throw _err();
+
+  @override
+  Future<void> setBarberBreakStatus({
+    required String barberId,
+    required bool isOnDuty,
+    String? breakReason,
   }) async =>
       throw _err();
 }

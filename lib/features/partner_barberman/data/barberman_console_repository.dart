@@ -14,6 +14,12 @@ abstract interface class BarbermanConsoleRepository {
 
   Future<bool> toggleDutyStatus({required bool isOnDuty});
 
+  Future<void> setBreakStatus({
+    required String barberId,
+    required bool isOnDuty,
+    String? breakReason,
+  });
+
   Future<void> transitionChairQueueStatus({
     required String reservationId,
     required String newStatus,
@@ -227,6 +233,34 @@ class SupabaseBarbermanConsoleRepository implements BarbermanConsoleRepository {
   }
 
   @override
+  Future<void> setBreakStatus({
+    required String barberId,
+    required bool isOnDuty,
+    String? breakReason,
+  }) async {
+    final cleanId = barberId.trim();
+    if (!isValidUuid(cleanId)) {
+      throw const BarbermanConsoleFailure(
+        code: 'barber_chair_not_linked',
+        message: 'ID kursi kapster tidak valid.',
+      );
+    }
+    try {
+      await _client.rpc<dynamic>(
+        'set_barber_break_status',
+        params: {
+          'p_barber_id': cleanId,
+          'p_is_on_duty': isOnDuty,
+          if (!isOnDuty && breakReason != null && breakReason.trim().isNotEmpty)
+            'p_break_reason': breakReason.trim(),
+        },
+      );
+    } on Object catch (error) {
+      throw BarbermanConsoleFailure.fromError(error);
+    }
+  }
+
+  @override
   Future<void> transitionChairQueueStatus({
     required String reservationId,
     required String newStatus,
@@ -304,6 +338,14 @@ class UnconfiguredBarbermanConsoleRepository implements BarbermanConsoleReposito
 
   @override
   Future<bool> toggleDutyStatus({required bool isOnDuty}) async => throw _failure;
+
+  @override
+  Future<void> setBreakStatus({
+    required String barberId,
+    required bool isOnDuty,
+    String? breakReason,
+  }) async =>
+      throw _failure;
 
   @override
   Future<void> transitionChairQueueStatus({

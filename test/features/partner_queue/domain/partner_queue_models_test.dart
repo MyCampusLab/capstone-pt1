@@ -306,5 +306,99 @@ void main() {
         isTrue,
       );
     });
+
+    test('parses Sprint 4 break reason, isUnpaidPayAtShop, PosCheckoutResult, and error codes', () {
+      const pausedBarber = LiveQueueBarber(
+        id: 'b3',
+        name: 'Dinar',
+        chairNumber: 2,
+        isOnDuty: false,
+        isReserveChair: false,
+        speedVal: 25,
+        breakReason: 'shalat',
+      );
+      expect(pausedBarber.breakReasonLabel, 'Shalat');
+      expect(pausedBarber.chipLabel, 'Kursi #2 · Dinar (Jeda: Shalat)');
+
+      final parsedBarber = LiveQueueBarber.fromMap(const {
+        'id': 'b4',
+        'name': 'Riyanto',
+        'chair_number': 1,
+        'is_on_duty': false,
+        'is_reserve_chair': false,
+        'speed_val': 24,
+        'break_reason': 'urusan_toko',
+        'break_started_at': '2026-12-25T05:00:00Z',
+      });
+      expect(parsedBarber.breakReasonLabel, 'Urusan Toko');
+      expect(parsedBarber.breakStartedAt, DateTime.utc(2026, 12, 25, 5));
+
+      final onlineCashUnpaid = LiveQueueItem.fromMap(const {
+        'id': 'q-solo',
+        'tenant_id': 't1',
+        'ticket_number': 'S-09',
+        'queue_date': '2026-12-25',
+        'booking_type': 'online',
+        'status': 'in_service',
+        'customer_name': 'Fajar',
+        'barber_id': 'b1',
+        'service_id': 's1',
+        'charged_price': 35000,
+        'estimated_duration': 25,
+        'estimated_start_time': '2026-12-25T05:00:00Z',
+        'payment_method': 'cash',
+        'payment_status': 'pending',
+      });
+      expect(onlineCashUnpaid.isWalkInUnpaid, isFalse);
+      expect(onlineCashUnpaid.isUnpaidPayAtShop, isTrue);
+
+      final onlineQrisPending = LiveQueueItem.fromMap(const {
+        'id': 'q-qris',
+        'tenant_id': 't1',
+        'ticket_number': 'S-10',
+        'queue_date': '2026-12-25',
+        'booking_type': 'online',
+        'status': 'waiting',
+        'customer_name': 'Eka',
+        'barber_id': 'b1',
+        'service_id': 's1',
+        'charged_price': 35000,
+        'estimated_duration': 25,
+        'estimated_start_time': '2026-12-25T05:30:00Z',
+        'payment_method': 'qris',
+        'payment_status': 'pending',
+      });
+      expect(onlineQrisPending.isUnpaidPayAtShop, isFalse);
+
+      final checkout = PosCheckoutResult.fromMap(const {
+        'reservation_id': 'q-solo',
+        'ticket_number': 'S-09',
+        'status': 'completed',
+        'payment_id': 'p-1',
+        'payment_method': 'qris',
+        'payment_status': 'verified',
+        'amount': 35000,
+        'actual_duration': 18.5,
+      });
+      expect(checkout.paymentMethod, 'qris');
+      expect(checkout.amount, 35000);
+      expect(checkout.actualDuration, 18.5);
+
+      expect(
+        PartnerQueueFailure.fromError(const PostgrestException(message: 'barber_has_active_service'))
+            .code,
+        'barber_has_active_service',
+      );
+      expect(
+        PartnerQueueFailure.fromError(const PostgrestException(message: 'invalid_break_reason'))
+            .code,
+        'invalid_break_reason',
+      );
+      expect(
+        PartnerQueueFailure.fromError(const PostgrestException(message: 'invalid_payment_method'))
+            .code,
+        'invalid_payment_method',
+      );
+    });
   });
 }

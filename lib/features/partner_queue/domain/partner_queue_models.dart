@@ -91,6 +91,21 @@ enum LiveQueueStatusFilter {
       };
 }
 
+const List<({String code, String label})> kBarberBreakReasons = [
+  (code: 'shalat', label: 'Shalat'),
+  (code: 'makan', label: 'Makan'),
+  (code: 'istirahat', label: 'Istirahat'),
+  (code: 'urusan_toko', label: 'Urusan Toko'),
+];
+
+String? formatBarberBreakReason(String? code) => switch (code) {
+      'shalat' => 'Shalat',
+      'makan' => 'Makan',
+      'istirahat' => 'Istirahat',
+      'urusan_toko' => 'Urusan Toko',
+      _ => null,
+    };
+
 @immutable
 class LiveQueueBarber {
   const LiveQueueBarber({
@@ -100,6 +115,8 @@ class LiveQueueBarber {
     required this.isOnDuty,
     required this.isReserveChair,
     required this.speedVal,
+    this.breakReason,
+    this.breakStartedAt,
     this.avatarUrl,
   });
 
@@ -110,6 +127,8 @@ class LiveQueueBarber {
         isOnDuty: map['is_on_duty'] == true,
         isReserveChair: map['is_reserve_chair'] == true,
         speedVal: _parseDouble(map['speed_val'], fallback: 27.5),
+        breakReason: _parseNullableString(map['break_reason']),
+        breakStartedAt: _parseDateTime(map['break_started_at']),
         avatarUrl: _parseNullableString(map['avatar_url']),
       );
 
@@ -119,12 +138,19 @@ class LiveQueueBarber {
   final bool isOnDuty;
   final bool isReserveChair;
   final double speedVal;
+  final String? breakReason;
+  final DateTime? breakStartedAt;
   final String? avatarUrl;
+
+  String? get breakReasonLabel => formatBarberBreakReason(breakReason);
 
   String get chipLabel {
     final base = 'Kursi #$chairNumber · $name';
     if (isReserveChair) return '$base (Cadangan)';
-    if (!isOnDuty) return '$base (Off)';
+    if (!isOnDuty) {
+      final reason = breakReasonLabel;
+      return reason == null ? '$base (Off)' : '$base (Jeda: $reason)';
+    }
     return base;
   }
 }
@@ -254,6 +280,12 @@ class LiveQueueItem {
   bool get isInService => status == 'in_service';
   bool get isWalkInUnpaid =>
       isWalkIn && paymentStatus != null && paymentStatus != 'verified' && paymentStatus != 'expired' && paymentStatus != 'refunded';
+  bool get isUnpaidPayAtShop =>
+      (isWalkIn || paymentMethod == 'cash') &&
+      paymentStatus != null &&
+      paymentStatus != 'verified' &&
+      paymentStatus != 'expired' &&
+      paymentStatus != 'refunded';
   bool get hasPendingProof => paymentStatus == 'proof_submitted';
 
   String get serviceSummary {
@@ -479,6 +511,41 @@ class PhysicalCheckInResult {
 }
 
 @immutable
+class PosCheckoutResult {
+  const PosCheckoutResult({
+    required this.reservationId,
+    required this.ticketNumber,
+    required this.status,
+    required this.paymentId,
+    required this.paymentMethod,
+    required this.paymentStatus,
+    required this.amount,
+    this.actualDuration,
+  });
+
+  factory PosCheckoutResult.fromMap(Map<String, dynamic> map) => PosCheckoutResult(
+        reservationId: _parseString(map['reservation_id']),
+        ticketNumber: _parseString(map['ticket_number'], fallback: '-'),
+        status: _parseString(map['status'], fallback: 'completed'),
+        paymentId: _parseString(map['payment_id']),
+        paymentMethod: _parseString(map['payment_method'], fallback: 'cash'),
+        paymentStatus: _parseString(map['payment_status'], fallback: 'verified'),
+        amount: _parseDouble(map['amount']),
+        actualDuration:
+            map['actual_duration'] == null ? null : _parseDouble(map['actual_duration']),
+      );
+
+  final String reservationId;
+  final String ticketNumber;
+  final String status;
+  final String paymentId;
+  final String paymentMethod;
+  final String paymentStatus;
+  final double amount;
+  final double? actualDuration;
+}
+
+@immutable
 class PartnerQueueFailure implements Exception {
   const PartnerQueueFailure({
     required this.code,
@@ -572,6 +639,43 @@ class PartnerQueueFailure implements Exception {
         return const PartnerQueueFailure(
           code: 'barber_already_in_service',
           message: 'Kursi kapster ini sedang melayani tamu lain. Selesaikan dulu sebelum memulai.',
+        );
+      }
+      if (raw.contains('barber_has_active_service') ||
+          raw.contains('barber_has_in_service_queue')) {
+        return const PartnerQueueFailure(
+          code: 'barber_has_active_service',
+          message: 'Kursi masih melayani tamu aktif. Selesaikan layanan sebelum jeda.',
+        );
+      }
+      if (raw.contains('invalid_break_reason')) {
+        return const PartnerQueueFailure(
+          code: 'invalid_break_reason',
+          message: 'Alasan jeda tidak valid. Pilih Shalat, Makan, Istirahat, atau Urusan Toko.',
+        );
+      }
+      if (raw.contains('invalid_payment_method')) {
+        return const PartnerQueueFailure(
+          code: 'invalid_payment_method',
+          message: 'Metode pembayaran tidak valid.',
+        );
+      }
+      if (raw.contains('invalid_reservation_status')) {
+        return const PartnerQueueFailure(
+          code: 'invalid_reservation_status',
+          message: 'Status antrean belum siap untuk penyelesaian kasir.',
+        );
+      }
+      if (raw.contains('barber_not_found')) {
+        return const PartnerQueueFailure(
+          code: 'barber_not_found',
+          message: 'Kursi kapster tidak ditemukan.',
+        );
+      }
+      if (raw.contains('barber_inactive')) {
+        return const PartnerQueueFailure(
+          code: 'barber_inactive',
+          message: 'Kursi kapster sedang nonaktif.',
         );
       }
       if (raw.contains('cannot_start_future_reservation')) {
