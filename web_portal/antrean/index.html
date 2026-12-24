@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Antrean Live &amp; Booking — Geges SmartBarber</title>
+    <meta
+      name="description"
+      content="Papan antrean real-time dan pemesanan jadwal cukur barbershop mitra Geges SmartBarber tanpa install APK."
+    />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script src="/public-config.js" defer></script>
+    <script src="/assets/vendor/qrcode.js" defer></script>
+    <script type="module" src="/assets/js/booking.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">
+          <img class="brand-logo" src="/assets/brand/logo_customer.svg" alt="" width="30" height="30" />
+          <span>Geges SmartBarber</span>
+        </a>
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a href="/">Barbershop</a>
+          <a href="/antrean/" aria-current="page">Antrean</a>
+          <a href="/mitra/">Mitra</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container">
+        <div class="notice hidden" id="booking-notice" role="status" aria-live="polite"></div>
+
+        <section class="hidden" id="shop-picker-section">
+          <div class="page-intro">
+            <h1>Pilih barbershop untuk cek antrean</h1>
+            <p class="lead">Tautan QR meja atau bio Instagram barbershop akan langsung membuka halaman toko terkait.</p>
+          </div>
+          <div class="ledger-list" id="shop-picker-list"></div>
+        </section>
+
+        <section class="hidden" id="booking-workspace">
+          <div class="shop-header-bar">
+            <div>
+              <div class="shop-title-row">
+                <h1 id="shop-title">Barbershop</h1>
+                <span class="badge badge-neutral" id="shop-status-badge">-</span>
+              </div>
+              <p class="muted" id="shop-meta"></p>
+            </div>
+            <div class="action-row">
+              <a class="btn btn-ghost btn-sm hidden" id="shop-maps-link" target="_blank" rel="noopener noreferrer">
+                Buka Maps
+              </a>
+              <button type="button" class="btn btn-secondary btn-sm" id="refresh-queue-btn">
+                Segarkan
+              </button>
+            </div>
+          </div>
+
+          <div class="live-strip" aria-label="Ringkasan antrean saat ini">
+            <div class="live-stat">
+              <div class="live-stat-value" id="stat-waiting">0</div>
+              <div class="live-stat-label">Menunggu</div>
+            </div>
+            <div class="live-stat">
+              <div class="live-stat-value" id="stat-in-service">0</div>
+              <div class="live-stat-label">Sedang cukur</div>
+            </div>
+            <div class="live-stat">
+              <div class="live-stat-value" id="stat-barbers">0</div>
+              <div class="live-stat-label">Kapster aktif</div>
+            </div>
+          </div>
+
+          <div class="booking-grid">
+            <div>
+              <section class="panel" aria-labelledby="heading-date">
+                <h2 id="heading-date">1. Pilih tanggal kunjungan</h2>
+                <div class="date-strip" id="date-strip" role="group" aria-label="14 hari ke depan"></div>
+              </section>
+
+              <section class="panel" aria-labelledby="heading-service">
+                <h2 id="heading-service">2. Pilih layanan</h2>
+                <div class="option-list" id="service-list"></div>
+              </section>
+
+              <section class="panel" aria-labelledby="heading-barber">
+                <h2 id="heading-barber">3. Pilih kapster</h2>
+                <div class="option-list" id="barber-list"></div>
+              </section>
+
+              <section class="panel" aria-labelledby="heading-slot">
+                <h2 id="heading-slot">4. Perkiraan jam hadir</h2>
+                <p class="muted" id="slot-hint">Pilih minimal satu layanan untuk melihat perkiraan slot jam.</p>
+                <div class="slot-grid" id="slot-grid"></div>
+              </section>
+
+              <section class="panel" aria-labelledby="heading-auth">
+                <h2 id="heading-auth">5. Akun pemesan &amp; metode bayar</h2>
+
+                <div class="auth-summary hidden" id="auth-logged-in">
+                  <div>
+                    <div class="muted">Masuk sebagai</div>
+                    <strong id="auth-email-label"></strong>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm" id="auth-logout-btn">Keluar</button>
+                </div>
+
+                <div id="auth-logged-out">
+                  <div class="tab-bar" role="tablist" aria-label="Mode akun">
+                    <button type="button" class="tab-btn" role="tab" id="tab-login-btn" aria-selected="true">
+                      Masuk
+                    </button>
+                    <button type="button" class="tab-btn" role="tab" id="tab-signup-btn" aria-selected="false">
+                      Daftar cepat
+                    </button>
+                  </div>
+                  <div class="notice hidden" id="auth-notice" role="status" aria-live="polite"></div>
+                  <form id="inline-auth-form">
+                    <div class="field hidden" id="signup-name-wrap">
+                      <label for="auth-name">Nama lengkap</label>
+                      <input type="text" id="auth-name" autocomplete="name" maxlength="120" />
+                    </div>
+                    <div class="field">
+                      <label for="auth-email">Email</label>
+                      <input type="email" id="auth-email" autocomplete="email" required />
+                    </div>
+                    <div class="field">
+                      <label for="auth-password">Kata sandi</label>
+                      <input type="password" id="auth-password" autocomplete="current-password" minlength="8" required />
+                    </div>
+                    <button type="submit" class="btn btn-secondary" id="auth-submit-btn">Masuk</button>
+                  </form>
+                </div>
+
+                <div class="section-block">
+                  <h3>Metode pembayaran</h3>
+                  <div class="option-list">
+                    <label class="option-row">
+                      <span class="option-row-left">
+                        <input type="radio" name="pay-method" id="pay-qris-radio" value="qris" checked />
+                        <span>
+                          <span class="option-title">QRIS Dinamis (0% biaya gateway)</span>
+                          <span class="option-desc">Dana langsung ke QRIS merchant toko dengan kode unik 3 digit.</span>
+                        </span>
+                      </span>
+                    </label>
+                    <label class="option-row">
+                      <span class="option-row-left">
+                        <input type="radio" name="pay-method" id="pay-manual-radio" value="transfer_manual" />
+                        <span>
+                          <span class="option-title">Transfer Manual</span>
+                          <span class="option-desc">Transfer ke rekening toko lalu unggah foto bukti bayar.</span>
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="section-block">
+                  <div class="field">
+                    <label for="booking-phone">Nomor WhatsApp / HP (opsional)</label>
+                    <input type="tel" id="booking-phone" placeholder="0812..." maxlength="32" />
+                  </div>
+                  <div class="field">
+                    <label for="booking-notes">Catatan gaya rambut (opsional)</label>
+                    <textarea id="booking-notes" placeholder="Mis. rapikan samping saja, skin fade rendah." maxlength="400"></textarea>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <aside class="summary-sticky" aria-label="Ringkasan pesanan">
+              <div class="panel panel-accent">
+                <h2>Ringkasan booking</h2>
+                <div class="summary-line">
+                  <span>Tanggal</span>
+                  <strong id="summary-date">-</strong>
+                </div>
+                <div class="summary-line">
+                  <span>Layanan</span>
+                  <strong id="summary-services">Belum dipilih</strong>
+                </div>
+                <div class="summary-line">
+                  <span>Kapster</span>
+                  <strong id="summary-barber">Antrean Tercepat</strong>
+                </div>
+                <div class="summary-line">
+                  <span>Estimasi durasi</span>
+                  <span class="mono" id="summary-duration">-</span>
+                </div>
+                <div class="summary-line">
+                  <span>Perkiraan biaya</span>
+                  <span class="summary-total" id="summary-total">Rp0</span>
+                </div>
+                <p class="field-hint">
+                  Batas bayar 15 menit setelah tiket terbit. Potongan biaya admin 10% berlaku untuk pembatalan pesanan yang sudah lunas.
+                </p>
+                <div class="notice hidden" id="submit-notice" role="status" aria-live="polite"></div>
+                <div class="action-row">
+                  <button type="button" class="btn btn-primary btn-block" id="submit-booking-btn" disabled>
+                    Buat tiket &amp; lanjut bayar
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="hidden container-narrow" id="ticket-section" aria-live="polite"></section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Geges SmartBarber</span>
+        <nav class="footer-links" aria-label="Tautan hukum dan bantuan">
+          <a href="/privasi/">Kebijakan Privasi</a>
+          <a href="/syarat/">Syarat Layanan</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

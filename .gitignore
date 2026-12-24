@@ -46,3 +46,8 @@ minio_data/
 test_report.json
 *.apk
 android/build/reports/
+
+# Sprint 3A Web Portal runtime config & build output
+web_portal/public-config.js
+web_portal/dist/
+web_portal/node_modules/

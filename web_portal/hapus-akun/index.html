@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hapus Akun Permanen — Geges SmartBarber &amp; SmartBarber Partner</title>
+    <meta
+      name="description"
+      content="Halaman resmi permintaan penghapusan akun permanen dan data pribadi untuk aplikasi Geges SmartBarber dan SmartBarber Partner."
+    />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script src="/public-config.js" defer></script>
+    <script type="module" src="/assets/js/delete-account.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">
+          <img class="brand-logo" src="/assets/brand/logo_customer.svg" alt="" width="30" height="30" />
+          <span>Geges SmartBarber</span>
+        </a>
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a href="/">Barbershop</a>
+          <a href="/antrean/">Antrean</a>
+          <a href="/mitra/">Mitra</a>
+          <a href="/hapus-akun/" aria-current="page">Hapus Akun</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container container-narrow">
+        <section class="page-intro">
+          <h1>Hapus akun permanen</h1>
+          <p class="lead">
+            Halaman ini berlaku untuk aplikasi <strong>Geges SmartBarber</strong> (pelanggan) dan <strong>SmartBarber Partner</strong> (kasir, kapster, dan pemilik barbershop) tanpa perlu memasang ulang aplikasi.
+          </p>
+        </section>
+
+        <section class="legal-list" aria-label="Ketentuan penghapusan data">
+          <div class="legal-item">
+            <h2>Data yang dihapus permanen</h2>
+            <ul class="bullet-list">
+              <li>Akun autentikasi (email dan kredensial login).</li>
+              <li>Data profil pribadi (nama lengkap, nomor telepon, token notifikasi perangkat).</li>
+              <li>Foto profil pada penyimpanan <code>public-media</code> dan dokumen KTP/KYC pada penyimpanan privat <code>kyc-documents</code> milik akun tersebut.</li>
+            </ul>
+          </div>
+          <div class="legal-item">
+            <h2>Data yang dianonimkan atau dipertahankan sementara</h2>
+            <ul class="bullet-list">
+              <li>Riwayat transaksi antrean yang sudah selesai tetap disimpan tanpa nama maupun nomor telepon pribadi (dianonimkan) agar pembukuan kas barbershop mitra tetap akurat.</li>
+              <li>Foto bukti transfer pembayaran yang sudah ada dibersihkan berkala maksimal 90 hari sejak transaksi selesai.</li>
+              <li>Akun dengan antrean aktif (pelanggan), satu-satunya pemilik aktif barbershop (<code>admin_owner</code>), atau akun <code>super_admin</code> wajib menyelesaikan atau mengalihkan tanggung jawab terlebih dahulu sebelum penghapusan diproses.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="section-block">
+          <div class="notice hidden" id="delete-notice" role="status" aria-live="polite"></div>
+
+          <div class="panel" id="delete-auth-step">
+            <h2>Langkah 1: Verifikasi akun</h2>
+            <p class="muted">
+              Masuk dengan email dan kata sandi akun yang ingin kamu hapus. Token sesi hanya disimpan sementara di memori tab ini.
+            </p>
+            <form id="delete-login-form" class="section-block">
+              <div class="field">
+                <label for="delete-email">Email akun</label>
+                <input type="email" id="delete-email" autocomplete="email" required />
+              </div>
+              <div class="field">
+                <label for="delete-password">Kata sandi</label>
+                <input type="password" id="delete-password" autocomplete="current-password" required />
+              </div>
+              <button type="submit" class="btn btn-secondary" id="delete-login-btn">
+                Verifikasi &amp; lanjutkan
+              </button>
+            </form>
+          </div>
+
+          <div class="panel danger-zone hidden" id="delete-confirm-step">
+            <h2>Langkah 2: Konfirmasi penghapusan permanen</h2>
+            <div class="auth-summary">
+              <div>
+                <div class="muted">Akun terverifikasi</div>
+                <strong id="delete-active-email"></strong>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" id="delete-logout-btn">Ganti akun</button>
+            </div>
+            <form id="delete-confirm-form">
+              <div class="field">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="delete-understand-check" />
+                  <span>Saya memahami penghapusan ini permanen dan akun tidak dapat dipulihkan.</span>
+                </label>
+              </div>
+              <div class="field">
+                <label for="delete-confirm-input">Ketik <code>HAPUS</code> untuk mengonfirmasi</label>
+                <input type="text" id="delete-confirm-input" autocomplete="off" placeholder="HAPUS" />
+              </div>
+              <button type="submit" class="btn btn-danger" id="delete-execute-btn" disabled>
+                Hapus akun saya permanen
+              </button>
+            </form>
+          </div>
+
+          <div class="panel hidden" id="delete-done-step">
+            <h2>Akun telah dihapus permanen</h2>
+            <p>
+              Kredensial login, profil pribadi, foto profil, dan dokumen KYC milikmu telah dibersihkan dari sistem Geges SmartBarber. Riwayat transaksi toko yang sudah selesai telah dianonimkan.
+            </p>
+            <div class="action-row">
+              <a class="btn btn-secondary" href="/">Kembali ke direktori</a>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <a class="btn btn-ghost hidden" id="delete-wa-link" target="_blank" rel="noopener noreferrer">
+              Bantuan hapus akun via WhatsApp
+            </a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Geges SmartBarber &amp; SmartBarber Partner</span>
+        <nav class="footer-links" aria-label="Tautan hukum dan bantuan">
+          <a href="/privasi/">Kebijakan Privasi</a>
+          <a href="/syarat/">Syarat Layanan</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

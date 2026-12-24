@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kebijakan Privasi — Geges SmartBarber</title>
+    <meta
+      name="description"
+      content="Ringkasan perlindungan data pribadi pengguna Geges SmartBarber dan SmartBarber Partner sesuai UU PDP (UU No. 27 Tahun 2022)."
+    />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script src="/public-config.js" defer></script>
+    <script type="module" src="/assets/js/privacy.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">
+          <img class="brand-logo" src="/assets/brand/logo_customer.svg" alt="" width="30" height="30" />
+          <span>Geges SmartBarber</span>
+        </a>
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a href="/">Barbershop</a>
+          <a href="/antrean/">Antrean</a>
+          <a href="/mitra/">Mitra</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container container-narrow">
+        <section class="page-intro">
+          <h1>Kebijakan Privasi</h1>
+          <p class="lead">
+            Ringkasan perlindungan data pengguna pada ekosistem Geges SmartBarber dan SmartBarber Partner sesuai UU PDP (UU No. 27 Tahun 2022).
+          </p>
+        </section>
+
+        <section class="legal-list prose">
+          <article class="legal-item">
+            <h2>1. Data yang Dikumpulkan</h2>
+            <p>
+              Kami menyimpan nama, alamat email, nomor telepon opsional, riwayat pemesanan antrean, serta token notifikasi perangkat (FCM) agar informasi giliran dapat dikirim tepat waktu. Untuk calon mitra barbershop, kami juga memproses dokumen usaha dan foto identitas pemilik (KTP/KYC) yang termasuk Data Pribadi Spesifik berdasarkan UU PDP (UU No. 27 Tahun 2022), dibatasi khusus untuk verifikasi kemitraan oleh Super Admin.
+            </p>
+          </article>
+
+          <article class="legal-item">
+            <h2>2. Penggunaan Lokasi (GPS)</h2>
+            <p>
+              Akses lokasi hanya digunakan saat pelanggan mencari barbershop terdekat pada halaman Beranda di aplikasi mobile. Koordinat tidak dijual atau dibagikan ke pihak ketiga di luar kebutuhan tampilan jarak cabang. Portal web ini tidak meminta izin lokasi browser.
+            </p>
+          </article>
+
+          <article class="legal-item">
+            <h2>3. Penyimpanan Bukti Pembayaran 90 Hari</h2>
+            <p>
+              Foto bukti transfer manual disimpan secara privat di Supabase Storage dengan pembatasan akses per cabang dan dibersihkan berkala setelah 90 hari sejak transaksi selesai. Dokumen KTP/KYC disimpan terpisah di bucket privat <code>kyc-documents</code> (khusus Super Admin) serta dihapus atau dianonimkan ketika pengajuan ditolak permanen atau akun/kemitraan dihapus.
+            </p>
+          </article>
+
+          <article class="legal-item">
+            <h2>4. Isolasi Data Multi-Tenant</h2>
+            <p>
+              Setiap mitra hanya dapat membaca data antrean dan transaksi milik cabangnya sendiri melalui kebijakan Row-Level Security (RLS) pada tingkat database. Tampilan antrean publik pada web hanya menyajikan hitungan agregat dan slot waktu sibuk tanpa nama maupun nomor telepon pelanggan lain.
+            </p>
+          </article>
+
+          <article class="legal-item">
+            <h2>5. Hak Subjek Data &amp; Penghapusan Akun</h2>
+            <p>
+              Sesuai UU PDP, kamu berhak melihat, memperbarui profil, mengganti kata sandi, dan menghapus akun secara permanen langsung dari aplikasi melalui menu Profil (Customer) atau Akun Saya (Partner), maupun lewat browser di halaman <a href="/hapus-akun/">Hapus Akun Permanen</a>. Penghapusan akun membersihkan foto profil dan dokumen KYC milikmu, sementara riwayat transaksi toko yang sudah selesai dianonimkan tanpa nama maupun nomor telepon pribadi agar pembukuan mitra tetap akurat.
+            </p>
+          </article>
+        </section>
+
+        <div class="action-row">
+          <a class="btn btn-secondary" href="/hapus-akun/">Buka formulir Hapus Akun</a>
+          <a
+            class="btn btn-ghost hidden"
+            id="support-wa-link"
+            data-message="Halo dukungan privasi Geges SmartBarber, saya ingin bertanya tentang perlindungan data."
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Hubungi Dukungan Privasi (WhatsApp)
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Geges SmartBarber</span>
+        <nav class="footer-links" aria-label="Tautan hukum dan bantuan">
+          <a href="/privasi/">Kebijakan Privasi</a>
+          <a href="/syarat/">Syarat Layanan</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

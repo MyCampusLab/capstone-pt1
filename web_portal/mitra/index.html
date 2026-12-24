@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kemitraan Barbershop — SmartBarber Partner</title>
+    <meta
+      name="description"
+      content="Simulasi nilai toko, skema paket per kapster aktif, dan generator QR meja siap cetak untuk mitra Geges SmartBarber."
+    />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script src="/public-config.js" defer></script>
+    <script src="/assets/vendor/qrcode.js" defer></script>
+    <script type="module" src="/assets/js/partner.js"></script>
+  </head>
+  <body class="theme-partner">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">
+          <img class="brand-logo" src="/assets/brand/logo_partner.svg" alt="" width="30" height="30" />
+          <span>SmartBarber Partner</span>
+        </a>
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a href="/">Barbershop</a>
+          <a href="/antrean/">Antrean</a>
+          <a href="/mitra/" aria-current="page">Mitra</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container">
+        <section class="page-intro">
+          <h1>Rapikan antrean toko tanpa potongan transaksi QRIS</h1>
+          <p class="lead">
+            Pelanggan bisa cek antrean dari browser lewat QR meja atau bio Instagram, sementara kasir dan pemilik mengatur giliran, verifikasi bayar, serta rekap komisi kapster dari aplikasi SmartBarber Partner.
+          </p>
+          <div class="action-row">
+            <a class="btn btn-primary hidden" id="partner-wa-link" target="_blank" rel="noopener noreferrer">
+              Jadwalkan demo WhatsApp
+            </a>
+            <a class="btn btn-secondary hidden" id="partner-apk-link" target="_blank" rel="noopener noreferrer">
+              Unduh APK Partner
+            </a>
+          </div>
+        </section>
+
+        <section class="two-col" aria-label="Alat bantu pemilik barbershop">
+          <div class="panel">
+            <h2>Simulasi nilai toko</h2>
+            <p class="muted">
+              Hitung perkiraan omzet yang terselamatkan bila sebagian tamu jam ramai tidak lagi pulang karena kursi penuh.
+            </p>
+            <div class="section-block">
+              <div class="field">
+                <label for="sim-chairs">Jumlah kapster aktif: <span class="mono" id="sim-chairs-val">3 kapster</span></label>
+                <input type="range" id="sim-chairs" min="1" max="8" step="1" value="3" />
+              </div>
+              <div class="field">
+                <label for="sim-price">Rata-rata tarif potong (Rupiah)</label>
+                <input type="number" id="sim-price" min="15000" max="200000" step="5000" value="40000" />
+              </div>
+              <div class="field">
+                <label for="sim-saved-weekly">Tamu terselamatkan per minggu: <span class="mono" id="sim-saved-val">5 tamu / minggu</span></label>
+                <input type="range" id="sim-saved-weekly" min="1" max="30" step="1" value="5" />
+              </div>
+            </div>
+            <div class="result-grid">
+              <div class="result-box">
+                <div class="result-box-value" id="sim-out-gross">Rp0</div>
+                <div class="result-box-label">Estimasi omzet kotor terselamatkan / bln</div>
+              </div>
+              <div class="result-box">
+                <div class="result-box-value" id="sim-out-sub">Rp0</div>
+                <div class="result-box-label">Simulasi biaya langganan / bln</div>
+              </div>
+              <div class="result-box">
+                <div class="result-box-value" id="sim-out-tier">-</div>
+                <div class="result-box-label">Kategori paket ilustrasi</div>
+              </div>
+              <div class="result-box">
+                <div class="result-box-value" id="sim-out-ratio">-</div>
+                <div class="result-box-label">Rasio nilai terhadap biaya</div>
+              </div>
+            </div>
+            <p class="field-hint">
+              Angka ini bersifat ilustrasi uji pasar pilot (skema per kapster aktif masih dalam tahap validasi harga bersama mitra Tegal). Paket aktif di sistem saat ini masih mengikuti kebijakan masa uji coba.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h2>Generator QR meja &amp; bio IG</h2>
+            <p class="muted">
+              Pilih barbershop aktif untuk membuat tautan langsung ke papan antrean browser dan unduh PNG siap cetak.
+            </p>
+            <div class="field">
+              <label for="qr-shop-select">Pilih barbershop mitra</label>
+              <select id="qr-shop-select">
+                <option value="">Memuat daftar mitra...</option>
+              </select>
+            </div>
+            <div class="notice hidden" id="qr-gen-notice" role="status" aria-live="polite"></div>
+            <div class="qr-paper" id="qr-preview-box"></div>
+            <code class="url-preview" id="qr-url-preview">-</code>
+            <div class="action-row">
+              <button type="button" class="btn btn-primary btn-sm" id="qr-download-btn" disabled>
+                Unduh QR (PNG 960px)
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="qr-copy-url-btn" disabled>
+                Salin tautan
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-block prose">
+          <h2>Skema paket hipotesis (uji pasar)</h2>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Paket</th>
+                  <th>Cocok untuk</th>
+                  <th>Biaya ilustrasi</th>
+                  <th>Fitur utama</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Starter</strong></td>
+                  <td>Solo barber (1 kapster aktif)</td>
+                  <td class="mono">Rp0 / bln</td>
+                  <td>Booking online, QRIS dinamis 0% MDR, antrean dasar, tautan bio IG.</td>
+                </tr>
+                <tr>
+                  <td><strong>Pro</strong></td>
+                  <td>Barbershop 2–6 kapster</td>
+                  <td class="mono">Rp25.000 / kapster / bln</td>
+                  <td>Smart Dispatch, estimasi Fuzzy Sugeno, tarif override per kapster, laporan kas &amp; rekap komisi kapster.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>SmartBarber Partner</span>
+        <nav class="footer-links" aria-label="Tautan hukum dan bantuan">
+          <a href="/privasi/">Kebijakan Privasi</a>
+          <a href="/syarat/">Syarat Layanan</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

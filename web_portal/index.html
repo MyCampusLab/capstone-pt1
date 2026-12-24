@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Geges SmartBarber — Antrean Barbershop Tanpa Unduh Aplikasi</title>
+    <meta
+      name="description"
+      content="Cek jumlah antrean, kapster bertugas, dan pesan jadwal cukur barbershop mitra Geges SmartBarber langsung dari browser."
+    />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script src="/public-config.js" defer></script>
+    <script type="module" src="/assets/js/directory.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="/">
+          <img class="brand-logo" src="/assets/brand/logo_customer.svg" alt="" width="30" height="30" />
+          <span>Geges SmartBarber</span>
+        </a>
+        <nav class="site-nav" aria-label="Navigasi utama">
+          <a href="/" aria-current="page">Barbershop</a>
+          <a href="/antrean/">Antrean</a>
+          <a href="/mitra/">Mitra</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="site-main">
+      <div class="container">
+        <section class="page-intro">
+          <h1>Cek antrean cukur tanpa perlu unduh aplikasi</h1>
+          <p class="lead">
+            Lihat jumlah tamu yang sedang menunggu dan kapster yang bertugas di barbershop mitra, lalu ambil tiket online lewat QRIS dinamis atau transfer manual langsung dari browser.
+          </p>
+          <div class="action-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-directory-btn">
+              Muat ulang antrean
+            </button>
+            <span class="muted" id="directory-updated" aria-live="polite"></span>
+          </div>
+        </section>
+
+        <div class="notice hidden" id="directory-notice" role="status" aria-live="polite"></div>
+
+        <section class="ledger-list" id="directory-list" aria-label="Daftar barbershop mitra aktif"></section>
+
+        <section class="section-block prose">
+          <h2>Untuk pemilik barbershop</h2>
+          <p>
+            Kelola antrean walk-in, pembagian beban kapster otomatis, laporan kas harian, dan rekap komisi kapster dalam satu aplikasi mitra.
+          </p>
+          <div class="action-row">
+            <a class="btn btn-secondary" href="/mitra/">Lihat simulasi &amp; QR meja</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Geges SmartBarber</span>
+        <nav class="footer-links" aria-label="Tautan hukum dan bantuan">
+          <a href="/privasi/">Kebijakan Privasi</a>
+          <a href="/syarat/">Syarat Layanan</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+          <a class="hidden" id="footer-wa-link" target="_blank" rel="noopener noreferrer">Dukungan WhatsApp</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
