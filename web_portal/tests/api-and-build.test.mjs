@@ -12,6 +12,7 @@ import {
   mapDeleteError,
 } from "../assets/js/api.js";
 import { buildWhatsAppUrl, sanitizeHttpsUrl } from "../assets/js/config.js";
+import { validatePublicBuildConfig } from "../scripts/build.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, "..", "dist");
@@ -45,6 +46,8 @@ describe("API error mapping and request contracts", () => {
     assert.match(mapBookingError("tenant_closed"), /tutup/i);
     assert.match(mapBookingError("idempotency_key_conflict"), /bentrok/i);
     assert.match(mapBookingError("invalid_tenant_qris"), /Transfer Manual/i);
+    assert.match(mapBookingError("cash_not_allowed_for_online_booking"), /Mode Solo/i);
+    assert.match(mapBookingError("subscription_readonly"), /baca-saja/i);
 
     assert.match(mapDeleteError("invalid_confirmation"), /HAPUS/);
     assert.match(mapDeleteError("super_admin_cannot_self_delete"), /Super Admin/);
@@ -112,9 +115,86 @@ describe("API error mapping and request contracts", () => {
   });
 });
 
+describe("build config safety and production enforcement", () => {
+  it("rejects sb_secret_ keys even when requireConfig is false", () => {
+    assert.throws(
+      () =>
+        validatePublicBuildConfig(
+          {
+            SUPABASE_URL: "https://example.supabase.co",
+            SUPABASE_ANON_KEY: "sb_secret_not_allowed_in_browser_123456",
+          },
+          { requireConfig: false },
+        ),
+      /kunci privat/i,
+    );
+  });
+
+  it("rejects JWT payload with role service_role", () => {
+    const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+    const payload = Buffer.from(JSON.stringify({ role: "service_role", ref: "demo" })).toString(
+      "base64url",
+    );
+    const syntheticToken = `${header}.${payload}.unsigned_test_sig`;
+    assert.throws(
+      () =>
+        validatePublicBuildConfig(
+          {
+            SUPABASE_URL: "https://example.supabase.co",
+            SUPABASE_ANON_KEY: syntheticToken,
+          },
+          { requireConfig: false },
+        ),
+      /service_role/i,
+    );
+  });
+
+  it("rejects non-https SUPABASE_URL", () => {
+    assert.throws(
+      () =>
+        validatePublicBuildConfig(
+          {
+            SUPABASE_URL: "http://example.supabase.co",
+            SUPABASE_ANON_KEY: "anon-key-value-for-mock-test-1234567890",
+          },
+          { requireConfig: true },
+        ),
+      /https:\/\//i,
+    );
+  });
+
+  it("rejects missing SUPABASE_URL or SUPABASE_ANON_KEY when requireConfig is true", () => {
+    assert.throws(
+      () => validatePublicBuildConfig({}, { requireConfig: true }),
+      /SUPABASE_URL.*SUPABASE_ANON_KEY/,
+    );
+    assert.throws(
+      () =>
+        validatePublicBuildConfig(
+          { SUPABASE_URL: "https://example.supabase.co" },
+          { requireConfig: true },
+        ),
+      /SUPABASE_ANON_KEY/,
+    );
+  });
+
+  it("accepts valid https URL and public anon key when requireConfig is true", () => {
+    const res = validatePublicBuildConfig(
+      {
+        SUPABASE_URL: "https://example.supabase.co",
+        SUPABASE_ANON_KEY: "anon-key-value-for-mock-test-1234567890",
+      },
+      { requireConfig: true },
+    );
+    assert.equal(res.hasSupabase, true);
+    assert.equal(res.config.SUPABASE_URL, "https://example.supabase.co");
+  });
+});
+
 describe("dist build integrity, compliance, and CSP hygiene", () => {
   const routes = [
     "index.html",
+    "404.html",
     "antrean/index.html",
     "mitra/index.html",
     "hapus-akun/index.html",
@@ -153,6 +233,10 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     const syaratHtml = fs.readFileSync(path.join(distDir, "syarat/index.html"), "utf8");
     assert.match(syaratHtml, /3×24 jam kerja/);
     assert.doesNotMatch(syaratHtml, /Febrian Barbershop/);
+
+    const antreanHtml = fs.readFileSync(path.join(distDir, "antrean/index.html"), "utf8");
+    assert.match(antreanHtml, /pay-cash-radio/);
+    assert.match(antreanHtml, /Bayar di Toko \(Mode Solo\)/);
   });
 
   it("contains zero inline scripts, zero inline styles, and zero hardcoded JWTs", () => {

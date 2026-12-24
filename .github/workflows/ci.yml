@@ -76,3 +76,23 @@ jobs:
         run: flutter analyze
       - name: Run unit & widget tests
         run: flutter test
+
+  web-portal:
+    name: Web Portal (build & test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web_portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web_portal/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build static portal
+        run: npm run build
+      - name: Run web portal tests
+        run: npm test

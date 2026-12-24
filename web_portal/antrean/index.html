@@ -157,6 +157,15 @@
                         </span>
                       </span>
                     </label>
+                    <label class="option-row hidden" id="pay-cash-option">
+                      <span class="option-row-left">
+                        <input type="radio" name="pay-method" id="pay-cash-radio" value="cash" />
+                        <span>
+                          <span class="option-title">Bayar di Toko (Mode Solo)</span>
+                          <span class="option-desc">Tiket langsung terjadwal tanpa transfer di muka. Bayar tunai atau QRIS saat tiba di kursi.</span>
+                        </span>
+                      </span>
+                    </label>
                   </div>
                 </div>
 
@@ -196,7 +205,7 @@
                   <span>Perkiraan biaya</span>
                   <span class="summary-total" id="summary-total">Rp0</span>
                 </div>
-                <p class="field-hint">
+                <p class="field-hint" id="summary-policy-hint">
                   Batas bayar 15 menit setelah tiket terbit. Potongan biaya admin 10% berlaku untuk pembatalan pesanan yang sudah lunas.
                 </p>
                 <div class="notice hidden" id="submit-notice" role="status" aria-live="polite"></div>

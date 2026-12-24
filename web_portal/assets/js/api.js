@@ -84,7 +84,9 @@ export function mapBookingError(rawCode) {
     case "resource_not_found":
       return "Barbershop atau layanan sudah tidak aktif. Muat ulang halaman.";
     case "cash_not_allowed_for_online_booking":
-      return "Booking online hanya mendukung QRIS atau Transfer Manual.";
+      return "Barbershop ini belum mengaktifkan Mode Solo (Bayar di Toko). Pilih QRIS atau Transfer Manual.";
+    case "subscription_readonly":
+      return "Barbershop sedang dalam mode baca-saja sementara dan belum menerima booking baru.";
     case "preferred_barber_id_required":
       return "Pilih kapster favorit terlebih dahulu.";
     case "idempotency_key_conflict":

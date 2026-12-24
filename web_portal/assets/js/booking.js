@@ -82,6 +82,9 @@ const phoneInput = document.getElementById("booking-phone");
 const notesInput = document.getElementById("booking-notes");
 const payQrisBtn = document.getElementById("pay-qris-radio");
 const payManualBtn = document.getElementById("pay-manual-radio");
+const payCashOption = document.getElementById("pay-cash-option");
+const payCashBtn = document.getElementById("pay-cash-radio");
+const summaryPolicyHint = document.getElementById("summary-policy-hint");
 
 const authLoggedOut = document.getElementById("auth-logged-out");
 const authLoggedIn = document.getElementById("auth-logged-in");
@@ -407,10 +410,29 @@ function renderAllSelection() {
   renderSummary(summary);
 }
 
+function syncPaymentMethodUi() {
+  const allowPayAtShop = state.snapshot?.tenant?.allow_pay_at_shop === true;
+  payCashOption?.classList.toggle("hidden", !allowPayAtShop);
+  if (!allowPayAtShop && state.paymentMethod === "cash") {
+    state.paymentMethod = "qris";
+    if (payQrisBtn) payQrisBtn.checked = true;
+  }
+  const isCash = state.paymentMethod === "cash";
+  if (summaryPolicyHint) {
+    summaryPolicyHint.textContent = isCash
+      ? "Tiket langsung terjadwal tanpa batas bayar 15 menit. Bayar langsung saat tiba di barbershop."
+      : "Batas bayar 15 menit setelah tiket terbit. Potongan biaya admin 10% berlaku untuk pembatalan pesanan yang sudah lunas.";
+  }
+  if (submitBtn) {
+    submitBtn.textContent = isCash ? "Buat tiket (Bayar di Toko)" : "Buat tiket & lanjut bayar";
+  }
+}
+
 function renderShopHeader() {
   const snap = state.snapshot;
   if (!snap) return;
   const tenant = snap.tenant;
+  syncPaymentMethodUi();
   shopTitleEl.textContent = tenant.name;
   document.title = `${tenant.name} — Antrean & Booking | Geges SmartBarber`;
   shopMetaEl.textContent = `${tenant.address || "Tegal"} | Buka ${tenant.open_time}–${tenant.close_time} WIB`;
@@ -467,8 +489,10 @@ function renderTicketView() {
   clear(ticketSection);
 
   const payStatus = String(payment?.status || ticket.payment_status || "pending");
+  const payMethod = payment?.payment_method || ticket.payment_method || state.paymentMethod;
   const isVerified = payStatus === "verified";
   const isExpired = payStatus === "expired" || ticket.status === "cancelled";
+  const isPayAtShop = payMethod === "cash" && !isExpired;
   const isRejected = payStatus === "rejected";
   const isProofSubmitted = payStatus === "proof_submitted";
 
@@ -476,11 +500,13 @@ function renderTicketView() {
     ? { cls: "badge-open", label: "Pembayaran terverifikasi" }
     : isExpired
       ? { cls: "badge-closed", label: "Kedaluwarsa / dibatalkan" }
-      : isRejected
-        ? { cls: "badge-closed", label: "Bukti ditolak" }
-        : isProofSubmitted
-          ? { cls: "badge-info", label: "Menunggu verifikasi kasir" }
-          : { cls: "badge-warn", label: "Menunggu pembayaran" };
+      : isPayAtShop
+        ? { cls: "badge-open", label: "Tiket terjadwal · Bayar di Toko" }
+        : isRejected
+          ? { cls: "badge-closed", label: "Bukti ditolak" }
+          : isProofSubmitted
+            ? { cls: "badge-info", label: "Menunggu verifikasi kasir" }
+            : { cls: "badge-warn", label: "Menunggu pembayaran" };
 
   const countdownEl = el("span", { className: "mono", text: "--:--" });
   const feedbackEl = el("div", { className: "notice hidden", role: "status", "aria-live": "polite" });
@@ -508,7 +534,7 @@ function renderTicketView() {
     ]),
   ]);
 
-  if (!isVerified && !isExpired && (payment?.expires_at || ticket.expires_at)) {
+  if (!isVerified && !isExpired && !isPayAtShop && (payment?.expires_at || ticket.expires_at)) {
     headerPanel.appendChild(
       el("div", { className: "summary-line" }, [
         el("span", { text: "Batas waktu bayar" }),
@@ -519,15 +545,26 @@ function renderTicketView() {
 
   ticketSection.appendChild(headerPanel);
 
-  if (isVerified) {
+  if (isVerified || isPayAtShop) {
     const tokenValue = ticket.checkin_qr_token || "";
     const checkinPanel = el("div", { className: "panel" }, [
-      el("h3", { text: "QR Check-In di meja kasir" }),
+      el("h3", { text: isPayAtShop && !isVerified ? "QR Check-In · Bayar di Toko" : "QR Check-In di meja kasir" }),
       el("p", {
         className: "muted",
-        text: "Hadir minimal 10 menit sebelum giliran dan tunjukkan kode QR ini kepada kasir.",
+        text:
+          isPayAtShop && !isVerified
+            ? "Hadir minimal 10 menit sebelum giliran dan tunjukkan kode QR ini kepada kapster/kasir."
+            : "Hadir minimal 10 menit sebelum giliran dan tunjukkan kode QR ini kepada kasir.",
       }),
     ]);
+    if (isPayAtShop && !isVerified) {
+      checkinPanel.appendChild(
+        el("div", {
+          className: "notice",
+          text: `Perkiraan bayar di toko: ${formatRupiah(Number(payment?.amount ?? ticket.expected_amount ?? 0))} (tunai atau QRIS saat tiba).`,
+        }),
+      );
+    }
     if (tokenValue) {
       const qrBox = el("div", { className: "qr-paper" });
       qrBox.appendChild(createQrSvgElement(tokenValue, { label: `QR Check-In ${ticket.ticket_number}` }));
@@ -539,7 +576,6 @@ function renderTicketView() {
     const amount = Number(payment?.amount ?? ticket.expected_amount ?? 0);
     const uniqueCode = Number(payment?.unique_code ?? ticket.unique_code ?? 0);
     const qrisPayload = payment?.qris_dynamic_payload || ticket.qris_dynamic_payload || "";
-    const payMethod = payment?.payment_method || state.paymentMethod;
 
     const payPanel = el("div", { className: "panel" }, [
       el("h3", { text: payMethod === "qris" ? "Bayar dengan QRIS Dinamis" : "Transfer Manual ke Rekening Toko" }),
@@ -670,7 +706,7 @@ function renderTicketView() {
     el("button", {
       type: "button",
       className: "btn btn-secondary",
-      text: "Cek status pembayaran",
+      text: isPayAtShop ? "Segarkan status tiket" : "Cek status pembayaran",
       onClick: refreshTicketStatus,
     }),
     el("button", {
@@ -692,7 +728,7 @@ function renderTicketView() {
   ticketSection.appendChild(actions);
 
   const expiresIso = payment?.expires_at || ticket.expires_at;
-  if (!isVerified && !isExpired && expiresIso) {
+  if (!isVerified && !isExpired && !isPayAtShop && expiresIso) {
     const updateClock = () => {
       const remainMs = new Date(expiresIso).getTime() - Date.now();
       if (remainMs <= 0) {
@@ -795,9 +831,15 @@ async function showShopPicker() {
 
 payQrisBtn?.addEventListener("change", () => {
   state.paymentMethod = "qris";
+  syncPaymentMethodUi();
 });
 payManualBtn?.addEventListener("change", () => {
   state.paymentMethod = "transfer_manual";
+  syncPaymentMethodUi();
+});
+payCashBtn?.addEventListener("change", () => {
+  state.paymentMethod = "cash";
+  syncPaymentMethodUi();
 });
 
 tabLoginBtn?.addEventListener("click", () => setAuthMode("login"));
@@ -891,6 +933,7 @@ submitBtn?.addEventListener("click", async () => {
     const result = await createOnlineBooking(payload, state.idempotencyKey, session.accessToken);
     state.activeTicket = {
       ...result,
+      payment_method: state.paymentMethod,
       service_name: result.service_name || primary.name,
     };
     state.activePayment = {
