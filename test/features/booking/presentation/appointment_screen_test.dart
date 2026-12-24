@@ -691,8 +691,70 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Buat Booking & Tagihan'), findsOneWidget);
+        expect(find.byKey(const Key('booking_pay_cash')), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('shows Bayar di Toko chip when solo barber enables allowPayAtShop', (tester) async {
+      _usePhoneViewport(tester);
+      const soloShop = Barbershop(
+        id: _tenantId,
+        slug: 'rr-barber-studio',
+        name: 'RR Barber Studio',
+        ownerName: 'Riyanto',
+        address: 'Kaladawa, Kab. Tegal',
+        phone: '081234567890',
+        openTime: '09:00',
+        closeTime: '21:00',
+        chairsCount: 1,
+        washChairsCount: 0,
+        hasCashierDesk: false,
+        allowPayAtShop: true,
+        barberSelectionFee: 0,
+        isOpen: true,
+        isActive: true,
+      );
+      when(
+        () => bookingRepo.fetchBookingContext(
+          _tenantId,
+          fromDate: any(named: 'fromDate'),
+          toDate: any(named: 'toDate'),
+        ),
+      ).thenAnswer(
+        (_) async => BookingContextData(
+          barbershop: soloShop,
+          services: _services,
+          barbers: _contextData.barbers,
+          offDatesByBarber: const {},
+          overridesByBarberService: const {},
+        ),
+      );
+
+      await tester.pumpWidget(
+        _buildApp(
+          authRepo: authRepo,
+          discoveryRepo: discoveryRepo,
+          bookingRepo: bookingRepo,
+          nowUtc: _morningNowUtc,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _openBookingRoute(tester);
+      await tester.tap(find.byKey(const Key('booking_service_$_svcCutId')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('booking_footer_cta')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('booking_footer_cta')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('booking_footer_cta')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('booking_pay_cash')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('booking_pay_cash')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Mode Solo aktif'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

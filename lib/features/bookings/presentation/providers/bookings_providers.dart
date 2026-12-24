@@ -136,6 +136,16 @@ class BookingDetailActionController extends StateNotifier<BookingDetailActionSta
             ),
         successMessage: 'Terima kasih! Rating $stars/5 berhasil disimpan.',
       );
+
+  Future<bool> rescheduleBooking({required String newQueueDate}) => _runMutation(
+        action: () async {
+          await _ref.read(customerBookingsRepositoryProvider).rescheduleBooking(
+                reservationId: _reservationId,
+                newQueueDate: newQueueDate,
+              );
+        },
+        successMessage: 'Jadwal berhasil dipindahkan ke $newQueueDate.',
+      );
 }
 
 final bookingDetailActionProvider = StateNotifierProvider.autoDispose

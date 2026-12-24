@@ -295,6 +295,39 @@ class PartnerStoreActionController extends StateNotifier<PartnerStoreActionState
     }
   }
 
+  Future<bool> setPayAtShopMode({
+    required String tenantId,
+    required bool allowPayAtShop,
+  }) async {
+    if (state.isAnyBusy) return false;
+    final link = _ref.keepAlive();
+    state = const PartnerStoreActionState(busyKey: 'pay_at_shop');
+    try {
+      await _ref.read(partnerStoreRepositoryProvider).setPayAtShopMode(
+            tenantId: tenantId,
+            allowPayAtShop: allowPayAtShop,
+          );
+      _invalidateSettings();
+      if (mounted) {
+        state = PartnerStoreActionState(
+          infoMessage: allowPayAtShop
+              ? 'Mode Solo aktif: pelanggan dapat memesan dan bayar di toko.'
+              : 'Mode Solo nonaktif: booking online wajib QRIS atau transfer manual.',
+        );
+      }
+      return true;
+    } on Object catch (error) {
+      final failure = PartnerStoreFailure.fromError(error);
+      if (failure.isAuthBlocked && _ref.exists(partnerTenantSettingsProvider)) {
+        _ref.invalidate(partnerTenantSettingsProvider);
+      }
+      if (mounted) state = PartnerStoreActionState(errorMessage: failure.message);
+      return false;
+    } finally {
+      link.close();
+    }
+  }
+
   Future<({bool ok, bool safeToDeleteUpload, String? errorMessage, UploadedStoreMedia? uploaded})>
       addGalleryPhoto({
     required String tenantId,

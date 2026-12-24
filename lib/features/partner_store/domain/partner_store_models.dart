@@ -141,6 +141,7 @@ class PartnerTenantSettings {
     this.bankAccountInfo,
     this.webhookSecret,
     this.allowedAppSources = kDefaultAllowedAppSources,
+    this.allowPayAtShop = false,
     this.updatedAt,
     this.isRealtimeConnected = false,
   });
@@ -205,6 +206,7 @@ class PartnerTenantSettings {
       allowedAppSources: List<String>.unmodifiable(
         sources.isEmpty ? kDefaultAllowedAppSources : sources,
       ),
+      allowPayAtShop: map['allow_pay_at_shop'] == true,
       updatedAt: _parseDateTime(map['updated_at']),
     );
   }
@@ -234,6 +236,7 @@ class PartnerTenantSettings {
   final bool isActive;
   final String? webhookSecret;
   final List<String> allowedAppSources;
+  final bool allowPayAtShop;
   final DateTime? updatedAt;
   final bool isRealtimeConnected;
 
@@ -275,6 +278,7 @@ class PartnerTenantSettings {
         isActive: isActive,
         webhookSecret: webhookSecret ?? this.webhookSecret,
         allowedAppSources: allowedAppSources,
+        allowPayAtShop: allowPayAtShop,
         updatedAt: updatedAt,
         isRealtimeConnected: isRealtimeConnected ?? this.isRealtimeConnected,
       );
@@ -462,6 +466,12 @@ class PartnerStoreFailure implements Exception {
         return const PartnerStoreFailure(
           code: 'tenant_inactive',
           message: 'Toko sedang dinonaktifkan oleh pengelola platform.',
+        );
+      }
+      if (raw.contains('subscription_readonly')) {
+        return const PartnerStoreFailure(
+          code: 'subscription_readonly',
+          message: 'Langganan toko sedang dalam mode baca saja. Perpanjang langganan untuk mengubah data.',
         );
       }
       if (raw.contains('tenant_not_found')) {

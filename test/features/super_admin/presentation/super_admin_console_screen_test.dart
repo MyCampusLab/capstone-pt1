@@ -373,6 +373,32 @@ void main() {
     await tester.tap(find.byKey(const Key('sa_confirm_staff_toggle_btn')));
     await _settle(tester);
     verify(() => repo.setUserSuspended(userId: _staffId, isSuspended: true)).called(1);
+
+    when(
+      () => repo.updateTenantSubscription(
+        tenantId: _tenantId,
+        tier: 'pro',
+        status: 'grace_period',
+        maxActiveBarbers: 6,
+      ),
+    ).thenAnswer((_) async {});
+    await tester.ensureVisible(find.byKey(const Key('sa_tenant_sub_btn_$_tenantId')));
+    await tester.tap(find.byKey(const Key('sa_tenant_sub_btn_$_tenantId')));
+    await _settle(tester);
+    await tester.tap(find.text('Pro (6)'));
+    await _settle(tester);
+    await tester.tap(find.text('Masa Tenggang 7h'));
+    await _settle(tester);
+    await tester.tap(find.byKey(const Key('sa_sub_save_btn')));
+    await _settle(tester);
+    verify(
+      () => repo.updateTenantSubscription(
+        tenantId: _tenantId,
+        tier: 'pro',
+        status: 'grace_period',
+        maxActiveBarbers: 6,
+      ),
+    ).called(1);
   });
 
   testWidgets('Tab 3 Lab Skripsi displays pass/calibrate banners, bars, latency, and exports CSV',

@@ -198,6 +198,7 @@ class Barbershop {
     required this.barberSelectionFee,
     required this.isOpen,
     required this.isActive,
+    this.allowPayAtShop = false,
     this.googleMapsUrl,
     this.instagramHandle,
     this.socialLinks = const {},
@@ -255,6 +256,7 @@ class Barbershop {
       chairsCount: _toInt(map['chairs_count'], fallback: 2),
       washChairsCount: _toInt(map['wash_chairs_count'], fallback: 1),
       hasCashierDesk: map['has_cashier_desk'] == true,
+      allowPayAtShop: map['allow_pay_at_shop'] == true,
       defaultOffDay: (map['default_off_day'] as String?)?.trim(),
       barberSelectionFee: _toDouble(map['barber_selection_fee']),
       isOpen: map['is_open'] != false,
@@ -298,6 +300,7 @@ class Barbershop {
   final int chairsCount;
   final int washChairsCount;
   final bool hasCashierDesk;
+  final bool allowPayAtShop;
   final String? defaultOffDay;
   final double barberSelectionFee;
   final bool isOpen;

@@ -30,6 +30,11 @@ abstract interface class CustomerBookingsRepository {
     required int stars,
     String? feedback,
   });
+
+  Future<RescheduleResult> rescheduleBooking({
+    required String reservationId,
+    required String newQueueDate,
+  });
 }
 
 class SupabaseCustomerBookingsRepository implements CustomerBookingsRepository {
@@ -52,7 +57,8 @@ class SupabaseCustomerBookingsRepository implements CustomerBookingsRepository {
       'refund_note, refund_proof_path, created_at, updated_at, payment_id, '
       'payment_method, unique_code, payment_amount, payment_received_amount, payment_status, proof_locked, '
       'payment_rejection_reason, payment_verified_at, payment_expires_at, '
-      'rating_id, rating_stars, rating_feedback, rating_created_at';
+      'rating_id, rating_stars, rating_feedback, rating_created_at, '
+      'reschedule_count, rescheduled_at';
 
   @override
   Future<List<CustomerBooking>> fetchMyBookings(String userId) async {
@@ -387,6 +393,31 @@ class SupabaseCustomerBookingsRepository implements CustomerBookingsRepository {
       throw BookingActionFailure.fromError(error);
     }
   }
+
+  @override
+  Future<RescheduleResult> rescheduleBooking({
+    required String reservationId,
+    required String newQueueDate,
+  }) async {
+    try {
+      final raw = await _client.rpc<Object?>(
+        'reschedule_customer_booking',
+        params: {
+          'p_reservation_id': reservationId,
+          'p_new_queue_date': newQueueDate.trim(),
+        },
+      );
+      if (raw is Map<String, dynamic>) {
+        return RescheduleResult.fromMap(raw);
+      }
+      if (raw is Map) {
+        return RescheduleResult.fromMap(Map<String, dynamic>.from(raw));
+      }
+      throw BookingActionFailure.fromCode('booking_action_error');
+    } on Object catch (error) {
+      throw BookingActionFailure.fromError(error);
+    }
+  }
 }
 
 class UnconfiguredCustomerBookingsRepository implements CustomerBookingsRepository {
@@ -432,6 +463,14 @@ class UnconfiguredCustomerBookingsRepository implements CustomerBookingsReposito
     required String reservationId,
     required int stars,
     String? feedback,
+  }) async {
+    throw BookingActionFailure.fromCode('booking_action_error');
+  }
+
+  @override
+  Future<RescheduleResult> rescheduleBooking({
+    required String reservationId,
+    required String newQueueDate,
   }) async {
     throw BookingActionFailure.fromCode('booking_action_error');
   }

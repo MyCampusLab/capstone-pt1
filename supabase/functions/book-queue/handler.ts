@@ -143,9 +143,6 @@ export function createBookQueueHandler(deps: BookQueueDeps) {
     if (!isSmartDispatch && (!preferredBarberId || !UUID_RE.test(preferredBarberId))) {
       return jsonResponse({ error: "preferred_barber_id_required" }, 400);
     }
-    if (bookingType === "online" && paymentMethod === "cash") {
-      return jsonResponse({ error: "cash_not_allowed_for_online_booking" }, 400);
-    }
 
     const nowDate = deps.now ? deps.now() : new Date();
     const todayJakarta = getJakartaDateString(nowDate);
@@ -230,6 +227,9 @@ export function createBookQueueHandler(deps: BookQueueDeps) {
         return jsonResponse({ error: "resource_not_found", detail: errMsg }, 404);
       }
       if (rpcError?.code === "22023") {
+        if (errMsg.includes("cash_not_allowed_for_online_booking")) {
+          return jsonResponse({ error: "cash_not_allowed_for_online_booking" }, 400);
+        }
         if (errMsg.includes("invalid_idempotency_key")) {
           return jsonResponse({ error: "invalid_idempotency_key" }, 400);
         }

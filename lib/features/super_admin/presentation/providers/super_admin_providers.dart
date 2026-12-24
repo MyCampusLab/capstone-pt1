@@ -257,6 +257,39 @@ class SuperAdminActionController extends StateNotifier<SuperAdminActionState> {
     }
   }
 
+  Future<bool> updateTenantSubscription({
+    required String tenantId,
+    required String tier,
+    required String status,
+    int? maxActiveBarbers,
+    int? expiresDays,
+  }) async {
+    if (state.isAnyBusy) return false;
+    final link = _ref.keepAlive();
+    state = SuperAdminActionState(busyKey: 'sub_$tenantId');
+    try {
+      await _ref.read(superAdminRepositoryProvider).updateTenantSubscription(
+            tenantId: tenantId,
+            tier: tier,
+            status: status,
+            maxActiveBarbers: maxActiveBarbers,
+            expiresDays: expiresDays,
+          );
+      _emitRefreshSignal();
+      if (mounted) {
+        state = const SuperAdminActionState(
+          infoMessage: 'Paket langganan toko berhasil diperbarui.',
+        );
+      }
+      return true;
+    } on Object catch (error) {
+      _handleFailure(SuperAdminFailure.fromError(error));
+      return false;
+    } finally {
+      link.close();
+    }
+  }
+
   Future<bool> setUserSuspended({
     required String userId,
     required bool isSuspended,

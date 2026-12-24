@@ -40,6 +40,11 @@ abstract interface class PartnerStoreRepository {
 
   Future<String> rotateWebhookSecret(String tenantId);
 
+  Future<bool> setPayAtShopMode({
+    required String tenantId,
+    required bool allowPayAtShop,
+  });
+
   Future<PartnerGalleryBoard> fetchGalleryBoard(String tenantId);
 
   Stream<PartnerGalleryBoard> watchGalleryBoard(String tenantId);
@@ -307,6 +312,30 @@ class SupabasePartnerStoreRepository implements PartnerStoreRepository {
         code: 'invalid_response',
         message: 'Gagal membaca secret webhook baru dari server.',
       );
+    } on Object catch (error) {
+      throw PartnerStoreFailure.fromError(error);
+    }
+  }
+
+  @override
+  Future<bool> setPayAtShopMode({
+    required String tenantId,
+    required bool allowPayAtShop,
+  }) async {
+    final cleanTenant = tenantId.trim();
+    if (!isValidUuid(cleanTenant)) throw PartnerStoreFailure.invalidTenantId();
+    try {
+      final result = await _client.rpc<dynamic>(
+        'set_partner_pay_at_shop',
+        params: {
+          'p_tenant_id': cleanTenant,
+          'p_allow_pay_at_shop': allowPayAtShop,
+        },
+      );
+      if (result is Map && result['allow_pay_at_shop'] is bool) {
+        return result['allow_pay_at_shop'] as bool;
+      }
+      return allowPayAtShop;
     } on Object catch (error) {
       throw PartnerStoreFailure.fromError(error);
     }
@@ -680,6 +709,13 @@ class UnconfiguredPartnerStoreRepository implements PartnerStoreRepository {
 
   @override
   Future<String> rotateWebhookSecret(String tenantId) async => throw _err();
+
+  @override
+  Future<bool> setPayAtShopMode({
+    required String tenantId,
+    required bool allowPayAtShop,
+  }) async =>
+      throw _err();
 
   @override
   Future<PartnerGalleryBoard> fetchGalleryBoard(String tenantId) async => throw _err();

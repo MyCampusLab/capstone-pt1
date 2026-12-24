@@ -285,6 +285,66 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('BookingDetailScreen opens free 1x reschedule sheet and invokes RPC', (tester) async {
+    final repo = _MockBookingsRepository();
+    final futureBooking = _makeBooking(
+      id: 'res-reschedule-1',
+      estimatedStartTime: _nowUtc.add(const Duration(hours: 4)),
+    );
+    when(() => repo.watchBookingDetail(futureBooking.id)).thenAnswer(
+      (_) => Stream.value(CustomerBookingDetail(booking: futureBooking)),
+    );
+    when(
+      () => repo.rescheduleBooking(
+        reservationId: futureBooking.id,
+        newQueueDate: any(named: 'newQueueDate'),
+      ),
+    ).thenAnswer(
+      (_) async => RescheduleResult(
+        reservationId: futureBooking.id,
+        ticketNumber: 'S-02',
+        queueDate: '2026-12-21',
+        barberId: 'b-1',
+        barberName: 'Febri',
+        chairNumber: 1,
+        estimatedStartTime: _nowUtc.add(const Duration(days: 1)),
+        rescheduleCount: 1,
+      ),
+    );
+
+    await _pumpApp(
+      tester,
+      bookingsRepo: repo,
+      initialRoute: AppRoutes.bookingDetailPath(futureBooking.id),
+    );
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('booking_reschedule_btn')),
+      250,
+      scrollable: _detailScrollable(),
+    );
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('booking_reschedule_btn'))),
+      alignment: 0.5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('booking_reschedule_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Konfirmasi Jadwal Baru'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('reschedule_confirm_btn')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('reschedule_confirm_btn')));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => repo.rescheduleBooking(
+        reservationId: futureBooking.id,
+        newQueueDate: any(named: 'newQueueDate'),
+      ),
+    ).called(1);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('BookingDetailScreen handles withdraw refund, cancel unpaid, and 5-star rating',
       (tester) async {
     final repo = _MockBookingsRepository();

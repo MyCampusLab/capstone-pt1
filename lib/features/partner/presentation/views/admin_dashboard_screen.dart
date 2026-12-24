@@ -198,6 +198,13 @@ class AdminDashboardScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     const _InactiveTenantBanner(),
                   ],
+                  if (role == UserRole.adminOwner &&
+                      summary.subscription != null &&
+                      (summary.subscription!.isGracePeriod ||
+                          summary.subscription!.isSuspendedReadOnly)) ...[
+                    const SizedBox(height: 12),
+                    _SubscriptionStatusBanner(subscription: summary.subscription!),
+                  ],
                   const SizedBox(height: 14),
                   _OperationalStatusCard(
                     summary: summary,
@@ -365,6 +372,48 @@ class _DashboardTopBar extends StatelessWidget {
           icon: const Icon(Icons.logout_rounded),
         ),
       ],
+    );
+  }
+}
+
+class _SubscriptionStatusBanner extends StatelessWidget {
+  const _SubscriptionStatusBanner({required this.subscription});
+
+  final PartnerSubscriptionInfo subscription;
+
+  @override
+  Widget build(BuildContext context) {
+    final isReadOnly = subscription.isSuspendedReadOnly;
+    final accent = isReadOnly ? AppColors.dangerText : AppColors.warning;
+    final bg = isReadOnly ? AppColors.dangerSolid.withValues(alpha: 0.16) : AppColors.warningSurface;
+    final title = isReadOnly
+        ? 'Langganan Mode Baca Saja (${subscription.tierLabel})'
+        : 'Masa Tenggang 7 Hari (${subscription.tierLabel})';
+    final body = isReadOnly
+        ? 'Booking baru dan penambahan kapster ditahan sementara. Data riwayat tetap aman. Hubungi admin Geges untuk mengaktifkan kembali.'
+        : 'Operasional toko tetap berjalan penuh selama masa tenggang. Perpanjang paket sebelum masa tenggang berakhir agar booking tetap terbuka.';
+    return Container(
+      key: const Key('partner_subscription_banner'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withValues(alpha: 0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: AppTypography.cardTitle.copyWith(color: accent),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            body,
+            style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
+          ),
+        ],
+      ),
     );
   }
 }

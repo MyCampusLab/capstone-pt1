@@ -28,7 +28,7 @@ class SupabaseBookingRepository implements BookingRepository {
   static const String _tenantColumns =
       'id, slug, name, owner_name, address, google_maps_url, phone, instagram_handle, '
       'social_links, facilities, avatar_url, cover_url, open_time, close_time, '
-      'chairs_count, wash_chairs_count, has_cashier_desk, default_off_day, '
+      'chairs_count, wash_chairs_count, has_cashier_desk, allow_pay_at_shop, default_off_day, '
       'barber_selection_fee, is_open, is_active, latitude, longitude';
 
   static const String _serviceColumns =

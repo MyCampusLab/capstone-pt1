@@ -28,6 +28,14 @@ abstract interface class SuperAdminRepository {
     String? reason,
   });
 
+  Future<void> updateTenantSubscription({
+    required String tenantId,
+    required String tier,
+    required String status,
+    int? maxActiveBarbers,
+    int? expiresDays,
+  });
+
   Future<List<SuperAdminStaffMember>> fetchTenantStaff(String tenantId);
 
   Future<void> setUserSuspended({
@@ -337,6 +345,37 @@ class SupabaseSuperAdminRepository implements SuperAdminRepository {
   }
 
   @override
+  Future<void> updateTenantSubscription({
+    required String tenantId,
+    required String tier,
+    required String status,
+    int? maxActiveBarbers,
+    int? expiresDays,
+  }) async {
+    final cleanId = tenantId.trim();
+    if (!isValidUuid(cleanId)) {
+      throw const SuperAdminFailure(
+        code: 'invalid_input',
+        message: 'ID toko mitra tidak valid.',
+      );
+    }
+    try {
+      await _client.rpc<dynamic>(
+        'set_super_admin_tenant_subscription',
+        params: {
+          'p_tenant_id': cleanId,
+          'p_subscription_tier': tier,
+          'p_subscription_status': status,
+          if (maxActiveBarbers != null) 'p_max_active_barbers': maxActiveBarbers,
+          if (expiresDays != null) 'p_expires_days': expiresDays,
+        },
+      );
+    } on Object catch (error) {
+      throw SuperAdminFailure.fromError(error);
+    }
+  }
+
+  @override
   Future<List<SuperAdminStaffMember>> fetchTenantStaff(String tenantId) async {
     final cleanId = tenantId.trim();
     if (!isValidUuid(cleanId)) {
@@ -524,6 +563,16 @@ class UnconfiguredSuperAdminRepository implements SuperAdminRepository {
     required String tenantId,
     required bool isActive,
     String? reason,
+  }) async =>
+      throw _failure;
+
+  @override
+  Future<void> updateTenantSubscription({
+    required String tenantId,
+    required String tier,
+    required String status,
+    int? maxActiveBarbers,
+    int? expiresDays,
   }) async =>
       throw _failure;
 

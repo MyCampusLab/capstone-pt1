@@ -62,6 +62,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
   String _openTime = '09:00';
   String _closeTime = '21:00';
   bool _hasCashierDesk = false;
+  bool _allowPayAtShop = false;
   String? _defaultOffDay;
   List<String> _facilities = [];
   Set<String> _allowedSources = {...kDefaultAllowedAppSources};
@@ -186,6 +187,7 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
     _chairsCtrl.text = '${s.chairsCount}';
     _washChairsCtrl.text = '${s.washChairsCount}';
     _hasCashierDesk = s.hasCashierDesk;
+    _allowPayAtShop = s.allowPayAtShop;
     _defaultOffDay = s.defaultOffDay;
     _selectionFeeCtrl.text = s.barberSelectionFee == s.barberSelectionFee.roundToDouble()
         ? s.barberSelectionFee.round().toString()
@@ -1016,6 +1018,40 @@ class _BarbershopSettingsScreenState extends ConsumerState<BarbershopSettingsScr
                             activeTrackColor: AppColors.primary.withValues(alpha: 0.5),
                             activeThumbColor: AppColors.primary,
                             onChanged: canEdit ? (v) => setState(() => _hasCashierDesk = v) : null,
+                          ),
+                        ),
+                        Material(
+                          type: MaterialType.transparency,
+                          child: SwitchListTile.adaptive(
+                            key: const Key('settings_allow_pay_at_shop_switch'),
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text(
+                              'Mode Solo: Izinkan Bayar di Toko',
+                              style: AppTypography.cardTitle,
+                            ),
+                            subtitle: const Text(
+                              'Pelanggan langsung mendapat tiket terjadwal dan bayar saat tiba tanpa verifikasi bukti transfer manual.',
+                              style: AppTypography.helper,
+                            ),
+                            value: _allowPayAtShop,
+                            activeTrackColor: AppColors.primary.withValues(alpha: 0.5),
+                            activeThumbColor: AppColors.primary,
+                            onChanged: canEdit
+                                ? (v) async {
+                                    final tenantId = _hydratedTenantId;
+                                    if (tenantId == null) return;
+                                    setState(() => _allowPayAtShop = v);
+                                    final ok = await ref
+                                        .read(partnerStoreActionProvider.notifier)
+                                        .setPayAtShopMode(
+                                          tenantId: tenantId,
+                                          allowPayAtShop: v,
+                                        );
+                                    if (!ok && mounted) {
+                                      setState(() => _allowPayAtShop = !v);
+                                    }
+                                  }
+                                : null,
                           ),
                         ),
                         const SizedBox(height: 4),

@@ -76,6 +76,10 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
           (tenantId: widget.tenantId, queueDate: result.queueDate),
         ),
       );
+    if (ref.read(bookingWizardProvider(_wizardArgs)).paymentMethod == 'cash') {
+      context.pushReplacement(AppRoutes.bookingDetailPath(result.reservationId));
+      return;
+    }
     context.pushReplacement(
       AppRoutes.paymentPath(result.reservationId),
       extra: result,

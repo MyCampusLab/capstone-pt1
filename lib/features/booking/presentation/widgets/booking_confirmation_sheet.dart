@@ -195,6 +195,16 @@ class _BookingConfirmationBody extends ConsumerWidget {
                               ? null
                               : () => controller.setPaymentMethod('transfer_manual'),
                         ),
+                        if (bookingContext.barbershop.allowPayAtShop)
+                          _MethodChip(
+                            key: const Key('booking_pay_cash'),
+                            label: 'Bayar di Toko (Mode Solo)',
+                            icon: Icons.payments_outlined,
+                            selected: state.paymentMethod == 'cash',
+                            onTap: state.isSubmitting
+                                ? null
+                                : () => controller.setPaymentMethod('cash'),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -210,10 +220,10 @@ class _BookingConfirmationBody extends ConsumerWidget {
                             left: BorderSide(color: AppColors.warning, width: 3),
                           ),
                         ),
-                        child: const Column(
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
+                            const Row(
                               children: [
                                 Icon(Icons.info_outline_rounded, size: 18, color: AppColors.warning),
                                 SizedBox(width: 8),
@@ -229,12 +239,16 @@ class _BookingConfirmationBody extends ConsumerWidget {
                                 ),
                               ],
                             ),
-                            SizedBox(height: 8),
+                            const SizedBox(height: 8),
                             Text(
-                              '• Batas bayar QRIS 15 menit (pesanan otomatis batal jika lewat).\n'
-                              '• Hadir H-10 menit sebelum giliran untuk QR Check-In di kasir.\n'
-                              '• Pembatalan setelah lunas dikenakan potongan admin refund 10%.',
-                              style: TextStyle(
+                              state.paymentMethod == 'cash'
+                                  ? '• Mode Solo aktif: tidak perlu transfer di muka atau batas 15 menit.\n'
+                                      '• Hadir H-10 menit sebelum giliran untuk QR Check-In di toko.\n'
+                                      '• Pembatalan sebelum tiba gratis tanpa potongan 10%.'
+                                  : '• Batas bayar QRIS 15 menit (pesanan otomatis batal jika lewat).\n'
+                                      '• Hadir H-10 menit sebelum giliran untuk QR Check-In di kasir.\n'
+                                      '• Pembatalan setelah lunas dikenakan potongan admin refund 10%.',
+                              style: const TextStyle(
                                 fontSize: 12,
                                 height: 1.45,
                                 color: AppColors.textSecondary,

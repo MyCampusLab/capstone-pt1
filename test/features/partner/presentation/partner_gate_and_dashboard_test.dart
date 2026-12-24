@@ -76,6 +76,7 @@ PartnerDashboardSummary _sampleSummary({
   int pendingVerificationBadge = 6,
   int pendingRefundsBadge = 1,
   PartnerSetupChecklist? setupChecklist,
+  PartnerSubscriptionInfo? subscription,
 }) =>
     PartnerDashboardSummary(
       tenantId: _tenantId,
@@ -99,6 +100,7 @@ PartnerDashboardSummary _sampleSummary({
       liveQueueBadge: 6,
       pendingRefundsBadge: pendingRefundsBadge,
       setupChecklist: setupChecklist,
+      subscription: subscription,
       nextSchedule: includeNextSchedule
           ? PartnerNextSchedule(
               reservationId: 'res-next',
@@ -867,6 +869,57 @@ void main() {
         dashboardRepo: dashRepo,
       );
       expect(find.byKey(const Key('partner_setup_checklist_card')), findsNothing);
+    });
+
+    testWidgets('shows subscription grace_period banner for owner only', (tester) async {
+      final authRepo = _MockAuthRepository();
+      final dashRepo = _MockPartnerDashboardRepository();
+      when(() => dashRepo.watchDashboardSummary(_tenantId)).thenAnswer(
+        (_) => Stream.value(
+          _sampleSummary(
+            subscription: const PartnerSubscriptionInfo(
+              tier: 'pro',
+              status: 'grace_period',
+              maxActiveBarbers: 6,
+              activeBarbersCount: 3,
+            ),
+          ),
+        ),
+      );
+
+      await _pumpPartnerApp(
+        tester,
+        user: _partnerUser(role: UserRole.adminOwner),
+        authRepo: authRepo,
+        dashboardRepo: dashRepo,
+      );
+      expect(find.byKey(const Key('partner_subscription_banner')), findsOneWidget);
+      expect(find.textContaining('Masa Tenggang 7 Hari'), findsOneWidget);
+    });
+
+    testWidgets('hides subscription banner for cashier role', (tester) async {
+      final authRepo = _MockAuthRepository();
+      final dashRepo = _MockPartnerDashboardRepository();
+      when(() => dashRepo.watchDashboardSummary(_tenantId)).thenAnswer(
+        (_) => Stream.value(
+          _sampleSummary(
+            subscription: const PartnerSubscriptionInfo(
+              tier: 'pro',
+              status: 'suspended_readonly',
+              maxActiveBarbers: 6,
+              activeBarbersCount: 3,
+            ),
+          ),
+        ),
+      );
+
+      await _pumpPartnerApp(
+        tester,
+        user: _partnerUser(role: UserRole.cashier),
+        authRepo: authRepo,
+        dashboardRepo: dashRepo,
+      );
+      expect(find.byKey(const Key('partner_subscription_banner')), findsNothing);
     });
   });
 }

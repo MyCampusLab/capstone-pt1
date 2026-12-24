@@ -85,6 +85,18 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
         .requestRefund(reason: reason);
   }
 
+  Future<void> _onReschedule(CustomerBooking booking, DateTime nowUtc) async {
+    final newDate = await showRescheduleBookingSheet(
+      context,
+      booking,
+      nowUtc: nowUtc,
+    );
+    if (newDate == null || !mounted) return;
+    await ref
+        .read(bookingDetailActionProvider(widget.reservationId).notifier)
+        .rescheduleBooking(newQueueDate: newDate);
+  }
+
   Future<void> _onWithdrawRefund() async {
     final confirmed = await showWithdrawRefundDialog(context);
     if (!confirmed || !mounted) return;
@@ -247,6 +259,7 @@ class _BookingDetailScreenState extends ConsumerState<BookingDetailScreen> {
                     onPayNow: () => unawaited(
                       context.push(AppRoutes.paymentPath(booking.id)),
                     ),
+                    onReschedule: () => unawaited(_onReschedule(booking, nowUtc)),
                     onCancelUnpaid: () => unawaited(_onCancelUnpaid(booking, nowUtc)),
                     onRequestRefund: () => unawaited(_onRequestRefund(booking)),
                     onWithdrawRefund: () => unawaited(_onWithdrawRefund()),
@@ -273,6 +286,7 @@ class _ActionButtonsSection extends StatelessWidget {
     required this.isSubmitting,
     required this.hasWhatsApp,
     required this.onPayNow,
+    required this.onReschedule,
     required this.onCancelUnpaid,
     required this.onRequestRefund,
     required this.onWithdrawRefund,
@@ -286,6 +300,7 @@ class _ActionButtonsSection extends StatelessWidget {
   final bool isSubmitting;
   final bool hasWhatsApp;
   final VoidCallback onPayNow;
+  final VoidCallback onReschedule;
   final VoidCallback onCancelUnpaid;
   final VoidCallback onRequestRefund;
   final VoidCallback onWithdrawRefund;
@@ -360,6 +375,26 @@ class _ActionButtonsSection extends StatelessWidget {
               label: const Text('Tarik Pengajuan'),
             ),
           ),
+        ),
+      );
+    }
+
+    if (booking.canRescheduleAt(nowUtc)) {
+      actions.add(
+        OutlinedButton.icon(
+          key: const Key('booking_reschedule_btn'),
+          onPressed: isSubmitting ? null : onReschedule,
+          icon: const Icon(Icons.event_repeat_rounded, size: 20),
+          label: const Text('Ubah Jadwal Gratis (1x)'),
+        ),
+      );
+    } else if (booking.rescheduleCount >= 1 &&
+        (booking.status == 'checked_in' || booking.status == 'on_hold')) {
+      actions.add(
+        Text(
+          'Jadwal sudah pernah diubah 1x.',
+          textAlign: TextAlign.center,
+          style: AppTypography.helper.copyWith(color: AppColors.textMuted),
         ),
       );
     }

@@ -239,7 +239,7 @@ class BookingWizardController extends StateNotifier<BookingWizardState> {
   }
 
   void setPaymentMethod(String method) {
-    if (method != 'qris' && method != 'transfer_manual') return;
+    if (method != 'qris' && method != 'transfer_manual' && method != 'cash') return;
     if (state.paymentMethod == method) return;
     _pendingIdempotencyKey = null;
     state = state.copyWith(paymentMethod: method, clearError: true);

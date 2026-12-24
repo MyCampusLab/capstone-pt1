@@ -172,6 +172,8 @@ class CustomerBooking {
     this.paymentExpiresAt,
     this.paymentReceivedAmount,
     this.rating,
+    this.rescheduleCount = 0,
+    this.rescheduledAt,
     this.updatedAt,
   });
 
@@ -260,6 +262,8 @@ class CustomerBooking {
       paymentVerifiedAt: _parseUtc(map['payment_verified_at']),
       paymentExpiresAt: _parseUtc(map['payment_expires_at']),
       rating: rating,
+      rescheduleCount: _numToInt(map['reschedule_count']),
+      rescheduledAt: _parseUtc(map['rescheduled_at']),
       createdAt: _parseUtc(map['created_at']) ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
       updatedAt: _parseUtc(map['updated_at']),
     );
@@ -310,6 +314,8 @@ class CustomerBooking {
   final DateTime? paymentVerifiedAt;
   final DateTime? paymentExpiresAt;
   final BookingRating? rating;
+  final int rescheduleCount;
+  final DateTime? rescheduledAt;
   final DateTime createdAt;
   final DateTime? updatedAt;
 
@@ -372,8 +378,26 @@ class CustomerBooking {
     return paymentStatus == PaymentStatus.pending || paymentStatus == PaymentStatus.rejected;
   }
 
+  bool get isPendingOnlineCash =>
+      status == 'checked_in' &&
+      arrivedAt == null &&
+      paymentMethod == PaymentMethodType.cash &&
+      paymentStatus == PaymentStatus.pending;
+
   bool canCancelUnpaidAt(DateTime nowUtc) =>
-      status == 'waiting' && !isPaymentProofSubmitted && paymentStatus != PaymentStatus.verified;
+      (status == 'waiting' &&
+          !isPaymentProofSubmitted &&
+          paymentStatus != PaymentStatus.verified) ||
+      isPendingOnlineCash;
+
+  bool canRescheduleAt(DateTime nowUtc) =>
+      (status == 'checked_in' || status == 'on_hold') &&
+      arrivedAt == null &&
+      refundStatus == null &&
+      rescheduleCount < 1 &&
+      estimatedStartTime.toUtc().isAfter(nowUtc.toUtc().add(const Duration(hours: 2))) &&
+      (paymentStatus == PaymentStatus.verified ||
+          (paymentMethod == PaymentMethodType.cash && paymentStatus == PaymentStatus.pending));
 
   bool get canRequestRefund =>
       paymentId != null &&
@@ -543,6 +567,40 @@ class CustomerBookingDetail {
   final String? refundProofSignedUrl;
 }
 
+@immutable
+class RescheduleResult {
+  const RescheduleResult({
+    required this.reservationId,
+    required this.ticketNumber,
+    required this.queueDate,
+    required this.barberId,
+    required this.barberName,
+    required this.chairNumber,
+    required this.estimatedStartTime,
+    required this.rescheduleCount,
+  });
+
+  factory RescheduleResult.fromMap(Map<String, dynamic> map) => RescheduleResult(
+        reservationId: map['reservation_id']?.toString() ?? '',
+        ticketNumber: _cleanStr(map['ticket_number']) ?? '-',
+        queueDate: map['queue_date']?.toString() ?? '',
+        barberId: map['barber_id']?.toString() ?? '',
+        barberName: _cleanStr(map['barber_name']) ?? 'Kapster',
+        chairNumber: _numToInt(map['chair_number'], fallback: 1),
+        estimatedStartTime: _parseUtc(map['estimated_start_time']) ?? DateTime.now().toUtc(),
+        rescheduleCount: _numToInt(map['reschedule_count'], fallback: 1),
+      );
+
+  final String reservationId;
+  final String ticketNumber;
+  final String queueDate;
+  final String barberId;
+  final String barberName;
+  final int chairNumber;
+  final DateTime estimatedStartTime;
+  final int rescheduleCount;
+}
+
 class BookingActionFailure implements Exception {
   const BookingActionFailure({
     required this.code,
@@ -608,6 +666,30 @@ class BookingActionFailure implements Exception {
           code: 'booking_already_rated',
           message: 'Anda sudah memberikan rating untuk tiket ini.',
         ),
+      'reschedule_not_eligible' => const BookingActionFailure(
+          code: 'reschedule_not_eligible',
+          message: 'Tiket ini tidak memenuhi syarat untuk ubah jadwal.',
+        ),
+      'reschedule_limit_reached' => const BookingActionFailure(
+          code: 'reschedule_limit_reached',
+          message: 'Kesempatan ubah jadwal gratis 1x sudah digunakan.',
+        ),
+      'reschedule_too_late' => const BookingActionFailure(
+          code: 'reschedule_too_late',
+          message: 'Ubah jadwal gratis hanya berlaku minimal 2 jam sebelum giliran.',
+        ),
+      'invalid_reschedule_date' => const BookingActionFailure(
+          code: 'invalid_reschedule_date',
+          message: 'Pilih tanggal baru yang berbeda dalam 14 hari ke depan.',
+        ),
+      'no_available_barber' => const BookingActionFailure(
+          code: 'no_available_barber',
+          message: 'Tidak ada kapster aktif pada tanggal baru tersebut.',
+        ),
+      'tenant_closed' => const BookingActionFailure(
+          code: 'tenant_closed',
+          message: 'Barbershop sedang tidak menerima perubahan jadwal saat ini.',
+        ),
       'network_error' => const BookingActionFailure(
           code: 'network_error',
           message: 'Koneksi internet bermasalah. Periksa jaringan lalu coba lagi.',
@@ -642,6 +724,12 @@ class BookingActionFailure implements Exception {
   }
 
   static const List<String> _knownCodes = [
+    'reschedule_not_eligible',
+    'reschedule_limit_reached',
+    'reschedule_too_late',
+    'invalid_reschedule_date',
+    'no_available_barber',
+    'tenant_closed',
     'booking_already_rated',
     'withdraw_refund_not_eligible',
     'refund_payment_not_eligible',

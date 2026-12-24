@@ -7,6 +7,7 @@ import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
+import 'package:geges_smartbarber/features/booking/domain/booking_models.dart';
 import 'package:geges_smartbarber/features/bookings/domain/customer_booking.dart';
 
 Future<bool> showCancelUnpaidDialog(
@@ -278,6 +279,87 @@ class _BookingRatingFormState extends State<_BookingRatingForm> {
             key: const Key('rating_submit_btn'),
             onPressed: _submit,
             child: const Text('Kirim Rating'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<String?> showRescheduleBookingSheet(
+  BuildContext context,
+  CustomerBooking booking, {
+  DateTime? nowUtc,
+}) {
+  return showAppBottomSheet<String>(
+    context: context,
+    builder: (_) => _RescheduleBookingForm(
+      booking: booking,
+      nowUtc: (nowUtc ?? DateTime.now()).toUtc(),
+    ),
+  );
+}
+
+class _RescheduleBookingForm extends StatefulWidget {
+  const _RescheduleBookingForm({
+    required this.booking,
+    required this.nowUtc,
+  });
+
+  final CustomerBooking booking;
+  final DateTime nowUtc;
+
+  @override
+  State<_RescheduleBookingForm> createState() => _RescheduleBookingFormState();
+}
+
+class _RescheduleBookingFormState extends State<_RescheduleBookingForm> {
+  late final List<String> _options = buildNext14JakartaDates(widget.nowUtc)
+      .where((dateKey) => dateKey != widget.booking.queueDate)
+      .toList(growable: false);
+  String? _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDate = _options.isNotEmpty ? _options.first : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Ubah Jadwal Gratis (1x)', style: AppTypography.sectionTitle),
+          const SizedBox(height: 6),
+          Text(
+            'Pilih tanggal baru tanpa potongan biaya admin 10%. Berlaku minimal 2 jam sebelum giliran.',
+            style: AppTypography.helper.copyWith(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final dateKey in _options)
+                ChoiceChip(
+                  key: Key('reschedule_date_$dateKey'),
+                  label: Text(formatIndonesianDateLong(dateKey)),
+                  selected: _selectedDate == dateKey,
+                  selectedColor: AppColors.primary.withValues(alpha: 0.22),
+                  onSelected: (_) => setState(() => _selectedDate = dateKey),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            key: const Key('reschedule_confirm_btn'),
+            onPressed: _selectedDate == null
+                ? null
+                : () => Navigator.of(context).pop(_selectedDate),
+            child: const Text('Konfirmasi Jadwal Baru'),
           ),
         ],
       ),

@@ -106,26 +106,50 @@ Deno.test("book-queue enforces auth, RBAC, date/add-on validation, QRIS error ma
     403,
   );
 
-  // 400 online + cash rejected even for staff
-  const sameStaffHandler = createBookQueueHandler(
-    makeBookQueueDeps(makeAuth("cashier", TENANT_ID)).deps,
-  );
-  assertEquals(
-    (await sameStaffHandler(
-      new Request("http://local/book-queue", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tenant_id: TENANT_ID,
-          service_id: SERVICE_ID,
-          booking_type: "online",
-          payment_method: "cash",
-          is_smart_dispatch: true,
+  // 400 online + cash rejected by atomic RPC when tenant disables solo pay-at-shop mode
+  const cashBlockedHandler = createBookQueueHandler(
+    makeBookQueueDeps(makeAuth("cashier", TENANT_ID), {
+      bookQueueAtomic: () =>
+        Promise.resolve({
+          data: null,
+          error: { code: "22023", message: "cash_not_allowed_for_online_booking" },
         }),
-      }),
-    )).status,
-    400,
+    }).deps,
   );
+  const cashBlockedRes = await cashBlockedHandler(
+    new Request("http://local/book-queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tenant_id: TENANT_ID,
+        service_id: SERVICE_ID,
+        booking_type: "online",
+        payment_method: "cash",
+        is_smart_dispatch: true,
+      }),
+    }),
+  );
+  assertEquals(cashBlockedRes.status, 400);
+  assertEquals((await cashBlockedRes.json()).error, "cash_not_allowed_for_online_booking");
+
+  // 201 online + cash allowed when solo-barber tenant enables allow_pay_at_shop in atomic RPC
+  const soloCashHandler = createBookQueueHandler(
+    makeBookQueueDeps(makeAuth("customer")).deps,
+  );
+  const soloCashRes = await soloCashHandler(
+    new Request("http://local/book-queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tenant_id: TENANT_ID,
+        service_id: SERVICE_ID,
+        booking_type: "online",
+        payment_method: "cash",
+        is_smart_dispatch: true,
+      }),
+    }),
+  );
+  assertEquals(soloCashRes.status, 201);
 
   // 400 past queue_date rejected
   assertEquals(

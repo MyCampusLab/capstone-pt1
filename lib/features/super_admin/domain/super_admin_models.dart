@@ -258,6 +258,12 @@ class SuperAdminTenantItem {
     required this.staffCount,
     required this.liveQueueCount,
     required this.completedTodayCount,
+    this.subscriptionTier = 'trial_pilot',
+    this.subscriptionStatus = 'trial',
+    this.maxActiveBarbers = 10,
+    this.subscriptionExpiresAt,
+    this.gracePeriodEndsAt,
+    this.allowPayAtShop = false,
     this.createdAt,
   });
 
@@ -278,6 +284,14 @@ class SuperAdminTenantItem {
         staffCount: _parseInt(map['staff_count']),
         liveQueueCount: _parseInt(map['live_queue_count']),
         completedTodayCount: _parseInt(map['completed_today_count']),
+        subscriptionTier: _parseString(map['subscription_tier'], fallback: 'trial_pilot'),
+        subscriptionStatus: _parseString(map['subscription_status'], fallback: 'trial'),
+        maxActiveBarbers: _parseInt(map['max_active_barbers']) > 0
+            ? _parseInt(map['max_active_barbers'])
+            : 10,
+        subscriptionExpiresAt: _parseDateTime(map['subscription_expires_at']),
+        gracePeriodEndsAt: _parseDateTime(map['grace_period_ends_at']),
+        allowPayAtShop: map['allow_pay_at_shop'] == true,
         createdAt: _parseDateTime(map['created_at']),
       );
 
@@ -297,7 +311,27 @@ class SuperAdminTenantItem {
   final int staffCount;
   final int liveQueueCount;
   final int completedTodayCount;
+  final String subscriptionTier;
+  final String subscriptionStatus;
+  final int maxActiveBarbers;
+  final DateTime? subscriptionExpiresAt;
+  final DateTime? gracePeriodEndsAt;
+  final bool allowPayAtShop;
   final DateTime? createdAt;
+
+  String get subscriptionTierLabel => switch (subscriptionTier) {
+        'starter' => 'Starter',
+        'pro' => 'Pro',
+        'enterprise' => 'Ekspansi',
+        _ => 'Trial',
+      };
+
+  String get subscriptionStatusLabel => switch (subscriptionStatus) {
+        'active' => 'Aktif',
+        'grace_period' => 'Masa Tenggang',
+        'suspended_readonly' => 'Baca Saja',
+        _ => 'Trial',
+      };
 }
 
 @immutable

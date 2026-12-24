@@ -679,6 +679,18 @@ class PartnerCatalogFailure implements Exception {
           message: 'Toko sedang dinonaktifkan oleh pengelola platform.',
         );
       }
+      if (raw.contains('barber_seat_limit_reached')) {
+        return const PartnerCatalogFailure(
+          code: 'barber_seat_limit_reached',
+          message: 'Batas kapster aktif paket saat ini sudah penuh. Upgrade paket untuk menambah kapster.',
+        );
+      }
+      if (raw.contains('subscription_readonly')) {
+        return const PartnerCatalogFailure(
+          code: 'subscription_readonly',
+          message: 'Langganan toko sedang dalam mode baca saja. Perpanjang langganan untuk mengubah data.',
+        );
+      }
       if (raw.contains('invalid_tenant_id')) return PartnerCatalogFailure.invalidTenantId();
       if (raw.contains('chair_number_taken') || raw.contains('uq_barbers_tenant_chair')) {
         return const PartnerCatalogFailure(

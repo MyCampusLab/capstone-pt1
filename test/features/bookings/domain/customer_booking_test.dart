@@ -224,6 +224,47 @@ void main() {
       expect(fallbackWa.resolvedWhatsAppUri.toString(), 'https://wa.me/6287896903760');
     });
 
+    test('evaluates 1x free reschedule eligibility and pending online cash cancellation', () {
+      final farFuture = _baseNow.add(const Duration(hours: 3));
+      final soonFuture = _baseNow.add(const Duration(minutes: 90));
+
+      expect(_makeBooking(estimatedStartTime: farFuture).canRescheduleAt(_baseNow), isTrue);
+      expect(_makeBooking(estimatedStartTime: soonFuture).canRescheduleAt(_baseNow), isFalse);
+      expect(
+        _makeBooking(
+          estimatedStartTime: farFuture,
+          arrivedAt: _baseNow,
+        ).canRescheduleAt(_baseNow),
+        isFalse,
+      );
+      expect(
+        CustomerBooking.fromMap({
+          'id': 'res-used',
+          'tenant_id': 't-1',
+          'tenant_name': 'Febrian',
+          'barber_id': 'b-1',
+          'barber_name': 'Febri',
+          'service_id': 's-1',
+          'service_name': 'Cut Only',
+          'queue_date': '2026-12-25',
+          'status': 'checked_in',
+          'estimated_start_time': farFuture.toIso8601String(),
+          'payment_method': 'qris',
+          'payment_status': 'verified',
+          'reschedule_count': 1,
+        }).canRescheduleAt(_baseNow),
+        isFalse,
+      );
+
+      final pendingCash = _makeBooking(
+        estimatedStartTime: farFuture,
+        paymentMethod: PaymentMethodType.cash,
+        paymentStatus: PaymentStatus.pending,
+      );
+      expect(pendingCash.canRescheduleAt(_baseNow), isTrue);
+      expect(pendingCash.canCancelUnpaidAt(_baseNow), isTrue);
+    });
+
     test('builds 5-point timeline and appends refund branch when applicable', () {
       final normalSteps = _makeBooking().buildTimelineSteps(nowUtc: _baseNow);
       expect(normalSteps.length, 5);
@@ -262,6 +303,12 @@ void main() {
         'invalid_rating_stars',
         'rating_not_eligible',
         'booking_already_rated',
+        'reschedule_not_eligible',
+        'reschedule_limit_reached',
+        'reschedule_too_late',
+        'invalid_reschedule_date',
+        'no_available_barber',
+        'tenant_closed',
       ];
       for (final code in codes) {
         final failure = BookingActionFailure.fromError(

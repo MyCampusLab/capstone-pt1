@@ -138,6 +138,58 @@ class PartnerSetupChecklist {
 }
 
 @immutable
+class PartnerSubscriptionInfo {
+  const PartnerSubscriptionInfo({
+    required this.tier,
+    required this.status,
+    required this.maxActiveBarbers,
+    required this.activeBarbersCount,
+    this.expiresAt,
+    this.gracePeriodEndsAt,
+  });
+
+  factory PartnerSubscriptionInfo.fromMap(Map<String, dynamic> map) =>
+      PartnerSubscriptionInfo(
+        tier: _parseString(map['tier'], fallback: 'trial_pilot'),
+        status: _parseString(map['status'], fallback: 'trial'),
+        maxActiveBarbers: _parseInt(map['max_active_barbers']),
+        activeBarbersCount: _parseInt(map['active_barbers_count']),
+        expiresAt: _parseDateTime(map['expires_at']),
+        gracePeriodEndsAt: _parseDateTime(map['grace_period_ends_at']),
+      );
+
+  final String tier;
+  final String status;
+  final int maxActiveBarbers;
+  final int activeBarbersCount;
+  final DateTime? expiresAt;
+  final DateTime? gracePeriodEndsAt;
+
+  bool get isGracePeriod => status == 'grace_period';
+  bool get isSuspendedReadOnly => status == 'suspended_readonly';
+
+  String get tierLabel => switch (tier) {
+        'starter' => 'Starter',
+        'pro' => 'Pro',
+        'enterprise' => 'Ekspansi',
+        _ => 'Trial Pilot',
+      };
+
+  String get statusLabel => switch (status) {
+        'active' => 'Aktif',
+        'grace_period' => 'Masa Tenggang',
+        'suspended_readonly' => 'Baca Saja',
+        _ => 'Uji Coba',
+      };
+
+  int get monthlyEstimateIdr => switch (tier) {
+        'starter' || 'trial_pilot' => 0,
+        'enterprise' => 199000,
+        _ => (activeBarbersCount < 2 ? 2 : activeBarbersCount) * 25000,
+      };
+}
+
+@immutable
 class PartnerDashboardSummary {
   const PartnerDashboardSummary({
     required this.tenantId,
@@ -162,6 +214,7 @@ class PartnerDashboardSummary {
     this.defaultOffDay,
     this.nextSchedule,
     this.setupChecklist,
+    this.subscription,
     this.isRealtimeConnected = true,
   });
 
@@ -180,6 +233,12 @@ class PartnerDashboardSummary {
         ? PartnerSetupChecklist.fromMap(rawChecklist)
         : rawChecklist is Map
             ? PartnerSetupChecklist.fromMap(Map<String, dynamic>.from(rawChecklist))
+            : null;
+    final rawSub = map['subscription'];
+    final subscription = rawSub is Map<String, dynamic>
+        ? PartnerSubscriptionInfo.fromMap(rawSub)
+        : rawSub is Map
+            ? PartnerSubscriptionInfo.fromMap(Map<String, dynamic>.from(rawSub))
             : null;
 
     return PartnerDashboardSummary(
@@ -206,6 +265,7 @@ class PartnerDashboardSummary {
       pendingRefundsBadge: _parseInt(map['pending_refunds_badge']),
       nextSchedule: nextSchedule,
       setupChecklist: setupChecklist,
+      subscription: subscription,
       isRealtimeConnected: isRealtimeConnected,
     );
   }
@@ -232,6 +292,7 @@ class PartnerDashboardSummary {
   final int pendingRefundsBadge;
   final PartnerNextSchedule? nextSchedule;
   final PartnerSetupChecklist? setupChecklist;
+  final PartnerSubscriptionInfo? subscription;
   final bool isRealtimeConnected;
 
   PartnerDashboardSummary copyWith({
@@ -261,6 +322,7 @@ class PartnerDashboardSummary {
         pendingRefundsBadge: pendingRefundsBadge,
         nextSchedule: nextSchedule,
         setupChecklist: setupChecklist,
+        subscription: subscription,
         isRealtimeConnected: isRealtimeConnected ?? this.isRealtimeConnected,
       );
 }

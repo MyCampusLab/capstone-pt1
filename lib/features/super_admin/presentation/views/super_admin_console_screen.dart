@@ -227,6 +227,24 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
         );
   }
 
+  Future<void> _openManageSubscription(SuperAdminTenantItem tenant) async {
+    if (ref.read(superAdminActionProvider).isAnyBusy) {
+      _showSnack('Tunggu proses sebelumnya selesai.', isError: false);
+      return;
+    }
+    final update = await _runWithModalGuard<TenantSubscriptionUpdate>(
+      () => showTenantSubscriptionSheet(context, tenant),
+    );
+    if (update == null || !mounted) return;
+    await ref.read(superAdminActionProvider.notifier).updateTenantSubscription(
+          tenantId: tenant.id,
+          tier: update.tier,
+          status: update.status,
+          maxActiveBarbers: update.maxActiveBarbers,
+          expiresDays: update.expiresDays,
+        );
+  }
+
   String? _selectedTenantSlug(List<SuperAdminTenantItem> tenants, String? tenantId) {
     if (tenantId == null) return null;
     for (final tenant in tenants) {
@@ -396,6 +414,8 @@ class _SuperAdminConsoleScreenState extends ConsumerState<SuperAdminConsoleScree
                         onToggleActive: (tenant, {required nextActive}) =>
                             unawaited(_confirmToggleTenant(tenant, nextActive)),
                         onInspectStaff: (tenant) => unawaited(_openInspectStaff(tenant)),
+                        onManageSubscription: (tenant) =>
+                            unawaited(_openManageSubscription(tenant)),
                         onRefresh: () => _refreshConsole(live),
                       ),
                       Consumer(
