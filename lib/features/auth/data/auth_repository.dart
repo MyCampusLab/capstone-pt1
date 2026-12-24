@@ -21,6 +21,7 @@ abstract interface class AuthRepository {
     required String currentPassword,
     required String newPassword,
   });
+  Future<void> deleteAccount({required String confirmation});
   Future<void> signOut();
 }
 
@@ -211,6 +212,51 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> deleteAccount({required String confirmation}) async {
+    try {
+      final response = await _client.functions.invoke(
+        'delete-account',
+        body: {'confirmation': confirmation.trim()},
+      );
+      if (response.status >= 400) {
+        final data = response.data;
+        final code = data is Map ? data['error']?.toString() ?? '' : '';
+        throw _mapDeleteAccountError(code);
+      }
+      await signOut();
+    } on AuthFailure {
+      rethrow;
+    } on FunctionException catch (e) {
+      final details = e.details;
+      final code = details is Map ? details['error']?.toString() ?? '' : '';
+      throw _mapDeleteAccountError(code);
+    } on AuthException catch (e) {
+      throw _mapAuthException(e);
+    } on Object {
+      throw AuthFailure.networkError();
+    }
+  }
+
+  AuthFailure _mapDeleteAccountError(String rawCode) {
+    return switch (rawCode.trim().toLowerCase()) {
+      'active_booking_blocks_delete' => AuthFailure.unknown(
+          'Selesaikan atau batalkan booking aktif terlebih dahulu sebelum menghapus akun.',
+        ),
+      'sole_owner_cannot_delete' => AuthFailure.unknown(
+          'Pemilik tunggal toko aktif tidak bisa menghapus akun sendiri. Hubungi Super Admin untuk serah terima atau penonaktifan toko.',
+        ),
+      'super_admin_cannot_self_delete' => AuthFailure.unknown(
+          'Akun Super Admin tidak dapat dihapus mandiri dari aplikasi.',
+        ),
+      'invalid_confirmation' => AuthFailure.unknown(
+          'Ketik kata HAPUS dengan benar untuk mengonfirmasi penghapusan akun.',
+        ),
+      'account_suspended' => AuthFailure.suspended(),
+      _ => AuthFailure.unknown('Gagal menghapus akun. Silakan coba lagi.'),
+    };
+  }
+
+  @override
   Future<void> signOut() async {
     try {
       await _googleSignIn.signOut();
@@ -262,6 +308,10 @@ class UnconfiguredAuthRepository implements AuthRepository {
     required String currentPassword,
     required String newPassword,
   }) async =>
+      throw AuthFailure.supabaseNotConfigured();
+
+  @override
+  Future<void> deleteAccount({required String confirmation}) async =>
       throw AuthFailure.supabaseNotConfigured();
 
   @override

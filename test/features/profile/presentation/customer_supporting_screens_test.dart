@@ -283,6 +283,13 @@ void main() {
     expect(find.text('Queue History'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Queue'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('profile_sign_out_button')),
+      200,
+      scrollable: find
+          .descendant(of: find.byKey(const Key('profile_scroll_list')), matching: find.byType(Scrollable))
+          .first,
+    );
     expect(find.text('Sign Out'), findsOneWidget);
 
     // EditProfileScreen

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/motion/app_motion.dart';
+import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
@@ -190,7 +191,11 @@ class _TenantRegistrationScreenState extends ConsumerState<TenantRegistrationScr
                     } else if (context.canPop()) {
                       context.pop();
                     } else {
-                      context.go(AppRoutes.profile);
+                      context.go(
+                        ref.read(appFlavorProvider).isPartner
+                            ? AppRoutes.specialOrders
+                            : AppRoutes.profile,
+                      );
                     }
                   },
             icon: const Icon(Icons.arrow_back_rounded),

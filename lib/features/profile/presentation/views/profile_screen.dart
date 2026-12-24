@@ -11,6 +11,7 @@ import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
+import 'package:geges_smartbarber/features/auth/presentation/widgets/delete_account_dialog.dart';
 import 'package:geges_smartbarber/features/profile/presentation/providers/profile_providers.dart';
 import 'package:geges_smartbarber/l10n/generated/app_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -323,6 +324,14 @@ class ProfileScreen extends ConsumerWidget {
                     title: l10n?.changePassword ?? 'Ganti Password',
                     onTap: () => unawaited(context.push(AppRoutes.changePassword)),
                   ),
+                  Divider(color: context.appBorder, height: 1, indent: 50),
+                  _ProfileMenuItem(
+                    key: const Key('profile_menu_delete_account'),
+                    icon: Icons.delete_forever_outlined,
+                    title: 'Hapus Akun Permanen',
+                    isDestructive: true,
+                    onTap: () => unawaited(showDeleteAccountDialog(context, ref)),
+                  ),
                 ],
               ),
             ),
@@ -407,15 +416,19 @@ class _ProfileMenuItem extends StatelessWidget {
     required this.onTap,
     super.key,
     this.trailingText,
+    this.isDestructive = false,
   });
 
   final IconData icon;
   final String title;
   final String? trailingText;
+  final bool isDestructive;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final tint = isDestructive ? AppColors.dangerText : AppColors.textSecondary;
+    final titleColor = isDestructive ? AppColors.dangerText : AppColors.textPrimary;
     return InkWell(
       onTap: () {
         unawaited(HapticFeedback.selectionClick());
@@ -427,13 +440,13 @@ class _ProfileMenuItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
-              Icon(icon, color: AppColors.textSecondary, size: 20),
+              Icon(icon, color: tint, size: 20),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   title,
                   style: AppTypography.body.copyWith(
-                    color: AppColors.textPrimary,
+                    color: titleColor,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

@@ -102,6 +102,42 @@ class PartnerNextSchedule {
 }
 
 @immutable
+class PartnerSetupChecklist {
+  const PartnerSetupChecklist({
+    required this.activeServicesCount,
+    required this.activeBarbersCount,
+    required this.hasQrisConfigured,
+    required this.hasAnyBooking,
+  });
+
+  factory PartnerSetupChecklist.fromMap(Map<String, dynamic> map) =>
+      PartnerSetupChecklist(
+        activeServicesCount: _parseInt(map['active_services_count']),
+        activeBarbersCount: _parseInt(map['active_barbers_count']),
+        hasQrisConfigured: map['has_qris_configured'] == true,
+        hasAnyBooking: map['has_any_booking'] == true,
+      );
+
+  final int activeServicesCount;
+  final int activeBarbersCount;
+  final bool hasQrisConfigured;
+  final bool hasAnyBooking;
+
+  bool get hasServices => activeServicesCount > 0;
+  bool get hasBarbers => activeBarbersCount > 0;
+
+  // Step 1 ("Akun disetujui & toko aktif") starts complete per Endowed Progress.
+  int get completedSteps =>
+      1 +
+      (hasServices ? 1 : 0) +
+      (hasBarbers ? 1 : 0) +
+      (hasQrisConfigured ? 1 : 0) +
+      (hasAnyBooking ? 1 : 0);
+
+  bool get isAllComplete => completedSteps >= 5;
+}
+
+@immutable
 class PartnerDashboardSummary {
   const PartnerDashboardSummary({
     required this.tenantId,
@@ -125,6 +161,7 @@ class PartnerDashboardSummary {
     required this.pendingRefundsBadge,
     this.defaultOffDay,
     this.nextSchedule,
+    this.setupChecklist,
     this.isRealtimeConnected = true,
   });
 
@@ -137,6 +174,12 @@ class PartnerDashboardSummary {
         ? PartnerNextSchedule.fromMap(rawNext)
         : rawNext is Map
             ? PartnerNextSchedule.fromMap(Map<String, dynamic>.from(rawNext))
+            : null;
+    final rawChecklist = map['setup_checklist'];
+    final setupChecklist = rawChecklist is Map<String, dynamic>
+        ? PartnerSetupChecklist.fromMap(rawChecklist)
+        : rawChecklist is Map
+            ? PartnerSetupChecklist.fromMap(Map<String, dynamic>.from(rawChecklist))
             : null;
 
     return PartnerDashboardSummary(
@@ -162,6 +205,7 @@ class PartnerDashboardSummary {
       liveQueueBadge: _parseInt(map['live_queue_badge']),
       pendingRefundsBadge: _parseInt(map['pending_refunds_badge']),
       nextSchedule: nextSchedule,
+      setupChecklist: setupChecklist,
       isRealtimeConnected: isRealtimeConnected,
     );
   }
@@ -187,6 +231,7 @@ class PartnerDashboardSummary {
   final int liveQueueBadge;
   final int pendingRefundsBadge;
   final PartnerNextSchedule? nextSchedule;
+  final PartnerSetupChecklist? setupChecklist;
   final bool isRealtimeConnected;
 
   PartnerDashboardSummary copyWith({
@@ -215,6 +260,7 @@ class PartnerDashboardSummary {
         liveQueueBadge: liveQueueBadge,
         pendingRefundsBadge: pendingRefundsBadge,
         nextSchedule: nextSchedule,
+        setupChecklist: setupChecklist,
         isRealtimeConnected: isRealtimeConnected ?? this.isRealtimeConnected,
       );
 }

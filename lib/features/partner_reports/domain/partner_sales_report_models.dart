@@ -84,19 +84,30 @@ class SalesReportSummary {
     required this.totalExpenses,
     required this.netRevenue,
     required this.unreconciledNotifications,
-  });
+    this.totalBarberCommission = 0,
+    double? netAfterCommission,
+  }) : netAfterCommission = netAfterCommission ?? (netRevenue - totalBarberCommission);
 
-  factory SalesReportSummary.fromMap(Map<String, dynamic> map) => SalesReportSummary(
-        completedCount: _parseInt(map['completed_count']),
-        grossServiceRevenue: _parseDouble(map['gross_service_revenue']),
-        refundFeeRevenue: _parseDouble(map['refund_fee_revenue']),
-        cashTotal: _parseDouble(map['cash_total']),
-        qrisTotal: _parseDouble(map['qris_total']),
-        transferManualTotal: _parseDouble(map['transfer_manual_total']),
-        totalExpenses: _parseDouble(map['total_expenses']),
-        netRevenue: _parseDouble(map['net_revenue']),
-        unreconciledNotifications: _parseInt(map['unreconciled_notifications']),
-      );
+  factory SalesReportSummary.fromMap(Map<String, dynamic> map) {
+    final netRevenue = _parseDouble(map['net_revenue']);
+    final totalCommission = _parseDouble(map['total_barber_commission']);
+    final rawNetAfter = map['net_after_commission'];
+    return SalesReportSummary(
+      completedCount: _parseInt(map['completed_count']),
+      grossServiceRevenue: _parseDouble(map['gross_service_revenue']),
+      refundFeeRevenue: _parseDouble(map['refund_fee_revenue']),
+      cashTotal: _parseDouble(map['cash_total']),
+      qrisTotal: _parseDouble(map['qris_total']),
+      transferManualTotal: _parseDouble(map['transfer_manual_total']),
+      totalExpenses: _parseDouble(map['total_expenses']),
+      netRevenue: netRevenue,
+      unreconciledNotifications: _parseInt(map['unreconciled_notifications']),
+      totalBarberCommission: totalCommission,
+      netAfterCommission: rawNetAfter == null
+          ? netRevenue - totalCommission
+          : _parseDouble(rawNetAfter, fallback: netRevenue - totalCommission),
+    );
+  }
 
   static const SalesReportSummary empty = SalesReportSummary(
     completedCount: 0,
@@ -119,8 +130,57 @@ class SalesReportSummary {
   final double totalExpenses;
   final double netRevenue;
   final int unreconciledNotifications;
+  final double totalBarberCommission;
+  final double netAfterCommission;
 
   double get grossTotalWithFees => grossServiceRevenue + refundFeeRevenue;
+}
+
+@immutable
+class BarberCommissionItem {
+  const BarberCommissionItem({
+    required this.barberId,
+    required this.barberName,
+    required this.chairNumber,
+    required this.isActive,
+    required this.completedCount,
+    required this.grossServiceRevenue,
+    required this.commissionAmount,
+    required this.shopShareAmount,
+    this.commissionRate,
+  });
+
+  factory BarberCommissionItem.fromMap(Map<String, dynamic> map) {
+    final rawRate = map['commission_rate'];
+    double? parsedRate;
+    if (rawRate is num && rawRate.isFinite) {
+      parsedRate = rawRate.toDouble();
+    } else if (rawRate is String && rawRate.trim().isNotEmpty) {
+      final attempt = double.tryParse(rawRate.trim());
+      if (attempt != null && attempt.isFinite) parsedRate = attempt;
+    }
+    return BarberCommissionItem(
+      barberId: _parseString(map['barber_id']),
+      barberName: _parseString(map['barber_name'], fallback: 'Kapster'),
+      chairNumber: _parseInt(map['chair_number']),
+      isActive: map['is_active'] != false,
+      completedCount: _parseInt(map['completed_count']),
+      grossServiceRevenue: _parseDouble(map['gross_service_revenue']),
+      commissionRate: parsedRate,
+      commissionAmount: _parseDouble(map['commission_amount']),
+      shopShareAmount: _parseDouble(map['shop_share_amount']),
+    );
+  }
+
+  final String barberId;
+  final String barberName;
+  final int chairNumber;
+  final bool isActive;
+  final int completedCount;
+  final double grossServiceRevenue;
+  final double? commissionRate;
+  final double commissionAmount;
+  final double shopShareAmount;
 }
 
 @immutable
@@ -214,6 +274,7 @@ class PartnerSalesReportData {
     required this.summary,
     required this.dailyRows,
     required this.expenses,
+    this.barberCommissions = const [],
     this.expensesTruncated = false,
     this.isRealtimeConnected = false,
   });
@@ -250,6 +311,18 @@ class PartnerSalesReportData {
       }
     }
 
+    final barberCommissions = <BarberCommissionItem>[];
+    final rawCommissions = map['barber_commissions'];
+    if (rawCommissions is List) {
+      for (final row in rawCommissions) {
+        if (row is Map<String, dynamic>) {
+          barberCommissions.add(BarberCommissionItem.fromMap(row));
+        } else if (row is Map) {
+          barberCommissions.add(BarberCommissionItem.fromMap(Map<String, dynamic>.from(row)));
+        }
+      }
+    }
+
     return PartnerSalesReportData(
       tenantId: _parseString(map['tenant_id']),
       tenantName: _parseString(map['tenant_name'], fallback: 'Barbershop'),
@@ -263,6 +336,7 @@ class PartnerSalesReportData {
       summary: summary,
       dailyRows: List<SalesReportDailyRow>.unmodifiable(dailyRows),
       expenses: List<PartnerDailyExpenseItem>.unmodifiable(expenses),
+      barberCommissions: List<BarberCommissionItem>.unmodifiable(barberCommissions),
       expensesTruncated: map['expenses_truncated'] == true,
     );
   }
@@ -279,6 +353,7 @@ class PartnerSalesReportData {
   final SalesReportSummary summary;
   final List<SalesReportDailyRow> dailyRows;
   final List<PartnerDailyExpenseItem> expenses;
+  final List<BarberCommissionItem> barberCommissions;
   final bool expensesTruncated;
   final bool isRealtimeConnected;
 
@@ -297,6 +372,7 @@ class PartnerSalesReportData {
         summary: summary,
         dailyRows: dailyRows,
         expenses: expenses,
+        barberCommissions: barberCommissions,
         expensesTruncated: expensesTruncated,
         isRealtimeConnected: isRealtimeConnected ?? this.isRealtimeConnected,
       );
@@ -318,6 +394,20 @@ String buildSalesReportPlainSummary(PartnerSalesReportData data) {
     ..writeln('  - Transfer Manual: ${formatRupiah(s.transferManualTotal)}')
     ..writeln('Total Pengeluaran: ${formatRupiah(s.totalExpenses)}')
     ..write('Laba Bersih: ${formatRupiah(s.netRevenue)}');
+  if (data.barberCommissions.isNotEmpty) {
+    buf
+      ..writeln()
+      ..writeln('Total Komisi Kapster: ${formatRupiah(s.totalBarberCommission)}')
+      ..write('Sisa Kas Setelah Komisi: ${formatRupiah(s.netAfterCommission)}');
+    for (final b in data.barberCommissions) {
+      final rateLabel = b.commissionRate == null
+          ? 'komisi belum diatur'
+          : '${b.commissionRate!.toStringAsFixed(b.commissionRate! % 1 == 0 ? 0 : 1)}%';
+      buf.write(
+        '\n  - ${b.barberName} (${b.completedCount} selesai, $rateLabel): ${formatRupiah(b.commissionAmount)}',
+      );
+    }
+  }
   if (s.unreconciledNotifications > 0) {
     buf.write('\nNotifikasi QRIS Belum Cocok: ${s.unreconciledNotifications}');
   }
@@ -393,6 +483,28 @@ String buildSalesReportCsv(PartnerSalesReportData data) {
         (value: '0.00', isNumeric: true),
         (value: '0', isNumeric: true),
         (value: e.recordedByName, isNumeric: false),
+      ],
+    for (final b in data.barberCommissions)
+      [
+        (value: 'KOMISI_KAPSTER', isNumeric: false),
+        (value: '${data.startDate}..${data.endDate}', isNumeric: false),
+        (value: data.tenantName, isNumeric: false),
+        (
+          value: b.commissionRate == null
+              ? '${b.barberName} (komisi belum diatur)'
+              : '${b.barberName} (${b.commissionRate!.toStringAsFixed(b.commissionRate! % 1 == 0 ? 0 : 1)}%)',
+          isNumeric: false,
+        ),
+        (value: '${b.completedCount}', isNumeric: true),
+        (value: numStr(b.grossServiceRevenue), isNumeric: true),
+        (value: '0.00', isNumeric: true),
+        (value: '0.00', isNumeric: true),
+        (value: '0.00', isNumeric: true),
+        (value: '0.00', isNumeric: true),
+        (value: numStr(b.commissionAmount), isNumeric: true),
+        (value: numStr(b.shopShareAmount), isNumeric: true),
+        (value: '0', isNumeric: true),
+        (value: '', isNumeric: false),
       ],
   ];
 

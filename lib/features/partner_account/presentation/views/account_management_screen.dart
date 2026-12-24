@@ -9,7 +9,9 @@ import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
+import 'package:geges_smartbarber/features/auth/domain/user_role.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
+import 'package:geges_smartbarber/features/auth/presentation/widgets/delete_account_dialog.dart';
 import 'package:geges_smartbarber/features/partner_account/data/partner_account_repository.dart';
 import 'package:geges_smartbarber/features/partner_account/domain/partner_account_models.dart';
 import 'package:geges_smartbarber/features/partner_account/presentation/providers/partner_account_providers.dart';
@@ -519,6 +521,21 @@ class _AccountManagementScreenState extends ConsumerState<AccountManagementScree
                           icon: const Icon(Icons.logout_rounded, size: 18),
                           label: const Text('Keluar dari Akun'),
                         ),
+                        if (live.role != UserRole.superAdmin) ...[
+                          const SizedBox(height: 6),
+                          TextButton.icon(
+                            key: const Key('pa_delete_account_btn'),
+                            onPressed: actionState.isSaving
+                                ? null
+                                : () => unawaited(showDeleteAccountDialog(context, ref)),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.dangerText,
+                              minimumSize: const Size(double.infinity, 48),
+                            ),
+                            icon: const Icon(Icons.delete_forever_outlined, size: 18),
+                            label: const Text('Hapus Akun Permanen'),
+                          ),
+                        ],
                       ],
                     ),
                   ),

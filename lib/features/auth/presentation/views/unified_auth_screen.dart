@@ -155,7 +155,7 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
   Widget build(BuildContext context) {
     final flavor = ref.watch(appFlavorProvider);
     final isPartner = flavor == AppFlavor.partner;
-    final effectiveMode = isPartner ? AuthMode.login : _mode;
+    final effectiveMode = _mode;
     final actionState = ref.watch(authActionProvider);
     final l10n = AppLocalizations.of(context)!;
     final errorText = _localError ?? actionState.errorMessage;
@@ -169,7 +169,26 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 16),
+              if (isPartner && effectiveMode == AuthMode.register) ...[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: actionState.isLoading
+                        ? null
+                        : () {
+                            if (context.canPop()) {
+                              context.pop();
+                            } else {
+                              context.go(AppRoutes.partnerJoin);
+                            }
+                          },
+                    icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                    label: const Text('Kembali'),
+                  ),
+                ),
+                const SizedBox(height: 4),
+              ] else
+                const SizedBox(height: 16),
               Center(
                 child: Motion3dTilt(
                   isPartner: isPartner,
@@ -204,7 +223,9 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
                   children: [
                     Text(
                       isPartner
-                          ? 'Masuk Akun Mitra'
+                          ? (effectiveMode == AuthMode.register
+                              ? 'Daftar Akun Calon Mitra'
+                              : 'Masuk Akun Mitra')
                           : (effectiveMode == AuthMode.login
                               ? 'Masuk ke Geges'
                               : 'Buat Akun Geges'),
@@ -216,7 +237,9 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
                     const SizedBox(height: 6),
                     Text(
                       isPartner
-                          ? 'Khusus pemilik barbershop, kasir, kapster, dan admin.'
+                          ? (effectiveMode == AuthMode.register
+                              ? 'Buat akun dulu untuk mengisi formulir barbershop dan mengunggah dokumen kemitraan.'
+                              : 'Khusus pemilik barbershop, kasir, kapster, dan admin.')
                           : (effectiveMode == AuthMode.login
                               ? 'Pesan kursi dan pantau antrean langsung dari HP.'
                               : 'Daftar gratis untuk pesan antrean tanpa tunggu lama.'),
@@ -364,7 +387,11 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
                   onPressed: actionState.isLoading ? null : () => unawaited(_submit()),
                   child: actionState.isLoading
                       ? const AppLoadingIndicator.button()
-                      : Text(effectiveMode == AuthMode.login ? 'Masuk' : 'Daftar Akun'),
+                      : Text(
+                          effectiveMode == AuthMode.login
+                              ? 'Masuk'
+                              : (isPartner ? 'Buat Akun & Lanjut' : 'Daftar Akun'),
+                        ),
                 ),
               ),
               if (!isPartner) ...[
@@ -428,14 +455,72 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
                   ),
                   textAlign: TextAlign.center,
                 ),
+              ] else if (effectiveMode == AuthMode.register) ...[
+                const SizedBox(height: 20),
+                Text.rich(
+                  TextSpan(
+                    style: AppTypography.helper,
+                    children: [
+                      TextSpan(text: l10n.termFooterPre),
+                      TextSpan(
+                        text: l10n.termFooterService,
+                        recognizer: _termsTap,
+                        style: const TextStyle(
+                          color: AppColors.primaryLight,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                      TextSpan(text: l10n.termFooterAnd),
+                      TextSpan(
+                        text: l10n.termFooterPrivacy,
+                        recognizer: _privacyTap,
+                        style: const TextStyle(
+                          color: AppColors.primaryLight,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  key: const Key('partner_register_back_login_btn'),
+                  onPressed: actionState.isLoading
+                      ? null
+                      : () => context.go(AppRoutes.login),
+                  child: const Text('Sudah punya akun? Masuk'),
+                ),
               ] else ...[
                 const SizedBox(height: 20),
-                const AppCard(
+                AppCard(
+                  key: const Key('partner_join_card'),
                   radius: AppTheme.bannerRadius,
-                  child: Text(
-                    'Belum punya akun mitra? Ajukan lewat menu kemitraan atau hubungi admin.',
-                    style: AppTypography.helper,
-                    textAlign: TextAlign.center,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Punya barbershop sendiri?',
+                        style: AppTypography.cardTitle,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Daftarkan tokomu untuk antrean cerdas, kasir cepat, dan QRIS 0% biaya gateway.',
+                        style: AppTypography.helper,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        key: const Key('partner_join_cta_button'),
+                        onPressed: () =>
+                            unawaited(context.push(AppRoutes.partnerJoin)),
+                        icon: const Icon(Icons.storefront_outlined, size: 18),
+                        label: const Text('Gabung Jadi Mitra Geges'),
+                      ),
+                    ],
                   ),
                 ),
               ],

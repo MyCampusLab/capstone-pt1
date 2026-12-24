@@ -75,6 +75,7 @@ PartnerDashboardSummary _sampleSummary({
   bool includeNextSchedule = true,
   int pendingVerificationBadge = 6,
   int pendingRefundsBadge = 1,
+  PartnerSetupChecklist? setupChecklist,
 }) =>
     PartnerDashboardSummary(
       tenantId: _tenantId,
@@ -97,6 +98,7 @@ PartnerDashboardSummary _sampleSummary({
       pendingVerificationBadge: pendingVerificationBadge,
       liveQueueBadge: 6,
       pendingRefundsBadge: pendingRefundsBadge,
+      setupChecklist: setupChecklist,
       nextSchedule: includeNextSchedule
           ? PartnerNextSchedule(
               reservationId: 'res-next',
@@ -785,6 +787,86 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Akun'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('shows dismissible 5-step setup checklist for owner when incomplete', (tester) async {
+      final authRepo = _MockAuthRepository();
+      final dashRepo = _MockPartnerDashboardRepository();
+      when(() => dashRepo.watchDashboardSummary(_tenantId)).thenAnswer(
+        (_) => Stream.value(
+          _sampleSummary(
+            setupChecklist: const PartnerSetupChecklist(
+              activeServicesCount: 3,
+              activeBarbersCount: 0,
+              hasQrisConfigured: false,
+              hasAnyBooking: false,
+            ),
+          ),
+        ),
+      );
+
+      await _pumpPartnerApp(
+        tester,
+        user: _partnerUser(role: UserRole.adminOwner),
+        authRepo: authRepo,
+        dashboardRepo: dashRepo,
+      );
+      expect(find.byKey(const Key('partner_setup_checklist_card')), findsOneWidget);
+      expect(find.text('2/5 selesai'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('partner_setup_checklist_dismiss_btn')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('partner_setup_checklist_card')), findsNothing);
+    });
+
+    testWidgets('hides 5-step setup checklist for cashier', (tester) async {
+      final authRepo = _MockAuthRepository();
+      final dashRepo = _MockPartnerDashboardRepository();
+      when(() => dashRepo.watchDashboardSummary(_tenantId)).thenAnswer(
+        (_) => Stream.value(
+          _sampleSummary(
+            setupChecklist: const PartnerSetupChecklist(
+              activeServicesCount: 3,
+              activeBarbersCount: 0,
+              hasQrisConfigured: false,
+              hasAnyBooking: false,
+            ),
+          ),
+        ),
+      );
+
+      await _pumpPartnerApp(
+        tester,
+        user: _partnerUser(role: UserRole.cashier),
+        authRepo: authRepo,
+        dashboardRepo: dashRepo,
+      );
+      expect(find.byKey(const Key('partner_setup_checklist_card')), findsNothing);
+    });
+
+    testWidgets('hides 5-step setup checklist for owner when all 5 steps complete', (tester) async {
+      final authRepo = _MockAuthRepository();
+      final dashRepo = _MockPartnerDashboardRepository();
+      when(() => dashRepo.watchDashboardSummary(_tenantId)).thenAnswer(
+        (_) => Stream.value(
+          _sampleSummary(
+            setupChecklist: const PartnerSetupChecklist(
+              activeServicesCount: 3,
+              activeBarbersCount: 2,
+              hasQrisConfigured: true,
+              hasAnyBooking: true,
+            ),
+          ),
+        ),
+      );
+
+      await _pumpPartnerApp(
+        tester,
+        user: _partnerUser(role: UserRole.adminOwner),
+        authRepo: authRepo,
+        dashboardRepo: dashRepo,
+      );
+      expect(find.byKey(const Key('partner_setup_checklist_card')), findsNothing);
     });
   });
 }

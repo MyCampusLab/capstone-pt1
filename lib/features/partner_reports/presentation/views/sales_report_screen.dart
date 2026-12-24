@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_theme.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
@@ -12,6 +13,7 @@ import 'package:geges_smartbarber/features/auth/presentation/providers/auth_prov
 import 'package:geges_smartbarber/features/partner_reports/domain/partner_sales_report_models.dart';
 import 'package:geges_smartbarber/features/partner_reports/presentation/providers/partner_sales_report_providers.dart';
 import 'package:geges_smartbarber/features/partner_reports/presentation/widgets/expense_editor_sheet.dart';
+import 'package:go_router/go_router.dart';
 
 enum _ExportChoice { csv, copy }
 
@@ -492,6 +494,16 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
                       ],
                     ),
                   ),
+                  if (data.barberCommissions.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _BarberCommissionCard(
+                      commissions: data.barberCommissions,
+                      totalCommission: s.totalBarberCommission,
+                      netAfterCommission: s.netAfterCommission,
+                      onManageBarbers: () =>
+                          unawaited(context.push(AppRoutes.partnerBarbers)),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   // 4. Daily Recap Breakdown (for multi-day or single-day transparency)
                   if (data.dailyRows.isNotEmpty) ...[
@@ -763,4 +775,135 @@ class _ExpenseRowTile extends StatelessWidget {
           ),
         ],
       );
+}
+
+class _BarberCommissionCard extends StatelessWidget {
+  const _BarberCommissionCard({
+    required this.commissions,
+    required this.totalCommission,
+    required this.netAfterCommission,
+    required this.onManageBarbers,
+  });
+
+  final List<BarberCommissionItem> commissions;
+  final double totalCommission;
+  final double netAfterCommission;
+  final VoidCallback onManageBarbers;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasUnsetRate =
+        commissions.any((b) => b.isActive && b.commissionRate == null);
+    return AppCard(
+      key: const Key('sr_commission_card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              const Text('Rekap Komisi Kapster', style: AppTypography.sectionTitle),
+              if (hasUnsetRate)
+                TextButton(
+                  key: const Key('sr_manage_barbers_commission_btn'),
+                  onPressed: onManageBarbers,
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  child: const Text('Atur Komisi'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _MetricLine(
+            label: 'Total Kewajiban Komisi',
+            value: formatRupiah(totalCommission),
+            valueColor: AppColors.warning,
+          ),
+          const SizedBox(height: 6),
+          _MetricLine(
+            label: 'Sisa Kas Setelah Komisi',
+            value: formatRupiah(netAfterCommission),
+            valueColor: netAfterCommission < 0
+                ? AppColors.dangerText
+                : AppColors.primaryLight,
+          ),
+          Divider(color: context.appBorder, height: 20),
+          for (var i = 0; i < commissions.length; i++) ...[
+            if (i > 0) Divider(color: context.appBorder, height: 16),
+            _BarberCommissionRow(item: commissions[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _BarberCommissionRow extends StatelessWidget {
+  const _BarberCommissionRow({required this.item});
+
+  final BarberCommissionItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final rate = item.commissionRate;
+    final rateText = rate == null
+        ? 'Komisi belum diatur'
+        : '${rate.toStringAsFixed(rate % 1 == 0 ? 0 : 1)}%';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: context.appSurfaceElevated,
+            borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+            border: Border.all(color: context.appBorder),
+          ),
+          child: Text(
+            'K${item.chairNumber}',
+            style: AppTypography.monoMetric.copyWith(fontSize: 12),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(item.barberName, style: AppTypography.cardTitle),
+                  AppStatusBadge(
+                    label: rateText,
+                    tone: rate == null ? AppBadgeTone.warning : AppBadgeTone.info,
+                    compact: true,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Text(
+                '${item.completedCount} selesai • Omzet ${formatRupiah(item.grossServiceRevenue)}',
+                style: AppTypography.helper,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Hak Kapster: ${formatRupiah(item.commissionAmount)}',
+                style: AppTypography.monoMetric.copyWith(
+                  fontSize: 13,
+                  color: rate == null ? AppColors.textMuted : AppColors.success,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

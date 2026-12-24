@@ -34,6 +34,7 @@ import 'package:geges_smartbarber/features/partner_queue/presentation/views/manu
 import 'package:geges_smartbarber/features/partner_reports/presentation/views/sales_report_screen.dart';
 import 'package:geges_smartbarber/features/partner_store/presentation/views/barbershop_gallery_screen.dart';
 import 'package:geges_smartbarber/features/partner_store/presentation/views/barbershop_settings_screen.dart';
+import 'package:geges_smartbarber/features/partnership/presentation/views/partner_join_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/special_orders_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_order_detail_screen.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/views/tenant_registration_screen.dart';
@@ -104,6 +105,11 @@ String? _redirectPartnerRole(UserRole role, String path) {
   };
 }
 
+bool _isAllowedPartnerApplicantPath(String path) =>
+    path == AppRoutes.specialOrders ||
+    _specialOrderDetailPattern.hasMatch(path) ||
+    path == AppRoutes.tenantRegistration;
+
 bool _isAllowedCustomerPath(String path) =>
     path == AppRoutes.home ||
     path == AppRoutes.bookings ||
@@ -162,7 +168,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         final allowedUnauth = path == AppRoutes.splash ||
             path == AppRoutes.onboarding ||
             path == AppRoutes.login ||
-            (!isPartner && path == AppRoutes.register);
+            path == AppRoutes.register ||
+            (isPartner && path == AppRoutes.partnerJoin);
         if (allowedUnauth) return null;
         final seen = ref.read(hasSeenOnboardingProvider).valueOrNull ?? true;
         return seen ? AppRoutes.login : AppRoutes.onboarding;
@@ -182,8 +189,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return AppRoutes.home;
       }
 
-      // Partner flavor strictly blocks customer accounts and enforces 3-role allowlists.
+      // Partner flavor lets applicant customers submit/track KYC while blocking all store consoles.
       if (!user.role.isPartnerRole) {
+        if (_isAllowedPartnerApplicantPath(path)) return null;
+        if (path == AppRoutes.register || path == AppRoutes.partnerJoin) {
+          return AppRoutes.tenantRegistration;
+        }
         return path == AppRoutes.accessDenied ? null : AppRoutes.accessDenied;
       }
       return _redirectPartnerRole(user.role, path);
@@ -354,6 +365,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.partner,
         pageBuilder: (_, state) =>
             page(state, const PartnerGate(), fadeOnly: true),
+      ),
+      GoRoute(
+        path: AppRoutes.partnerJoin,
+        pageBuilder: (_, state) => page(state, const PartnerJoinScreen()),
       ),
       GoRoute(
         path: AppRoutes.partnerAdmin,

@@ -167,6 +167,22 @@ class AuthActionController extends StateNotifier<AuthActionState> {
     }
   }
 
+  Future<bool> deleteAccount({required String confirmation}) async {
+    state = const AuthActionState(isLoading: true);
+    try {
+      await _repository.deleteAccount(confirmation: confirmation);
+      state = const AuthActionState(infoMessage: 'Akun berhasil dihapus permanen.');
+      return true;
+    } on AuthFailure catch (e) {
+      state = AuthActionState(errorMessage: e.message);
+      return false;
+    } finally {
+      if (mounted && state.isLoading) {
+        state = state.copyWith(isLoading: false);
+      }
+    }
+  }
+
   Future<void> signOut() async {
     state = const AuthActionState(isLoading: true);
     try {

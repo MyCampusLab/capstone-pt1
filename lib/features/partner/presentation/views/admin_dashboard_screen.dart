@@ -74,6 +74,7 @@ class AdminDashboardScreen extends ConsumerWidget {
     };
     final summaryAsync = ref.watch(partnerDashboardSummaryProvider);
     final opState = ref.watch(partnerOperationalActionProvider);
+    final checklistDismissed = ref.watch(partnerSetupChecklistDismissedProvider);
 
     ref
       ..listen<AsyncValue<PartnerDashboardSummary>>(
@@ -212,6 +213,20 @@ class AdminDashboardScreen extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  if (role == UserRole.adminOwner &&
+                      summary.isActive &&
+                      summary.setupChecklist != null &&
+                      !summary.setupChecklist!.isAllComplete &&
+                      !checklistDismissed) ...[
+                    const SizedBox(height: 14),
+                    _SetupChecklistCard(
+                      checklist: summary.setupChecklist!,
+                      onDismiss: () => ref
+                          .read(partnerSetupChecklistDismissedProvider.notifier)
+                          .state = true,
+                      onOpenRoute: (route) => unawaited(context.push(route)),
+                    ),
+                  ],
                   const SizedBox(height: 18),
                   _SectionHeader(
                     title: 'Ringkasan Hari Ini',
@@ -953,6 +968,141 @@ class _PartnerMenuRow extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SetupChecklistCard extends StatelessWidget {
+  const _SetupChecklistCard({
+    required this.checklist,
+    required this.onDismiss,
+    required this.onOpenRoute,
+  });
+
+  final PartnerSetupChecklist checklist;
+  final VoidCallback onDismiss;
+  final ValueChanged<String> onOpenRoute;
+
+  @override
+  Widget build(BuildContext context) {
+    final completed = checklist.completedSteps;
+    final steps = [
+      (
+        label: 'Akun mitra disetujui & toko aktif',
+        done: true,
+        route: null,
+        key: 'setup_step_approved',
+      ),
+      (
+        label: 'Tambahkan minimal 1 layanan',
+        done: checklist.hasServices,
+        route: AppRoutes.partnerServices,
+        key: 'setup_step_services',
+      ),
+      (
+        label: 'Tambahkan kapster aktif',
+        done: checklist.hasBarbers,
+        route: AppRoutes.partnerBarbers,
+        key: 'setup_step_barbers',
+      ),
+      (
+        label: 'Pasang QRIS statis toko',
+        done: checklist.hasQrisConfigured,
+        route: AppRoutes.partnerSettings,
+        key: 'setup_step_qris',
+      ),
+      (
+        label: 'Catat transaksi pertama',
+        done: checklist.hasAnyBooking,
+        route: AppRoutes.partnerManualBooking,
+        key: 'setup_step_booking',
+      ),
+    ];
+
+    return AppCard(
+      key: const Key('partner_setup_checklist_card'),
+      highlighted: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Checklist Aktivasi Toko',
+                  style: AppTypography.cardTitle,
+                ),
+              ),
+              Text(
+                '$completed/5 selesai',
+                style: AppTypography.monoMetric.copyWith(
+                  fontSize: 12,
+                  color: AppColors.primaryLight,
+                ),
+              ),
+              IconButton(
+                key: const Key('partner_setup_checklist_dismiss_btn'),
+                tooltip: 'Sembunyikan sementara',
+                onPressed: onDismiss,
+                icon: const Icon(Icons.close_rounded, size: 18),
+              ),
+            ],
+          ),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.pillRadius),
+            child: LinearProgressIndicator(
+              value: (completed / 5).clamp(0.0, 1.0),
+              minHeight: 6,
+              backgroundColor: context.appSurfaceElevated,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.success),
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (final step in steps)
+            InkWell(
+              key: Key(step.key),
+              borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+              onTap: (!step.done && step.route != null)
+                  ? () => onOpenRoute(step.route!)
+                  : null,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 2),
+                child: Row(
+                  children: [
+                    Icon(
+                      step.done
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      size: 18,
+                      color: step.done ? AppColors.success : AppColors.textMuted,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        step.label,
+                        style: AppTypography.body.copyWith(
+                          fontSize: 13.5,
+                          color: step.done
+                              ? AppColors.textMuted
+                              : AppColors.textPrimary,
+                          decoration: step.done
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
+                        ),
+                      ),
+                    ),
+                    if (!step.done && step.route != null)
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 18,
+                        color: AppColors.textMuted,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

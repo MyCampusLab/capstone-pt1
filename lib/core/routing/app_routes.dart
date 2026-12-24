@@ -26,6 +26,7 @@ class AppRoutes {
   static const String bookingDetail = '/bookings/:id';
   static const String payment = '/payments/:reservationId';
   static const String partner = '/partner';
+  static const String partnerJoin = '/partner/join';
   static const String partnerAdmin = '/partner/admin';
   static const String partnerPayments = '/partner/admin/payments';
   static const String partnerLiveQueue = '/partner/admin/live-queue';

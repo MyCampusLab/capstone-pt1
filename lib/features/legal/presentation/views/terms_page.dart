@@ -16,11 +16,11 @@ class TermsPage extends StatelessWidget {
   static const List<_LegalSection> _sections = [
     _LegalSection(
       '1. Layanan & Multi-Cabang',
-      'Geges SmartBarber menghubungkan pelanggan dengan barbershop mitra resmi di Tegal (Febrian Barbershop, RR Barber Studio, dan Stupid Culture Barbershop). Tarif dan ketersediaan kapster mengikuti konfigurasi aktif masing-masing mitra.',
+      'Geges SmartBarber menghubungkan pelanggan dengan barbershop mitra resmi yang terverifikasi pada jaringan Geges SmartBarber. Tarif layanan, jam operasional, dan ketersediaan kapster mengikuti konfigurasi aktif masing-masing mitra.',
     ),
     _LegalSection(
       '2. Pembayaran QRIS Dinamis 15 Menit',
-      'Setiap pemesanan daring dengan metode QRIS memiliki kode unik otomatis dan batas waktu bayar 15 menit. Bila melewati batas tersebut tanpa pembayaran atau unggah bukti, sistem membatalkan antrean otomatis agar slot kembali terbuka.',
+      'Setiap pemesanan daring dengan metode QRIS memiliki kode unik otomatis dan batas waktu bayar 15 menit. Dana masuk langsung ke rekening atau QRIS merchant milik barbershop mitra (0% biaya gateway). Geges SmartBarber berfungsi sebagai sistem antrean dan pencatatan, bukan penampung dana (escrow). Bila melewati 15 menit tanpa pembayaran atau unggah bukti, sistem membatalkan antrean otomatis agar slot kembali terbuka.',
     ),
     _LegalSection(
       '3. Kehadiran Fisik H-10 Menit',
@@ -28,7 +28,7 @@ class TermsPage extends StatelessWidget {
     ),
     _LegalSection(
       '4. Pembatalan & Potongan Refund 10%',
-      'Pengajuan pembatalan pada pesanan yang sudah dibayar dikenakan potongan biaya administrasi sebesar 10%. Pengembalian dana diproses manual oleh mitra terkait disertai unggahan bukti transfer refund.',
+      'Pengajuan pembatalan pada pesanan yang sudah dibayar dikenakan potongan biaya administrasi sebesar 10%. Pengembalian dana diproses manual oleh mitra terkait dalam batas SLA maksimal 3×24 jam kerja disertai unggahan bukti transfer refund. Bila pengembalian melewati batas SLA, pelanggan dapat mengajukan eskalasi sengketa kepada dukungan resmi Geges SmartBarber.',
     ),
     _LegalSection(
       '5. Kemitraan & Penyalahgunaan Akun',

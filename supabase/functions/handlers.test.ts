@@ -2,7 +2,8 @@ import { buildValidStaticQris, validateStaticQris } from "./_shared/emvcoQris.ts
 import type { AuthResult } from "./_shared/supabaseClient.ts";
 import { computeDompetkuSignature } from "./_shared/webhookSecurity.ts";
 import { assert, assertEquals } from "./_shared/testUtils.ts";
-import { type BookQueueAtomicParams, createBookQueueHandler } from "./book-queue/handler.ts";
+import { createBookQueueHandler, type BookQueueAtomicParams } from "./book-queue/handler.ts";
+import { createDeleteAccountHandler, type DeleteAccountDeps } from "./delete-account/handler.ts";
 import { createDompetkuWebhookHandler } from "./dompetku-webhook/handler.ts";
 import { createExpireUnpaidHandler } from "./expire-unpaid/handler.ts";
 import { createSendPushHandler } from "./send-push/handler.ts";
@@ -699,4 +700,128 @@ Deno.test("book-queue handles Idempotency-Key validation, pass-through, replay 2
   assertEquals(rolloverRes.status, 200);
   assertEquals(rolloverRes.headers.get("X-Idempotent-Replay"), "true");
   assertEquals(rolloverDate, "2026-12-19");
+});
+
+function makeDeleteAccountDeps(
+  authResult: AuthResult,
+  overrides: Partial<DeleteAccountDeps> = {},
+) {
+  const calls = {
+    removedPrefixes: [] as string[],
+    anonymized: [] as string[],
+    deleted: [] as string[],
+  };
+  const deps: DeleteAccountDeps = {
+    authenticate: () => Promise.resolve(authResult),
+    isTenantActive: () => Promise.resolve(true),
+    countActiveOwnersForTenant: () => Promise.resolve(1),
+    countActiveCustomerBookings: () => Promise.resolve(0),
+    removeStoragePrefix: (bucket, prefix) => {
+      calls.removedPrefixes.push(`${bucket}:${prefix}`);
+      return Promise.resolve();
+    },
+    anonymizeCustomerReservations: (userId) => {
+      calls.anonymized.push(userId);
+      return Promise.resolve();
+    },
+    deleteAuthUser: (userId) => {
+      calls.deleted.push(userId);
+      return Promise.resolve({ error: null });
+    },
+    ...overrides,
+  };
+  return { deps, calls };
+}
+
+Deno.test("delete-account rejects missing or wrong confirmation", async () => {
+  const { deps, calls } = makeDeleteAccountDeps(makeAuth("customer"));
+  const res = await createDeleteAccountHandler(deps)(
+    new Request("http://local/delete-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation: "BATAL" }),
+    }),
+  );
+  assertEquals(res.status, 400);
+  assertEquals((await res.json()).error, "invalid_confirmation");
+  assertEquals(calls.deleted.length, 0);
+});
+
+Deno.test("delete-account blocks super_admin self-deletion", async () => {
+  const { deps, calls } = makeDeleteAccountDeps(makeAuth("super_admin"));
+  const res = await createDeleteAccountHandler(deps)(
+    new Request("http://local/delete-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation: "HAPUS" }),
+    }),
+  );
+  assertEquals(res.status, 409);
+  assertEquals((await res.json()).error, "super_admin_cannot_self_delete");
+  assertEquals(calls.deleted.length, 0);
+});
+
+Deno.test("delete-account blocks sole active admin_owner", async () => {
+  const { deps, calls } = makeDeleteAccountDeps(makeAuth("admin_owner", TENANT_ID), {
+    isTenantActive: () => Promise.resolve(true),
+    countActiveOwnersForTenant: () => Promise.resolve(1),
+  });
+  const res = await createDeleteAccountHandler(deps)(
+    new Request("http://local/delete-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation: "hapus" }),
+    }),
+  );
+  assertEquals(res.status, 409);
+  assertEquals((await res.json()).error, "sole_owner_cannot_delete");
+  assertEquals(calls.deleted.length, 0);
+});
+
+Deno.test("delete-account blocks customer with active bookings", async () => {
+  const { deps, calls } = makeDeleteAccountDeps(makeAuth("customer"), {
+    countActiveCustomerBookings: () => Promise.resolve(1),
+  });
+  const res = await createDeleteAccountHandler(deps)(
+    new Request("http://local/delete-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation: "HAPUS" }),
+    }),
+  );
+  assertEquals(res.status, 409);
+  assertEquals((await res.json()).error, "active_booking_blocks_delete");
+  assertEquals(calls.deleted.length, 0);
+});
+
+Deno.test("delete-account cleans storage, anonymizes PII, and deletes customer", async () => {
+  const { deps, calls } = makeDeleteAccountDeps(makeAuth("customer"));
+  const res = await createDeleteAccountHandler(deps)(
+    new Request("http://local/delete-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation: "HAPUS" }),
+    }),
+  );
+  assertEquals(res.status, 200);
+  assertEquals((await res.json()).deleted, true);
+  assertEquals(calls.removedPrefixes, [
+    `public-media:avatars/${CUSTOMER_ID}`,
+    `kyc-documents:${CUSTOMER_ID}`,
+  ]);
+  assertEquals(calls.anonymized, [CUSTOMER_ID]);
+  assertEquals(calls.deleted, [CUSTOMER_ID]);
+});
+
+Deno.test("delete-account allows cashier deletion", async () => {
+  const { deps, calls } = makeDeleteAccountDeps(makeAuth("cashier", TENANT_ID));
+  const res = await createDeleteAccountHandler(deps)(
+    new Request("http://local/delete-account", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation: "HAPUS" }),
+    }),
+  );
+  assertEquals(res.status, 200);
+  assertEquals(calls.deleted, [CUSTOMER_ID]);
 });

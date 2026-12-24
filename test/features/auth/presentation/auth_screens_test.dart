@@ -10,9 +10,11 @@ import 'package:geges_smartbarber/core/routing/app_router.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/features/auth/data/auth_repository.dart';
 import 'package:geges_smartbarber/features/auth/data/onboarding_storage.dart';
+import 'package:geges_smartbarber/features/auth/domain/auth_failure.dart';
 import 'package:geges_smartbarber/features/auth/domain/auth_user.dart';
 import 'package:geges_smartbarber/features/auth/domain/user_role.dart';
 import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
+import 'package:geges_smartbarber/features/auth/presentation/widgets/delete_account_dialog.dart';
 import 'package:geges_smartbarber/features/auth/presentation/widgets/password_strength_meter.dart';
 import 'package:geges_smartbarber/features/partner_account/data/partner_account_repository.dart';
 import 'package:geges_smartbarber/features/partner_account/domain/partner_account_models.dart';
@@ -375,6 +377,203 @@ void main() {
       await tester.tap(find.byKey(const Key('cp_submit_button')));
       await tester.pumpAndSettle();
       verify(() => repo.changePassword(currentPassword: 'oldPassword', newPassword: 'newPassword1')).called(1);
+    });
+
+    testWidgets('partner login opens PartnerJoinScreen and applicant register without Google or tabs', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(null));
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.partner,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('partner_join_cta_button')));
+      expect(find.text('Gabung Jadi Mitra Geges'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('partner_join_cta_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Gabung Jadi Mitra'), findsOneWidget);
+      expect(find.text('Alur Pendaftaran Mitra'), findsOneWidget);
+      expect(find.byKey(const Key('partner_join_register_cta')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('partner_join_register_cta')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Daftar Akun Calon Mitra'), findsOneWidget);
+      expect(find.byKey(const Key('auth_tab_register')), findsNothing);
+      expect(find.byKey(const Key('auth_google_button')), findsNothing);
+    });
+
+    testWidgets('customer on partner flavor can open SpecialOrders while partnerAdmin stays blocked', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(_user()));
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.partner,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Akses Dibatasi'), findsOneWidget);
+      expect(find.byKey(const Key('access_denied_partner_apply_btn')), findsOneWidget);
+
+      ProviderScope.containerOf(
+        tester.element(find.text('Akses Dibatasi')),
+      ).read(appRouterProvider).go(AppRoutes.partnerAdmin);
+      await tester.pumpAndSettle();
+      expect(find.text('Akses Dibatasi'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('access_denied_partner_apply_btn')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Status Kemitraan'), findsOneWidget);
+      expect(find.byKey(const Key('special_orders_partner_signout_btn')), findsOneWidget);
+    });
+
+    testWidgets('suspended customer on partner flavor hides apply CTA', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(_user(isSuspended: true)));
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.partner,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Akun Dinonaktifkan'), findsOneWidget);
+      expect(find.byKey(const Key('access_denied_partner_apply_btn')), findsNothing);
+    });
+
+    testWidgets('partner applicant signup from /register redirects to TenantRegistrationScreen', (tester) async {
+      final authStream = StreamController<AuthUser?>.broadcast();
+      addTearDown(authStream.close);
+      when(() => repo.authStateChanges()).thenAnswer((_) async* {
+        yield null;
+        yield* authStream.stream;
+      });
+      when(
+        () => repo.signUpWithEmail(
+          fullName: 'Riyan Pemilik',
+          email: 'riyan@example.test',
+          password: 'Password1!',
+        ),
+      ).thenAnswer((_) async {
+        final created = _user(fullName: 'Riyan Pemilik');
+        authStream.add(created);
+        return created;
+      });
+
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.partner,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('partner_join_cta_button')));
+      await tester.tap(find.byKey(const Key('partner_join_cta_button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('partner_join_register_cta')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('auth_name_field')), 'Riyan Pemilik');
+      await tester.enterText(find.byKey(const Key('auth_email_field')), 'riyan@example.test');
+      await tester.enterText(find.byKey(const Key('auth_password_field')), 'Password1!');
+      await tester.enterText(find.byKey(const Key('auth_confirm_field')), 'Password1!');
+      await tester.ensureVisible(find.byKey(const Key('auth_submit_button')));
+      await tester.tap(find.byKey(const Key('auth_submit_button')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Daftar Mitra Barbershop'), findsOneWidget);
+    });
+
+    testWidgets('TermsPage and PrivacyPage expose scalable multi-tenant terms, SLA refund, and KYC UU PDP disclosure', (tester) async {
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(null));
+      await tester.pumpWidget(
+        _buildApp(
+          flavor: AppFlavor.customer,
+          authRepo: repo,
+          onboarding: _FakeOnboardingStorage(seen: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final router = ProviderScope.containerOf(
+        tester.element(find.text('Masuk ke Geges')),
+      ).read(appRouterProvider);
+      unawaited(router.push(AppRoutes.terms));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Febrian Barbershop'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.textContaining('3×24 jam kerja'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.textContaining('3×24 jam kerja'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+
+      unawaited(router.push(AppRoutes.privacy));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('KTP/KYC'), findsWidgets);
+      expect(find.textContaining('UU No. 27 Tahun 2022'), findsWidgets);
+    });
+
+    testWidgets('delete account dialog requires HAPUS, displays server error, and submits on confirm', (tester) async {
+      var failFirst = true;
+      when(() => repo.authStateChanges()).thenAnswer((_) => Stream.value(_user()));
+      when(() => repo.deleteAccount(confirmation: 'HAPUS')).thenAnswer((_) async {
+        if (failFirst) {
+          failFirst = false;
+          throw AuthFailure.unknown('Selesaikan booking aktif terlebih dahulu.');
+        }
+      });
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [authRepositoryProvider.overrideWithValue(repo)],
+          child: MaterialApp(
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => ElevatedButton(
+                  key: const Key('open_delete_dialog_btn'),
+                  onPressed: () => unawaited(showDeleteAccountDialog(context, ref)),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('open_delete_dialog_btn')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<ElevatedButton>(find.byKey(const Key('delete_account_submit_btn'))).onPressed,
+        isNull,
+      );
+      await tester.enterText(find.byKey(const Key('delete_account_confirm_field')), 'HAPUS');
+      await tester.pump();
+      expect(
+        tester.widget<ElevatedButton>(find.byKey(const Key('delete_account_submit_btn'))).onPressed,
+        isNotNull,
+      );
+
+      await tester.tap(find.byKey(const Key('delete_account_submit_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Selesaikan booking aktif terlebih dahulu.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('delete_account_submit_btn')));
+      await tester.pumpAndSettle();
+      verify(() => repo.deleteAccount(confirmation: 'HAPUS')).called(2);
     });
   });
 }

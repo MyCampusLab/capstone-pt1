@@ -173,4 +173,72 @@ void main() {
       expect(PartnerSalesReportFailure.fromError(StateError('timeout')).code, 'sales_report_failed');
     });
   });
+
+  group('BarberCommissionItem & CSV/Summary', () {
+    test('parses barber_commissions, totals, neutralizes CSV formulas, and appends summary lines', () {
+      final data = PartnerSalesReportData.fromMap(const {
+        'tenant_id': _tenantId,
+        'tenant_name': 'Febrian Barbershop',
+        'period': 'weekly',
+        'anchor_date': '2026-12-20',
+        'today_wib': '2026-12-20',
+        'start_date': '2026-12-14',
+        'end_date': '2026-12-20',
+        'summary': {
+          'completed_count': 4,
+          'gross_service_revenue': 200000,
+          'refund_fee_revenue': 0,
+          'cash_total': 200000,
+          'qris_total': 0,
+          'transfer_manual_total': 0,
+          'total_expenses': 20000,
+          'net_revenue': 180000,
+          'total_barber_commission': 60000,
+          'net_after_commission': 120000,
+        },
+        'barber_commissions': [
+          {
+            'barber_id': 'b-1',
+            'barber_name': '=SUM(A1)',
+            'chair_number': 1,
+            'is_active': true,
+            'completed_count': 3,
+            'gross_service_revenue': 150000,
+            'commission_rate': 40,
+            'commission_amount': 60000,
+            'shop_share_amount': 90000,
+          },
+          {
+            'barber_id': 'b-2',
+            'barber_name': 'Hakim',
+            'chair_number': 2,
+            'is_active': true,
+            'completed_count': 1,
+            'gross_service_revenue': 50000,
+            'commission_rate': null,
+            'commission_amount': 0,
+            'shop_share_amount': 50000,
+          },
+        ],
+      });
+
+      expect(data.summary.totalBarberCommission, 60000);
+      expect(data.summary.netAfterCommission, 120000);
+      expect(data.barberCommissions.length, 2);
+      expect(data.barberCommissions[0].commissionRate, 40);
+      expect(data.barberCommissions[1].commissionRate, isNull);
+
+      final csv = buildSalesReportCsv(data);
+      expect(csv, contains('KOMISI_KAPSTER'));
+      expect(csv, contains("'=SUM(A1) (40%)"));
+      expect(csv, contains('Hakim (komisi belum diatur)'));
+      expect(csv, contains('60000.00'));
+      expect(csv, contains('90000.00'));
+
+      final text = buildSalesReportPlainSummary(data);
+      expect(text, contains('Total Komisi Kapster:'));
+      expect(text, contains('Sisa Kas Setelah Komisi:'));
+      expect(text, contains('komisi belum diatur'));
+    });
+  });
 }

@@ -505,4 +505,77 @@ void main() {
     await _settle(tester);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('renders barber commission recap and unset rate button at 1.4x without overflow', (tester) async {
+    final repo = _MockSalesRepo();
+    when(
+      () => repo.watchSalesReport(
+        tenantId: _tenantId,
+        period: SalesReportPeriod.daily,
+      ),
+    ).thenAnswer(
+      (_) => Stream.value(
+        const PartnerSalesReportData(
+          tenantId: _tenantId,
+          tenantName: 'Febrian Barbershop',
+          tenantSlug: 'febrian-tegal',
+          tenantIsActive: true,
+          period: SalesReportPeriod.weekly,
+          anchorDate: '2026-12-20',
+          todayWib: '2026-12-20',
+          startDate: '2026-12-14',
+          endDate: '2026-12-20',
+          summary: SalesReportSummary(
+            completedCount: 5,
+            grossServiceRevenue: 200000,
+            refundFeeRevenue: 0,
+            cashTotal: 200000,
+            qrisTotal: 0,
+            transferManualTotal: 0,
+            totalExpenses: 20000,
+            netRevenue: 180000,
+            unreconciledNotifications: 0,
+            totalBarberCommission: 60000,
+            netAfterCommission: 120000,
+          ),
+          dailyRows: [],
+          expenses: [],
+          barberCommissions: [
+            BarberCommissionItem(
+              barberId: 'b-1',
+              barberName: 'Ferdi',
+              chairNumber: 2,
+              isActive: true,
+              completedCount: 4,
+              grossServiceRevenue: 150000,
+              commissionRate: 40,
+              commissionAmount: 60000,
+              shopShareAmount: 90000,
+            ),
+            BarberCommissionItem(
+              barberId: 'b-2',
+              barberName: 'Hakim',
+              chairNumber: 3,
+              isActive: true,
+              completedCount: 1,
+              grossServiceRevenue: 50000,
+              commissionAmount: 0,
+              shopShareAmount: 50000,
+            ),
+          ],
+        ),
+      ),
+    );
+
+    await _pumpScreen(tester, repo: repo, textScale: 1.4);
+    await _scrollToKey(tester, const Key('sr_commission_card'));
+
+    expect(find.text('Rekap Komisi Kapster'), findsOneWidget);
+    expect(find.text('Ferdi'), findsOneWidget);
+    expect(find.text('40%'), findsOneWidget);
+    expect(find.text('Hakim'), findsOneWidget);
+    expect(find.text('Komisi belum diatur'), findsOneWidget);
+    expect(find.byKey(const Key('sr_manage_barbers_commission_btn')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

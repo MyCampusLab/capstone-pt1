@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geges_smartbarber/core/motion/app_motion.dart';
+import 'package:geges_smartbarber/core/providers/app_providers.dart';
 import 'package:geges_smartbarber/core/routing/app_routes.dart';
 import 'package:geges_smartbarber/core/theme/app_colors.dart';
 import 'package:geges_smartbarber/core/theme/app_typography.dart';
 import 'package:geges_smartbarber/core/utils/formatters.dart';
 import 'package:geges_smartbarber/core/widgets/widgets.dart';
+import 'package:geges_smartbarber/features/auth/presentation/providers/auth_providers.dart';
 import 'package:geges_smartbarber/features/booking/domain/booking_models.dart';
 import 'package:geges_smartbarber/features/partnership/domain/tenant_application.dart';
 import 'package:geges_smartbarber/features/partnership/presentation/providers/partnership_providers.dart';
@@ -26,11 +28,23 @@ class SpecialOrdersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appsAsync = ref.watch(myApplicationsStreamProvider);
+    final isPartner = ref.watch(appFlavorProvider).isPartner;
 
     return Scaffold(
       backgroundColor: context.appBackground,
       appBar: AppBar(
         title: const Text('Status Kemitraan'),
+        actions: isPartner
+            ? [
+                IconButton(
+                  key: const Key('special_orders_partner_signout_btn'),
+                  tooltip: 'Keluar',
+                  icon: const Icon(Icons.logout_rounded),
+                  onPressed: () =>
+                      unawaited(ref.read(authActionProvider.notifier).signOut()),
+                ),
+              ]
+            : null,
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(

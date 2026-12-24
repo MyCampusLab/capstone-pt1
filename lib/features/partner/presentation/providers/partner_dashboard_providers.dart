@@ -13,6 +13,8 @@ final partnerDashboardRepositoryProvider = Provider<PartnerDashboardRepository>(
   return SupabasePartnerDashboardRepository(client: client);
 });
 
+final partnerSetupChecklistDismissedProvider = StateProvider<bool>((ref) => false);
+
 final partnerDashboardSummaryProvider =
     StreamProvider.autoDispose<PartnerDashboardSummary>((ref) {
   final identity = ref.watch(
