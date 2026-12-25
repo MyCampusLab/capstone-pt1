@@ -1,4 +1,3 @@
-import { initTextScaleToggle } from "./a11y.js";
 import { fetchDirectory } from "./api.js";
 import { buildWhatsAppUrl, isConfigured } from "./config.js";
 import { clear, el, safeHttpsLink, setNotice } from "./dom.js";
@@ -8,6 +7,7 @@ const listEl = document.getElementById("directory-list");
 const noticeEl = document.getElementById("directory-notice");
 const refreshBtn = document.getElementById("refresh-directory-btn");
 const updatedEl = document.getElementById("directory-updated");
+const heroLiveSummaryEl = document.getElementById("hero-live-summary");
 const waFooter = document.getElementById("footer-wa-link");
 
 if (waFooter) {
@@ -84,9 +84,27 @@ function renderShopRow(shop) {
   ]);
 }
 
+function updateHeroLiveSummary(shops) {
+  if (!heroLiveSummaryEl) return;
+  if (!Array.isArray(shops) || shops.length === 0) {
+    heroLiveSummaryEl.textContent = "Belum ada barbershop mitra yang buka saat ini.";
+    return;
+  }
+  const openShops = shops.filter((s) => s.is_open === true).length;
+  const activeBarbers = shops.reduce((sum, s) => sum + Number(s.active_barbers_on_duty || 0), 0);
+  if (openShops === 0) {
+    heroLiveSummaryEl.textContent = "Semua toko sedang tutup sementara. Lihat jadwal buka di bawah.";
+    return;
+  }
+  heroLiveSummaryEl.textContent = `${openShops} barbershop buka, ${activeBarbers} kapster bertugas sekarang`;
+}
+
 async function loadDirectory() {
   if (!isConfigured()) {
     clear(listEl);
+    if (heroLiveSummaryEl) {
+      heroLiveSummaryEl.textContent = "Hubungkan konfigurasi Supabase untuk menampilkan antrean live.";
+    }
     setNotice(
       noticeEl,
       "Portal belum terhubung ke server Supabase. Isi SUPABASE_URL dan SUPABASE_ANON_KEY pada environment build.",
@@ -100,6 +118,7 @@ async function loadDirectory() {
   try {
     const shops = await fetchDirectory();
     clear(listEl);
+    updateHeroLiveSummary(shops);
     if (shops.length === 0) {
       setNotice(noticeEl, "Belum ada barbershop mitra aktif yang ditampilkan saat ini.");
       return;
@@ -110,15 +129,17 @@ async function loadDirectory() {
     const now = new Date();
     const hh = String(now.getHours()).padStart(2, "0");
     const mm = String(now.getMinutes()).padStart(2, "0");
-    updatedEl.textContent = `Terakhir diperbarui ${hh}.${mm}`;
+    updatedEl.textContent = `Diperbarui ${hh}.${mm} WIB`;
   } catch (err) {
     clear(listEl);
+    if (heroLiveSummaryEl) {
+      heroLiveSummaryEl.textContent = "Lihat status buka tiap toko di bawah.";
+    }
     setNotice(noticeEl, err.message || "Gagal memuat daftar barbershop.", "danger");
   } finally {
     refreshBtn.disabled = false;
   }
 }
 
-initTextScaleToggle();
 refreshBtn?.addEventListener("click", loadDirectory);
 loadDirectory();

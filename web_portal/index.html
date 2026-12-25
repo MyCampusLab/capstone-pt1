@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Geges SmartBarber — Antrean Barbershop Tanpa Unduh Aplikasi</title>
+    <title>Geges SmartBarber — Antre Barbershop Langsung dari Browser</title>
     <meta
       name="description"
-      content="Cek jumlah antrean, kapster bertugas, dan pesan jadwal cukur barbershop mitra Geges SmartBarber langsung dari browser."
+      content="Cek antrean barbershop langsung dari browser HP, lihat kapster aktif, pilih layanan cukur, dan datang saat giliran hampir tiba tanpa perlu unduh aplikasi."
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script src="/public-config.js" defer></script>
@@ -21,43 +21,177 @@
           <span>Geges SmartBarber</span>
         </a>
         <nav class="site-nav" aria-label="Navigasi utama">
-          <a href="/" aria-current="page">Barbershop</a>
+          <a href="/" aria-current="page">Beranda</a>
           <a href="/antrean/">Antrean</a>
           <a href="/mitra/">Mitra</a>
           <a href="/hapus-akun/">Hapus Akun</a>
-          <button type="button" class="btn btn-ghost btn-sm nav-a11y-btn" id="text-size-toggle" aria-pressed="false">
-            A+ Teks Besar
-          </button>
         </nav>
       </div>
     </header>
 
     <main class="site-main" id="main-content">
       <div class="container">
-        <section class="page-intro">
-          <h1>Cek antrean cukur tanpa perlu unduh aplikasi</h1>
-          <p class="lead">
-            Lihat jumlah tamu yang sedang menunggu dan kapster yang bertugas di barbershop mitra, lalu ambil tiket online lewat QRIS dinamis atau transfer manual langsung dari browser.
-          </p>
-          <div class="action-row">
-            <button type="button" class="btn btn-secondary btn-sm" id="refresh-directory-btn">
-              Muat ulang antrean
-            </button>
-            <span class="muted" id="directory-updated" aria-live="polite"></span>
+        <section class="hero-atelier" aria-labelledby="hero-heading">
+          <div class="hero-copy">
+            <h1 id="hero-heading">Potong rambut tanpa menebak lama antre.</h1>
+            <p class="lead hero-lead">
+              Geges SmartBarber menghubungkan kamu langsung ke antrean barbershop langganan dari browser HP. Lihat siapa kapster yang aktif, pilih layanan cukur, dan datang saat giliranmu hampir tiba tanpa perlu pasang aplikasi dulu.
+            </p>
+            <div class="action-row hero-actions">
+              <a class="btn btn-primary" href="#barbershop-aktif">Pilih barbershop</a>
+              <a class="btn btn-secondary" href="/mitra/">Untuk pemilik barbershop</a>
+            </div>
+            <ul class="hero-points" aria-label="Keunggulan utama">
+              <li>Langsung dari browser</li>
+              <li>Harga sama seperti di toko</li>
+              <li>QRIS atau bayar di toko</li>
+            </ul>
+          </div>
+
+          <div class="hero-stage" aria-label="Pratinjau tiket QR dan status toko aktif">
+            <div class="hero-stage-floor">
+              <img
+                class="hero-visual-art"
+                src="/assets/visuals/onboarding_3d_customer_3.webp"
+                alt="Ilustrasi 3D kartu antrean dan kode QR Check-In Geges SmartBarber"
+                width="320"
+                height="320"
+              />
+            </div>
+            <p class="hero-live-pill" id="hero-live-summary" aria-live="polite">
+              Memuat status barbershop aktif hari ini...
+            </p>
           </div>
         </section>
 
-        <div class="notice hidden" id="directory-notice" role="status" aria-live="polite"></div>
+        <section class="section-band" aria-labelledby="steps-heading">
+          <div class="section-head">
+            <h2 id="steps-heading">Cara antre pakai Geges</h2>
+            <p class="muted">Tiga langkah sederhana dari rumah atau langsung di depan toko.</p>
+          </div>
+          <ol class="steps-rail">
+            <li class="step-col">
+              <img
+                class="step-visual"
+                src="/assets/visuals/onboarding_3d_customer_2.webp"
+                alt=""
+                width="112"
+                height="112"
+                loading="lazy"
+              />
+              <h3>1. Pilih toko atau scan QR</h3>
+              <p>Buka halaman ini, klik link di bio Instagram toko, atau scan QR yang ada di meja barbershop.</p>
+            </li>
+            <li class="step-col">
+              <img
+                class="step-visual"
+                src="/assets/visuals/onboarding_3d_customer_1.webp"
+                alt=""
+                width="112"
+                height="112"
+                loading="lazy"
+              />
+              <h3>2. Pilih layanan dan lihat jam duduk</h3>
+              <p>Pilih layanan potong rambut dan kapster pilihanmu, atau biarkan sistem pilihkan kursi yang paling cepat kosong.</p>
+            </li>
+            <li class="step-col">
+              <img
+                class="step-visual"
+                src="/assets/visuals/onboarding_3d_customer_3.webp"
+                alt=""
+                width="112"
+                height="112"
+                loading="lazy"
+              />
+              <h3>3. Masuk sebentar, simpan QR tiket</h3>
+              <p>Login hanya diminta saat kamu jadi pesan. QR tiket langsung tersimpan di menu Tiket Saya untuk ditunjukkan ke kasir.</p>
+            </li>
+          </ol>
+        </section>
 
-        <section class="ledger-list" id="directory-list" aria-label="Daftar barbershop mitra aktif"></section>
+        <section class="section-band" id="barbershop-aktif" aria-labelledby="directory-heading">
+          <div class="section-head-row">
+            <div>
+              <h2 id="directory-heading">Barbershop aktif sekarang</h2>
+              <p class="muted">Pilih toko untuk cek jadwal kapster, jeda istirahat, dan ambil giliran.</p>
+            </div>
+            <div class="directory-toolbar">
+              <button type="button" class="btn btn-secondary btn-sm" id="refresh-directory-btn">
+                Segarkan antrean
+              </button>
+              <span class="muted" id="directory-updated" aria-live="polite"></span>
+            </div>
+          </div>
 
-        <section class="section-block prose">
-          <h2>Untuk pemilik barbershop</h2>
-          <p>
-            Kelola antrean walk-in, pembagian beban kapster otomatis, laporan kas harian, dan rekap komisi kapster dalam satu aplikasi mitra.
-          </p>
-          <div class="action-row">
-            <a class="btn btn-secondary" href="/mitra/">Lihat simulasi &amp; QR meja</a>
+          <div class="notice hidden" id="directory-notice" role="status" aria-live="polite"></div>
+          <div class="ledger-list" id="directory-list" aria-label="Daftar barbershop mitra aktif"></div>
+        </section>
+
+        <section class="section-band" aria-labelledby="ecosystem-heading">
+          <div class="section-head">
+            <h2 id="ecosystem-heading">Satu sistem untuk pelanggan dan meja kasir</h2>
+            <p class="muted">Pelanggan cukup memakai browser. Kasir dan pemilik mengelola toko dari aplikasi SmartBarber Partner.</p>
+          </div>
+          <div class="dual-world-band">
+            <article class="world-panel">
+              <img
+                class="world-mark"
+                src="/assets/visuals/logo_3d_customer.webp"
+                alt="Ikon Geges SmartBarber Pelanggan"
+                width="56"
+                height="56"
+                loading="lazy"
+              />
+              <h3>Geges untuk Pelanggan</h3>
+              <p>
+                Mulai dari browser tanpa unduh aplikasi. Tiket tersimpan di Tiket Saya. Bila sudah sering cukur, tersedia aplikasi Android Geges untuk pengingat giliran dan ubah jadwal 1x gratis.
+              </p>
+              <div class="action-row">
+                <a class="btn btn-primary" href="/antrean/">Buka halaman antrean</a>
+              </div>
+            </article>
+
+            <article class="world-panel world-panel-partner">
+              <img
+                class="world-mark"
+                src="/assets/visuals/logo_3d_partner.webp"
+                alt="Ikon SmartBarber Partner untuk Pemilik dan Kasir"
+                width="56"
+                height="56"
+                loading="lazy"
+              />
+              <h3>SmartBarber Partner untuk Toko</h3>
+              <p>
+                Aplikasi kasir di HP atau tablet untuk menerima tamu datang langsung dan online dalam satu layar. Dilengkapi kasir 2-ketuk Selesai &amp; Bayar, jeda Shalat/Makan kapster, QRIS 0% potongan, dan rekap komisi harian.
+              </p>
+              <div class="action-row">
+                <a class="btn btn-secondary" href="/mitra/">Pelajari dan buat QR meja</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section-band faq-section" aria-labelledby="faq-heading">
+          <div class="section-head">
+            <h2 id="faq-heading">Pertanyaan yang sering ditanyakan</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Apakah harus pasang aplikasi dulu untuk ambil antrean?</summary>
+              <p>Tidak perlu. Kamu bisa melihat antrean, memilih layanan, dan menyimpan QR tiket langsung dari browser HP.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Apakah ada biaya tambahan jika pesan lewat Geges?</summary>
+              <p>Tarif layanan mengikuti harga resmi di barbershop. Untuk pembayaran QRIS, dana masuk langsung ke toko tanpa potongan biaya gateway dari Geges.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Bagaimana kalau kapster sedang istirahat atau shalat?</summary>
+              <p>Status jeda kapster (Shalat, Makan, Istirahat, atau Urusan Toko) tampil langsung di halaman antrean, sehingga kamu bisa memilih kapster lain atau menunggu hingga kursi kembali aktif.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Kalau saya datang langsung tanpa pesan online, tetap dilayani?</summary>
+              <p>Tetap dilayani. Kasir atau pemilik akan memasukkan namamu ke urutan antrean yang sama lewat layar kasir SmartBarber Partner agar giliran semua tamu tetap adil.</p>
+            </details>
           </div>
         </section>
       </div>

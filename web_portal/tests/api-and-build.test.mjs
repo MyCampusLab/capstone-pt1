@@ -238,6 +238,8 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     assert.equal(fonts.length, 9);
     const svgs = fs.readdirSync(path.join(distDir, "assets/brand")).filter((f) => f.endsWith(".svg"));
     assert.equal(svgs.length, 2);
+    const visuals = fs.readdirSync(path.join(distDir, "assets/visuals")).filter((f) => f.endsWith(".webp"));
+    assert.equal(visuals.length, 6);
   });
 
   it("includes Play Store Account Deletion and UU PDP required static disclosures", () => {
@@ -257,13 +259,24 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     assert.match(syaratHtml, /3×24 jam kerja/);
     assert.doesNotMatch(syaratHtml, /Febrian Barbershop/);
 
+    const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
+    assert.match(indexHtml, /Potong rambut tanpa menebak lama antre/);
+    assert.match(indexHtml, /Cara antre pakai Geges/);
+    assert.match(indexHtml, /id="barbershop-aktif"/);
+    assert.match(indexHtml, /SmartBarber Partner untuk Toko/);
+    assert.match(indexHtml, /<details class="faq-item">/);
+    assert.doesNotMatch(indexHtml, /text-size-toggle/);
+
     const antreanHtml = fs.readFileSync(path.join(distDir, "antrean/index.html"), "utf8");
     assert.match(antreanHtml, /pay-cash-radio/);
     assert.match(antreanHtml, /Bayar di Toko \(Mode Solo\)/);
     assert.match(antreanHtml, /id="auth-dialog"/);
     assert.match(antreanHtml, /id="my-tickets-section"/);
-    assert.match(antreanHtml, /id="text-size-toggle"/);
+    assert.doesNotMatch(antreanHtml, /text-size-toggle/);
     assert.match(antreanHtml, /class="skip-link"/);
+
+    const mitraHtml = fs.readFileSync(path.join(distDir, "mitra/index.html"), "utf8");
+    assert.doesNotMatch(mitraHtml, /text-size-toggle/);
   });
 
   it("contains zero inline scripts, zero inline styles, and zero hardcoded JWTs", () => {

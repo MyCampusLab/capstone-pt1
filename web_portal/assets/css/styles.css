@@ -157,12 +157,13 @@ a {
   text-underline-offset: 3px;
 }
 
-a:hover {
+a:not(.btn):hover {
   color: var(--text-primary);
 }
 
-html.text-large {
-  font-size: 19px;
+::selection {
+  background: rgba(195, 164, 123, 0.3);
+  color: var(--text-primary);
 }
 
 .skip-link {
@@ -178,8 +179,10 @@ html.text-large {
   text-decoration: none;
 }
 
-.skip-link:focus {
+.skip-link:focus,
+.skip-link:hover {
   left: 0;
+  color: var(--on-accent);
 }
 
 :focus-visible {
@@ -1119,14 +1122,326 @@ textarea:focus-visible {
   display: none !important;
 }
 
-/* Sprint 4B: Preview-first account bar, accessible modal dialog, Tiket Saya & APK bridge */
-.nav-a11y-btn {
-  min-height: 44px;
-  padding: 6px 10px;
-  font-size: 0.82rem;
-  white-space: nowrap;
+/* Landing page (Warm Atelier Editorial) */
+@keyframes heroSettle {
+  from {
+    transform: translateY(10px) scale(0.985);
+    opacity: 0.92;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
 }
 
+.hero-atelier {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 40px 48px;
+  align-items: center;
+  padding: 20px 0 48px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-copy h1 {
+  font-size: clamp(2.1rem, 4.4vw, 3.45rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  max-width: 15ch;
+  margin-bottom: 18px;
+}
+
+.hero-lead {
+  max-width: 56ch;
+  line-height: 1.62;
+  margin-bottom: 4px;
+}
+
+.hero-actions {
+  margin-top: 24px;
+}
+
+.hero-points {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.hero-points li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.hero-points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.58em;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.hero-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.hero-stage-floor {
+  width: 100%;
+  max-width: 380px;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 50% 62%, rgba(207, 167, 110, 0.16), rgba(22, 20, 18, 0.92) 66%);
+  border: 1px solid var(--border);
+}
+
+.hero-visual-art {
+  width: 100%;
+  height: auto;
+  max-width: 310px;
+  display: block;
+  object-fit: contain;
+  animation: heroSettle 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-live-pill {
+  margin: 0;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.section-band {
+  padding: 52px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-band:last-child {
+  border-bottom: none;
+  padding-bottom: 16px;
+}
+
+.section-head {
+  margin-bottom: 28px;
+  max-width: 64ch;
+}
+
+.section-head h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.section-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 24px;
+}
+
+.section-head-row h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+  letter-spacing: -0.02em;
+}
+
+.directory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.steps-rail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+}
+
+.step-col {
+  padding-top: 20px;
+  border-top: 1px solid var(--control-border);
+}
+
+.step-visual {
+  width: 104px;
+  height: 104px;
+  display: block;
+  object-fit: contain;
+  margin-bottom: 14px;
+}
+
+.step-col h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.step-col p {
+  font-size: 0.95rem;
+  max-width: 34ch;
+}
+
+.dual-world-band {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.world-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.world-panel-partner {
+  background: #151c23;
+  border-color: #2a3644;
+}
+
+.world-mark {
+  width: 56px;
+  height: 56px;
+  display: block;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.world-panel h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.world-panel p {
+  font-size: 0.96rem;
+  max-width: 48ch;
+  margin-bottom: 8px;
+}
+
+.world-panel .action-row {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.faq-section {
+  max-width: 78ch;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.faq-item:first-child {
+  border-top: 1px solid var(--border);
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 0;
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  color: var(--accent-light);
+  flex-shrink: 0;
+}
+
+.faq-item[open] summary::after {
+  content: "−";
+}
+
+.faq-item p {
+  padding: 0 0 18px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  max-width: 64ch;
+}
+
+@media (max-width: 900px) {
+  .hero-atelier {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 8px 0 36px;
+  }
+
+  .hero-copy h1 {
+    max-width: none;
+  }
+
+  .hero-stage-floor {
+    max-width: 280px;
+  }
+
+  .steps-rail,
+  .dual-world-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps-rail {
+    gap: 20px;
+  }
+
+  .section-band {
+    padding: 36px 0;
+  }
+
+  .world-panel {
+    padding: 22px;
+  }
+}
+
+/* Sprint 4B: Preview-first account bar, accessible modal dialog, Tiket Saya & APK bridge */
 .account-bar {
   display: flex;
   flex-wrap: wrap;

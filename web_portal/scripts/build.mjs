@@ -129,6 +129,25 @@ function main() {
     fs.copyFileSync(src, path.join(brandDestDir, file));
   }
 
+  // Copy sculpted 3D brand visuals into dist/assets/visuals/
+  const visualsDestDir = path.join(distDir, "assets", "visuals");
+  ensureDir(visualsDestDir);
+  const visualFiles = [
+    ["brand", "logo_3d_customer.webp"],
+    ["brand", "logo_3d_partner.webp"],
+    ["onboarding", "onboarding_3d_customer_1.webp"],
+    ["onboarding", "onboarding_3d_customer_2.webp"],
+    ["onboarding", "onboarding_3d_customer_3.webp"],
+    ["onboarding", "onboarding_3d_partner_1.webp"],
+  ];
+  for (const [folder, file] of visualFiles) {
+    const src = path.join(repoRoot, "assets", folder, file);
+    if (!fs.existsSync(src)) {
+      throw new Error(`Missing visual asset: ${src}`);
+    }
+    fs.copyFileSync(src, path.join(visualsDestDir, file));
+  }
+
   // Copy self-hosted fonts so the portal makes zero external font CDN calls.
   const fontsSrcDir = path.join(repoRoot, "assets", "fonts");
   const fontsDestDir = path.join(distDir, "assets", "fonts");

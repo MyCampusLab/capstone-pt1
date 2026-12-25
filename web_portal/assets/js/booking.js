@@ -1,4 +1,3 @@
-import { initTextScaleToggle } from "./a11y.js";
 import {
   clearSession,
   createOnlineBooking,
@@ -1306,7 +1305,6 @@ submitBtn?.addEventListener("click", async () => {
 refreshQueueBtn?.addEventListener("click", () => loadSnapshot(state.selectedDate));
 
 async function init() {
-  initTextScaleToggle();
   if (isConfigured() && getSession()?.accessToken) {
     await refreshAuthSession();
   }
