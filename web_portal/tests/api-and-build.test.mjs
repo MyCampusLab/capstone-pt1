@@ -239,7 +239,7 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     const svgs = fs.readdirSync(path.join(distDir, "assets/brand")).filter((f) => f.endsWith(".svg"));
     assert.equal(svgs.length, 2);
     const visuals = fs.readdirSync(path.join(distDir, "assets/visuals")).filter((f) => f.endsWith(".webp"));
-    assert.equal(visuals.length, 6);
+    assert.equal(visuals.length, 7);
   });
 
   it("includes Play Store Account Deletion and UU PDP required static disclosures", () => {
@@ -260,12 +260,20 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     assert.doesNotMatch(syaratHtml, /Febrian Barbershop/);
 
     const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
-    assert.match(indexHtml, /Potong rambut tanpa menebak lama antre/);
-    assert.match(indexHtml, /Cara antre pakai Geges/);
+    assert.match(indexHtml, /Antre cukur/);
+    assert.match(indexHtml, /id="hero-live-desk"/);
+    assert.match(indexHtml, /id="cara-kerja"/);
     assert.match(indexHtml, /id="barbershop-aktif"/);
-    assert.match(indexHtml, /SmartBarber Partner untuk Toko/);
+    assert.match(indexHtml, /id="ekosistem"/);
+    assert.match(indexHtml, /SmartBarber Partner/);
     assert.match(indexHtml, /<details class="faq-item">/);
     assert.doesNotMatch(indexHtml, /text-size-toggle/);
+    const headerMatch = indexHtml.match(/<header[\s\S]*?<\/header>/i);
+    assert.ok(headerMatch, "Missing <header> in index.html");
+    assert.doesNotMatch(headerMatch[0], /\/hapus-akun\//);
+    const footerMatch = indexHtml.match(/<footer[\s\S]*?<\/footer>/i);
+    assert.ok(footerMatch, "Missing <footer> in index.html");
+    assert.match(footerMatch[0], /href="\/hapus-akun\/"/);
 
     const antreanHtml = fs.readFileSync(path.join(distDir, "antrean/index.html"), "utf8");
     assert.match(antreanHtml, /pay-cash-radio/);

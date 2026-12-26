@@ -139,6 +139,7 @@ function main() {
     ["onboarding", "onboarding_3d_customer_2.webp"],
     ["onboarding", "onboarding_3d_customer_3.webp"],
     ["onboarding", "onboarding_3d_partner_1.webp"],
+    ["onboarding", "onboarding_3d_partner_2.webp"],
   ];
   for (const [folder, file] of visualFiles) {
     const src = path.join(repoRoot, "assets", folder, file);
