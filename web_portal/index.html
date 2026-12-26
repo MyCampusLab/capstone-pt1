@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Geges SmartBarber — Antre Barbershop Langsung dari HP</title>
+    <title>Geges SmartBarber | Antre Barbershop Langsung dari HP</title>
     <meta
       name="description"
-      content="Cek kursi kosong barbershop langsung dari browser HP, pilih kapster, dan datang pas giliranmu tanpa perlu install aplikasi."
+      content="Cek kursi kosong barbershop Tegal langsung dari browser HP, pilih kapster, dan datang pas giliranmu tanpa install aplikasi."
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script src="/public-config.js" defer></script>
@@ -15,365 +15,285 @@
   <body class="page-landing">
     <a class="skip-link" href="#main-content">Lewati ke isi utama</a>
 
-    <header class="site-header site-header-pill">
-      <div class="pill-nav-shell">
+    <header class="site-header">
+      <div class="frame-inner header-bar">
         <a class="brand-link" href="/">
-          <img class="brand-logo" src="/assets/brand/logo_customer.svg" alt="" width="28" height="28" />
+          <img class="brand-logo" src="/assets/brand/logo_customer.svg" alt="" width="26" height="26" />
           <span>Geges</span>
         </a>
         <nav class="site-nav" aria-label="Navigasi utama">
           <a href="#cara-kerja" class="nav-desktop-only">Cara Kerja</a>
           <a href="#barbershop-aktif" class="nav-desktop-only">Barbershop</a>
           <a href="/mitra/">Mitra</a>
+          <a class="btn btn-primary btn-sm nav-action" href="/antrean/">Cek Antrean</a>
         </nav>
-        <a class="btn btn-primary btn-sm nav-cta" href="/antrean/">Cek Antrean</a>
       </div>
     </header>
 
-    <main class="site-main site-main-landing" id="main-content">
-      <div class="container">
-        <section class="hero-v2" aria-labelledby="hero-heading">
-          <div class="hero-v2-copy">
-            <div class="live-status-chip">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              <span id="hero-live-summary" aria-live="polite">Memuat status barbershop Tegal...</span>
-            </div>
-            <h1 id="hero-heading">Antre cukur, <span class="hero-accent">langsung dari HP.</span></h1>
-            <p class="hero-v2-lead">Lihat kursi kosong, pilih kapster, datang pas giliranmu.</p>
-            <div class="action-row hero-v2-actions">
+    <main id="main-content">
+      <section class="chapter-dark hero-perform" aria-labelledby="hero-heading">
+        <div class="frame-inner hero-perform-grid">
+          <div class="hero-perform-copy">
+            <h1 id="hero-heading" class="masked-lines">
+              <span class="line-mask"><span class="line-inner line-a">Antre cukur</span></span>
+              <span class="line-mask"><span class="line-inner line-b">langsung dari HP</span></span>
+            </h1>
+            <p class="hero-lead-plain">Cek kursi kosong barbershop Tegal, pilih kapster, datang pas giliranmu.</p>
+            <div class="hero-actions-row">
               <a class="btn btn-primary" href="#barbershop-aktif">Pilih Barbershop</a>
-              <a class="btn btn-ghost" href="/mitra/">Punya Toko?</a>
+              <a class="plain-link" href="/mitra/">Punya barbershop?</a>
             </div>
           </div>
 
-          <div class="live-desk-wrap">
-            <div class="live-desk" id="hero-live-desk" aria-label="Pratinjau antrean live barbershop">
-              <div class="desk-head">
-                <span class="desk-title">Antrean Live</span>
-                <span class="badge badge-neutral" id="desk-status-badge">Memuat...</span>
-              </div>
+          <div class="live-desk" id="hero-live-desk" data-ui aria-label="Pratinjau antrean live barbershop">
+            <div class="desk-head">
+              <span class="desk-title">Antrean Live</span>
+              <span class="badge badge-neutral" id="desk-status-badge">Memuat</span>
+            </div>
+            <p class="desk-meta" id="hero-live-summary" aria-live="polite">Memuat status barbershop Tegal...</p>
 
-              <div
-                class="segmented-rail"
-                id="desk-shop-tabs"
-                role="tablist"
-                aria-label="Pilih pratinjau barbershop"
-                data-count="3"
-                data-active="0"
-              >
-                <span class="pill-glider" aria-hidden="true"></span>
-              </div>
+            <div
+              class="segmented-rail"
+              id="desk-shop-tabs"
+              role="tablist"
+              aria-label="Pilih pratinjau barbershop"
+              data-count="3"
+              data-active="0"
+            >
+              <span class="pill-glider" aria-hidden="true"></span>
+            </div>
 
-              <div class="desk-stage" id="desk-stage" aria-live="polite">
-                <div class="desk-stats">
-                  <div class="desk-stat">
-                    <span class="desk-stat-value mono" id="desk-stat-waiting">-</span>
-                    <span class="desk-stat-label">Menunggu</span>
-                  </div>
-                  <div class="desk-stat">
-                    <span class="desk-stat-value mono" id="desk-stat-ready">-</span>
-                    <span class="desk-stat-label">Kursi siap</span>
-                  </div>
+            <div class="desk-stage" id="desk-stage" aria-live="polite">
+              <div class="desk-stats">
+                <div class="desk-stat">
+                  <span class="desk-stat-label">Menunggu</span>
+                  <span class="desk-stat-value tabular" id="desk-stat-waiting">-</span>
                 </div>
-
-                <div class="desk-chairs-grid" id="desk-chairs-grid" aria-label="Status kursi kapster">
-                  <div class="desk-chair-tile desk-chair-skeleton">
-                    <span class="desk-chair-name">Memuat kursi...</span>
-                  </div>
+                <div class="desk-stat">
+                  <span class="desk-stat-label">Kursi siap</span>
+                  <span class="desk-stat-value tabular" id="desk-stat-ready">-</span>
                 </div>
               </div>
 
-              <a class="btn btn-primary btn-block" id="desk-cta-link" href="/antrean/">Ambil Antrean</a>
-            </div>
-          </div>
-        </section>
-
-        <section class="section-v2" id="cara-kerja" aria-labelledby="steps-heading" data-reveal>
-          <div class="section-v2-head">
-            <h2 id="steps-heading">Cuma 3 langkah.</h2>
-          </div>
-
-          <div class="journey-shell">
-            <div class="journey-steps" role="tablist" aria-label="Langkah antre di Geges">
-              <button
-                type="button"
-                class="journey-step-btn"
-                id="journey-tab-0"
-                role="tab"
-                data-step="0"
-                aria-selected="true"
-                aria-controls="journey-stage"
-              >
-                <span class="journey-step-num mono">01</span>
-                <span class="journey-step-body">
-                  <span class="journey-step-title">Scan QR atau pilih toko</span>
-                  <span class="journey-step-hint">Langsung buka di browser HP.</span>
-                </span>
-                <span class="step-progress-track" aria-hidden="true">
-                  <span class="step-progress-bar"></span>
-                </span>
-              </button>
-
-              <button
-                type="button"
-                class="journey-step-btn"
-                id="journey-tab-1"
-                role="tab"
-                data-step="1"
-                aria-selected="false"
-                aria-controls="journey-stage"
-              >
-                <span class="journey-step-num mono">02</span>
-                <span class="journey-step-body">
-                  <span class="journey-step-title">Pilih cukur &amp; kapster</span>
-                  <span class="journey-step-hint">Jam duduk langsung terlihat jelas.</span>
-                </span>
-                <span class="step-progress-track" aria-hidden="true">
-                  <span class="step-progress-bar"></span>
-                </span>
-              </button>
-
-              <button
-                type="button"
-                class="journey-step-btn"
-                id="journey-tab-2"
-                role="tab"
-                data-step="2"
-                aria-selected="false"
-                aria-controls="journey-stage"
-              >
-                <span class="journey-step-num mono">03</span>
-                <span class="journey-step-body">
-                  <span class="journey-step-title">Simpan QR, langsung cukur</span>
-                  <span class="journey-step-hint">Masuk sebentar saat jadi pesan.</span>
-                </span>
-                <span class="step-progress-track" aria-hidden="true">
-                  <span class="step-progress-bar"></span>
-                </span>
-              </button>
-            </div>
-
-            <div class="journey-stage" id="journey-stage" role="tabpanel" aria-labelledby="journey-tab-0">
-              <div class="journey-visual-floor">
-                <img
-                  class="journey-art"
-                  id="journey-art"
-                  src="/assets/visuals/onboarding_3d_customer_2.webp"
-                  alt="Ilustrasi 3D tiga kursi barbershop aktif"
-                  width="260"
-                  height="260"
-                />
+              <div class="desk-chairs-grid" id="desk-chairs-grid" aria-label="Status kursi kapster">
+                <div class="desk-chair-tile desk-chair-empty">
+                  <span class="desk-chair-status-text">Memuat kursi...</span>
+                </div>
               </div>
-              <span class="journey-badge" id="journey-badge">Tanpa install aplikasi</span>
-              <p class="journey-caption" id="journey-caption">
-                Klik link bio IG atau scan QR di meja barbershop.
-              </p>
+            </div>
+
+            <a class="btn btn-primary btn-block" id="desk-cta-link" href="/antrean/">Ambil Antrean</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter-split" id="cara-kerja" aria-labelledby="stage-clause">
+        <div class="split-grid">
+          <div class="split-light" data-move="left">
+            <h2 id="stage-clause" class="split-clause">Scan QR di meja</h2>
+            <p id="stage-caption" class="split-caption">Klik link bio IG atau scan QR tanpa install aplikasi.</p>
+          </div>
+          <div class="split-dark" data-move="up">
+            <img
+              class="stage-art"
+              id="stage-art"
+              src="/assets/visuals/onboarding_3d_customer_2.webp"
+              alt="Ilustrasi 3D tiga kursi barbershop aktif"
+              width="240"
+              height="240"
+            />
+            <div class="stage-ui-preview" id="stage-ui-preview" data-ui aria-live="polite">
+              <span class="stage-ui-label">Tautan langsung</span>
+              <span class="stage-ui-value">geges-smartbarber.pages.dev/antrean</span>
             </div>
           </div>
-        </section>
+        </div>
 
-        <section class="section-v2" id="barbershop-aktif" aria-labelledby="directory-heading" data-reveal>
-          <div class="section-v2-head-row">
+        <div class="stage-slider-wrap">
+          <div class="frame-inner stage-slider-bar">
+            <input
+              type="range"
+              id="stage-slider"
+              min="0"
+              max="2"
+              step="1"
+              value="0"
+              aria-label="Geser tahapan antre Geges"
+            />
+            <div class="stage-stops" role="group" aria-label="Pilih tahap">
+              <button type="button" class="stage-stop-btn" data-stage-index="0" aria-pressed="true">Scan QR</button>
+              <button type="button" class="stage-stop-btn" data-stage-index="1" aria-pressed="false">Pilih Cukur</button>
+              <button type="button" class="stage-stop-btn" data-stage-index="2" aria-pressed="false">Check-In</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter-dark section-pad" id="barbershop-aktif" aria-labelledby="directory-heading">
+        <div class="frame-inner">
+          <div class="section-head-split">
             <h2 id="directory-heading">Barbershop aktif</h2>
             <div class="directory-toolbar">
-              <span class="muted" id="directory-updated" aria-live="polite"></span>
-              <button type="button" class="btn btn-secondary btn-sm" id="refresh-directory-btn">
-                Segarkan
-              </button>
+              <span class="meta-note" id="directory-updated" aria-live="polite"></span>
+              <button type="button" class="btn btn-secondary btn-sm" id="refresh-directory-btn">Segarkan</button>
             </div>
           </div>
 
           <div class="notice hidden" id="directory-notice" role="status" aria-live="polite"></div>
-          <div class="shop-bento-grid" id="directory-list" aria-label="Daftar barbershop mitra aktif"></div>
-        </section>
+          <div class="agenda-bands" id="directory-list" aria-label="Daftar barbershop mitra aktif"></div>
+        </div>
+      </section>
 
-        <section class="section-v2" id="ekosistem" aria-labelledby="ecosystem-heading" data-reveal>
-          <div class="section-v2-head ecosystem-head">
-            <h2 id="ecosystem-heading">Satu sistem, dua pengalaman.</h2>
-            <div
-              class="segmented-rail segmented-rail-2"
-              id="mode-switch"
-              role="tablist"
-              aria-label="Pilih tampilan ekosistem Geges"
-              data-count="2"
-              data-active="0"
-            >
-              <span class="pill-glider" aria-hidden="true"></span>
-              <button
-                type="button"
-                class="segmented-tab"
-                role="tab"
-                id="mode-tab-customer"
-                data-mode="customer"
-                aria-selected="true"
-                aria-controls="mode-panel-customer"
-              >
-                Untuk Pelanggan
-              </button>
-              <button
-                type="button"
-                class="segmented-tab"
-                role="tab"
-                id="mode-tab-partner"
-                data-mode="partner"
-                aria-selected="false"
-                aria-controls="mode-panel-partner"
-              >
-                Untuk Pemilik Toko
-              </button>
-            </div>
+      <section class="chapter-light section-pad" id="ekosistem" aria-labelledby="ecosystem-heading">
+        <div class="frame-inner">
+          <div class="section-head-light">
+            <h2 id="ecosystem-heading">Satu layar untuk meja kasir</h2>
           </div>
 
-          <div class="ecosystem-shell" id="ecosystem-shell" data-mode="customer">
-            <div
-              class="mode-panel is-active"
-              id="mode-panel-customer"
-              role="tabpanel"
-              aria-labelledby="mode-tab-customer"
-            >
-              <div class="mode-visual-stack">
-                <img
-                  class="mode-badge-art"
-                  src="/assets/visuals/logo_3d_customer.webp"
-                  alt="Logo 3D Geges untuk Pelanggan"
-                  width="56"
-                  height="56"
-                  loading="lazy"
-                />
-                <img
-                  class="mode-hero-art"
-                  src="/assets/visuals/onboarding_3d_customer_3.webp"
-                  alt="Tiket antrean QR Geges SmartBarber"
-                  width="220"
-                  height="220"
-                  loading="lazy"
-                />
-              </div>
-              <div class="mode-copy">
-                <h3>Geges Web &amp; Android</h3>
-                <p class="mode-lead">Antre langsung dari browser HP, atau pakai aplikasi saat sudah langganan.</p>
-                <ul class="chip-list" aria-label="Keunggulan pelanggan">
-                  <li>Tanpa biaya tambahan</li>
-                  <li>Tiket aman di browser</li>
-                  <li>QRIS &amp; bayar di toko</li>
-                </ul>
-                <div class="action-row">
-                  <a class="btn btn-primary" href="/antrean/">Buka Antrean</a>
+          <div class="state-rows">
+            <div class="state-row" data-move="row">
+              <span class="state-word">Datang</span>
+              <div class="cashier-fragment" data-ui>
+                <div class="cashier-main">
+                  <strong class="cashier-ticket tabular">S-04</strong>
+                  <span class="cashier-name">Budi Santoso</span>
+                  <span class="cashier-service">Cut Only</span>
                 </div>
+                <span class="cashier-price tabular">Rp40.000</span>
+                <span class="cashier-state">Masuk dari browser</span>
               </div>
             </div>
 
-            <div
-              class="mode-panel"
-              id="mode-panel-partner"
-              role="tabpanel"
-              aria-labelledby="mode-tab-partner"
-              hidden
-            >
-              <div class="mode-visual-stack mode-visual-stack-partner">
-                <img
-                  class="mode-badge-art"
-                  src="/assets/visuals/logo_3d_partner.webp"
-                  alt="Logo 3D SmartBarber Partner"
-                  width="56"
-                  height="56"
-                  loading="lazy"
-                />
-                <img
-                  class="mode-hero-art"
-                  src="/assets/visuals/onboarding_3d_partner_1.webp"
-                  alt="Meja kasir SmartBarber Partner"
-                  width="210"
-                  height="210"
-                  loading="lazy"
-                />
-                <img
-                  class="mode-float-art"
-                  src="/assets/visuals/onboarding_3d_partner_2.webp"
-                  alt=""
-                  width="124"
-                  height="124"
-                  loading="lazy"
-                />
-              </div>
-              <div class="mode-copy">
-                <h3>SmartBarber Partner</h3>
-                <p class="mode-lead">Aplikasi kasir HP &amp; tablet untuk mengelola walk-in dan online dalam satu layar.</p>
-                <ul class="chip-list" aria-label="Keunggulan mitra">
-                  <li>Kasir 2-ketuk</li>
-                  <li>Jeda Shalat &amp; Makan</li>
-                  <li>0% potongan QRIS</li>
-                </ul>
-                <div class="action-row">
-                  <a class="btn btn-primary" href="/mitra/">Pelajari &amp; Buat QR Meja</a>
+            <div class="state-row" data-move="row">
+              <span class="state-word">Sedang cukur</span>
+              <div class="cashier-fragment cashier-fragment-live" id="demo-cashier-row" data-ui data-settled="false">
+                <div class="cashier-main">
+                  <strong class="cashier-ticket tabular">S-03</strong>
+                  <span class="cashier-name">Raka Pratama</span>
+                  <span class="cashier-service">Cut + Wash, Kursi 1 Febrian</span>
                 </div>
+                <span class="cashier-state" id="demo-cashier-status">Belum bayar</span>
+                <button type="button" class="btn btn-primary btn-sm" id="demo-settle-btn">Selesai &amp; Bayar</button>
+              </div>
+            </div>
+
+            <div class="state-row" data-move="row">
+              <span class="state-word">Jeda kursi</span>
+              <div class="cashier-fragment" data-ui>
+                <div class="cashier-main">
+                  <strong class="cashier-ticket">Kursi 2</strong>
+                  <span class="cashier-name">Ferdi</span>
+                  <span class="cashier-service">Jeda Shalat</span>
+                </div>
+                <span class="cashier-state">Tampil otomatis ke tamu</span>
               </div>
             </div>
           </div>
-        </section>
 
-        <section class="section-v2 faq-section-v2" id="faq" aria-labelledby="faq-heading" data-reveal>
-          <div class="section-v2-head">
-            <h2 id="faq-heading">Tanya singkat</h2>
-          </div>
-          <div class="faq-list">
-            <details class="faq-item">
-              <summary>Harus install aplikasi dulu?</summary>
-              <p>Tidak perlu. Cek antrean, pilih layanan, dan simpan QR tiket langsung dari browser HP.</p>
-            </details>
-            <details class="faq-item">
-              <summary>Ada biaya tambahan dari Geges?</summary>
-              <p>Tidak ada. Harga sama seperti di toko, dan pembayaran QRIS 0% potongan untuk barbershop.</p>
-            </details>
-            <details class="faq-item">
-              <summary>Kalau datang langsung tanpa pesan online?</summary>
-              <p>Tetap dilayani. Kasir memasukkan namamu ke antrean yang sama lewat SmartBarber Partner agar giliran tetap adil.</p>
-            </details>
-          </div>
-        </section>
-
-        <section class="closing-cta" aria-labelledby="closing-cta-heading" data-reveal>
-          <h2 id="closing-cta-heading">Siap cukur tanpa menunggu lama?</h2>
-          <div class="action-row closing-cta-actions">
-            <a class="btn btn-primary" href="/antrean/">Ambil Antrean</a>
-            <a class="btn btn-secondary" href="/mitra/">Gabung Jadi Mitra</a>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <footer class="site-footer site-footer-editorial">
-      <div class="container">
-        <div class="footer-grid">
-          <div class="footer-brand-col">
-            <a class="brand-link" href="/">
-              <img class="brand-logo" src="/assets/brand/logo_customer.svg" alt="" width="28" height="28" />
-              <span>Geges SmartBarber</span>
-            </a>
-            <p class="footer-tagline">Antrean barbershop modern, dari Tegal untuk Indonesia.</p>
-          </div>
-
-          <div class="footer-nav-col">
-            <h3>Menu</h3>
-            <nav class="footer-col-links" aria-label="Menu portal">
-              <a href="/">Beranda</a>
-              <a href="/antrean/">Antrean</a>
-              <a href="/mitra/">Mitra</a>
-            </nav>
-          </div>
-
-          <div class="footer-nav-col">
-            <h3>Legal &amp; Bantuan</h3>
-            <nav class="footer-col-links" aria-label="Tautan hukum dan bantuan">
-              <a href="/privasi/">Kebijakan Privasi</a>
-              <a href="/syarat/">Syarat Layanan</a>
-              <a href="/hapus-akun/">Hapus Akun</a>
-              <a class="hidden" id="footer-wa-link" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            </nav>
+          <div class="partner-strip">
+            <div class="partner-strip-media">
+              <img
+                class="partner-strip-art"
+                src="/assets/visuals/onboarding_3d_partner_1.webp"
+                alt="Ilustrasi 3D meja kasir SmartBarber Partner"
+                width="210"
+                height="210"
+              />
+              <img
+                class="partner-strip-art-sm"
+                src="/assets/visuals/onboarding_3d_partner_2.webp"
+                alt="Ilustrasi 3D verifikasi QRIS 0% potongan"
+                width="180"
+                height="180"
+              />
+            </div>
+            <div class="partner-strip-copy">
+              <h3>SmartBarber Partner</h3>
+              <p>Aplikasi kasir HP dan tablet untuk antrean walk-in dan online tanpa potongan QRIS.</p>
+              <a class="btn btn-dark" href="/mitra/">Pelajari &amp; Buat QR Meja</a>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="footer-wordmark" aria-hidden="true">GEGES</div>
+      <section class="chapter-dark section-pad" id="faq" aria-labelledby="faq-heading">
+        <div class="frame-inner faq-index-grid">
+          <div class="faq-index-col">
+            <h2 id="faq-heading" class="faq-index-heading">Tanya singkat</h2>
+            <div class="faq-q-list" role="group" aria-label="Daftar pertanyaan">
+              <div class="faq-q-item">
+                <button type="button" class="faq-q-btn" data-faq="0" aria-pressed="true">
+                  Harus install aplikasi dulu?
+                </button>
+                <p class="faq-mobile-answer" data-faq-inline="0">
+                  Tidak perlu. Cek antrean, pilih layanan, dan simpan QR tiket langsung dari browser HP.
+                </p>
+              </div>
+              <div class="faq-q-item">
+                <button type="button" class="faq-q-btn" data-faq="1" aria-pressed="false">
+                  Ada biaya tambahan dari Geges?
+                </button>
+                <p class="faq-mobile-answer" data-faq-inline="1" hidden>
+                  Tidak ada. Harga sama seperti di toko, dan pembayaran QRIS 0% potongan untuk barbershop.
+                </p>
+              </div>
+              <div class="faq-q-item">
+                <button type="button" class="faq-q-btn" data-faq="2" aria-pressed="false">
+                  Kalau datang langsung tanpa pesan online?
+                </button>
+                <p class="faq-mobile-answer" data-faq-inline="2" hidden>
+                  Tetap dilayani. Kasir memasukkan namamu ke antrean yang sama lewat SmartBarber Partner agar giliran tetap adil.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-answer-pane" aria-live="polite">
+            <p class="faq-big-answer" id="faq-active-answer">
+              Tidak perlu. Cek antrean, pilih layanan, dan simpan QR tiket langsung dari browser HP.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter-brass section-pad-lg" id="mulai" aria-labelledby="closing-cta-heading">
+        <div class="frame-inner closing-split">
+          <div class="closing-copy" data-move="left">
+            <h2 id="closing-cta-heading" class="closing-display">Cukur tanpa menunggu</h2>
+            <p class="closing-sub">Pilih barbershop favoritmu dan langsung lihat kursi kosong sekarang.</p>
+          </div>
+
+          <div class="quick-launch-box" data-ui data-move="up">
+            <h3>Buka antrean sekarang</h3>
+            <form id="quick-launch-form">
+              <div class="field">
+                <label for="quick-shop-select">Pilih barbershop</label>
+                <select id="quick-shop-select">
+                  <option value="">Memuat daftar toko...</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" id="quick-launch-btn">
+                Lihat Kursi &amp; Antrean
+              </button>
+            </form>
+            <a class="plain-link-light" href="/mitra/">Pemilik barbershop? Buka SmartBarber Partner</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer site-footer-quiet">
+      <div class="frame-inner footer-quiet-grid">
+        <span class="footer-note">Geges SmartBarber, Tegal</span>
+        <nav class="footer-inline-links" aria-label="Tautan portal dan hukum">
+          <a href="/antrean/">Antrean</a>
+          <a href="/mitra/">Mitra</a>
+          <a href="/privasi/">Privasi</a>
+          <a href="/syarat/">Syarat</a>
+          <a href="/hapus-akun/">Hapus Akun</a>
+          <a class="hidden" id="footer-wa-link" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </nav>
+        <span class="footer-note footer-year">2026</span>
       </div>
     </footer>
   </body>

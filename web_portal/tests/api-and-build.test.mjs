@@ -262,11 +262,15 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     const indexHtml = fs.readFileSync(path.join(distDir, "index.html"), "utf8");
     assert.match(indexHtml, /Antre cukur/);
     assert.match(indexHtml, /id="hero-live-desk"/);
+    assert.match(indexHtml, /data-ui/);
     assert.match(indexHtml, /id="cara-kerja"/);
+    assert.match(indexHtml, /id="stage-slider"/);
     assert.match(indexHtml, /id="barbershop-aktif"/);
     assert.match(indexHtml, /id="ekosistem"/);
+    assert.match(indexHtml, /id="demo-settle-btn"/);
+    assert.match(indexHtml, /id="faq"/);
+    assert.match(indexHtml, /id="quick-launch-form"/);
     assert.match(indexHtml, /SmartBarber Partner/);
-    assert.match(indexHtml, /<details class="faq-item">/);
     assert.doesNotMatch(indexHtml, /text-size-toggle/);
     const headerMatch = indexHtml.match(/<header[\s\S]*?<\/header>/i);
     assert.ok(headerMatch, "Missing <header> in index.html");
@@ -282,9 +286,23 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     assert.match(antreanHtml, /id="my-tickets-section"/);
     assert.doesNotMatch(antreanHtml, /text-size-toggle/);
     assert.match(antreanHtml, /class="skip-link"/);
+    const antreanHeader = antreanHtml.match(/<header[\s\S]*?<\/header>/i);
+    assert.ok(antreanHeader, "Missing <header> in antrean/index.html");
+    assert.doesNotMatch(antreanHeader[0], /\/hapus-akun\//);
+    const antreanFooter = antreanHtml.match(/<footer[\s\S]*?<\/footer>/i);
+    assert.ok(antreanFooter, "Missing <footer> in antrean/index.html");
+    assert.match(antreanFooter[0], /href="\/hapus-akun\/"/);
 
     const mitraHtml = fs.readFileSync(path.join(distDir, "mitra/index.html"), "utf8");
+    assert.match(mitraHtml, /id="alat-mitra"/);
+    assert.match(mitraHtml, /onboarding_3d_partner_1\.webp/);
     assert.doesNotMatch(mitraHtml, /text-size-toggle/);
+    const mitraHeader = mitraHtml.match(/<header[\s\S]*?<\/header>/i);
+    assert.ok(mitraHeader, "Missing <header> in mitra/index.html");
+    assert.doesNotMatch(mitraHeader[0], /\/hapus-akun\//);
+    const mitraFooter = mitraHtml.match(/<footer[\s\S]*?<\/footer>/i);
+    assert.ok(mitraFooter, "Missing <footer> in mitra/index.html");
+    assert.match(mitraFooter[0], /href="\/hapus-akun\/"/);
   });
 
   it("contains zero inline scripts, zero inline styles, and zero hardcoded JWTs", () => {

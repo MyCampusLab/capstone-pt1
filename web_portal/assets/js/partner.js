@@ -23,19 +23,24 @@ const copyUrlBtn = document.getElementById("qr-copy-url-btn");
 const downloadQrBtn = document.getElementById("qr-download-btn");
 const partnerApkLink = document.getElementById("partner-apk-link");
 const partnerWaLink = document.getElementById("partner-wa-link");
+const waFooter = document.getElementById("footer-wa-link");
 
 const cfg = getConfig();
 if (partnerApkLink && cfg.partnerApkUrl) {
   partnerApkLink.setAttribute("href", cfg.partnerApkUrl);
   partnerApkLink.classList.remove("hidden");
 }
-if (partnerWaLink) {
-  const href = buildWhatsAppUrl(
-    "Halo Geges SmartBarber, saya pemilik barbershop dan ingin menjadwalkan demo sistem antrean.",
-  );
-  if (href) {
-    partnerWaLink.setAttribute("href", href);
+const waDemoHref = buildWhatsAppUrl(
+  "Halo Geges SmartBarber, saya pemilik barbershop dan ingin menjadwalkan demo sistem antrean.",
+);
+if (waDemoHref) {
+  if (partnerWaLink) {
+    partnerWaLink.setAttribute("href", waDemoHref);
     partnerWaLink.classList.remove("hidden");
+  }
+  if (waFooter) {
+    waFooter.setAttribute("href", waDemoHref);
+    waFooter.classList.remove("hidden");
   }
 }
 

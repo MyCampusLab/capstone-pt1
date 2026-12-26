@@ -12,7 +12,7 @@ import {
   signUp,
   uploadPaymentProof,
 } from "./api.js";
-import { getConfig, isConfigured } from "./config.js";
+import { buildWhatsAppUrl, getConfig, isConfigured } from "./config.js";
 import { clear, el, safeHttpsLink, setNotice } from "./dom.js";
 import {
   buildNext14JakartaDates,
@@ -106,6 +106,7 @@ const authDialogClose = document.getElementById("auth-dialog-close");
 const authDialogTitle = document.getElementById("auth-dialog-title");
 const authDialogDesc = document.getElementById("auth-dialog-desc");
 const logoutBtn = document.getElementById("auth-logout-btn");
+const authTabBar = document.getElementById("auth-tab-bar");
 const tabLoginBtn = document.getElementById("tab-login-btn");
 const tabSignupBtn = document.getElementById("tab-signup-btn");
 const signupNameWrap = document.getElementById("signup-name-wrap");
@@ -116,6 +117,28 @@ const authPasswordInput = document.getElementById("auth-password");
 const authTogglePwBtn = document.getElementById("auth-toggle-pw-btn");
 const authSubmitBtn = document.getElementById("auth-submit-btn");
 const authNotice = document.getElementById("auth-notice");
+const waFooter = document.getElementById("footer-wa-link");
+
+if (waFooter) {
+  const href = buildWhatsAppUrl("Halo Geges SmartBarber, saya ingin bertanya tentang antrean.");
+  if (href) {
+    waFooter.setAttribute("href", href);
+    waFooter.classList.remove("hidden");
+  }
+}
+
+function shortAddress(rawAddress) {
+  const clean = String(rawAddress || "Tegal").trim();
+  const segments = clean.split(",").map((s) => s.trim()).filter(Boolean);
+  const street = segments.find((s) => /^jl\.?\s/i.test(s));
+  return street || segments[0] || clean;
+}
+
+function formatHours(openTime, closeTime) {
+  const open = String(openTime || "09:00").slice(0, 5).replace(":", ".");
+  const close = String(closeTime || "21:00").slice(0, 5).replace(":", ".");
+  return `${open}-${close} WIB`;
+}
 
 function makeIdempotencyKey() {
   if (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function") {
@@ -193,7 +216,7 @@ function renderAuthBox() {
     loginHintUnderCta?.classList.add("hidden");
   } else {
     if (accountBarCopy) {
-      accountBarCopy.textContent = "Lihat antrean bebas tanpa login. Masuk hanya saat mau pesan.";
+      accountBarCopy.textContent = "Bebas cek antrean · Masuk saat pesan";
     }
     openAuthBtn?.classList.remove("hidden");
     myTicketsBtn?.classList.add("hidden");
@@ -211,8 +234,8 @@ function openAuthModal({ forBooking = false } = {}) {
   }
   if (authDialogDesc) {
     authDialogDesc.textContent = forBooking
-      ? "Pilihan layanan dan jam kamu sudah tersimpan. Masuk atau daftar sebentar agar tiket & QR langsung terbit."
-      : "Masuk agar kamu bisa membuka ulang QR tiket dan riwayat booking.";
+      ? "Pilihanmu tersimpan. Masuk sebentar agar QR tiket langsung terbit."
+      : "Masuk agar QR tiket dan riwayat booking selalu tersimpan.";
   }
   if (authDialog && typeof authDialog.showModal === "function") {
     if (!authDialog.open) authDialog.showModal();
@@ -229,6 +252,7 @@ function closeAuthModal({ clearPending = true } = {}) {
 
 function setAuthMode(mode) {
   state.authMode = mode;
+  if (authTabBar) authTabBar.dataset.active = mode === "signup" ? "1" : "0";
   tabLoginBtn.setAttribute("aria-selected", mode === "login" ? "true" : "false");
   tabSignupBtn.setAttribute("aria-selected", mode === "signup" ? "true" : "false");
   signupNameWrap.classList.toggle("hidden", mode !== "signup");
@@ -706,8 +730,8 @@ function renderShopHeader() {
   const tenant = snap.tenant;
   syncPaymentMethodUi();
   shopTitleEl.textContent = tenant.name;
-  document.title = `${tenant.name} — Antrean & Booking | Geges SmartBarber`;
-  shopMetaEl.textContent = `${tenant.address || "Tegal"} | Buka ${tenant.open_time}–${tenant.close_time} WIB`;
+  document.title = `${tenant.name} | Antrean & Booking | Geges SmartBarber`;
+  shopMetaEl.textContent = `${shortAddress(tenant.address)}, buka ${formatHours(tenant.open_time, tenant.close_time)}`;
 
   const open = tenant.is_open === true;
   shopStatusBadge.className = open ? "badge badge-open" : "badge badge-closed";
@@ -1077,6 +1101,7 @@ async function refreshTicketStatus() {
 
 async function loadSnapshot(dateKey = state.selectedDate) {
   if (!slug) return;
+  setNotice(pageNotice, "Memuat data barbershop...");
   try {
     const data = await fetchShopSnapshot(slug, dateKey);
     if (!data) {
@@ -1098,25 +1123,41 @@ async function loadSnapshot(dateKey = state.selectedDate) {
 async function showShopPicker() {
   pickerSection.classList.remove("hidden");
   workspaceSection.classList.add("hidden");
+  setNotice(pageNotice, "Memuat daftar barbershop...");
   try {
     const shops = await fetchDirectory();
     clear(pickerList);
+    setNotice(pageNotice, "");
     if (shops.length === 0) {
       setNotice(pageNotice, "Belum ada barbershop mitra aktif.");
       return;
     }
     for (const shop of shops) {
+      const open = shop.is_open === true;
       pickerList.appendChild(
-        el("article", { className: "ledger-row" }, [
-          el("div", { className: "ledger-row-main" }, [
-            el("h2", { className: "shop-name", text: shop.name }),
-            el("p", { className: "shop-address", text: shop.address || "Tegal" }),
+        el("article", { className: "agenda-band" }, [
+          el("div", { className: "agenda-hours tabular", text: formatHours(shop.open_time, shop.close_time) }),
+          el("div", { className: "agenda-main" }, [
+            el("h2", { className: "agenda-name" }, [
+              el("a", {
+                href: `/antrean/?toko=${encodeURIComponent(shop.slug)}`,
+                text: shop.name,
+              }),
+            ]),
+            el("p", {
+              className: "agenda-address",
+              text: `${shortAddress(shop.address)} ${open ? "sedang buka" : "sedang tutup"}`,
+            }),
           ]),
-          el("div", { className: "ledger-row-actions" }, [
+          el("div", { className: "agenda-figures tabular" }, [
+            el("span", { text: `${Number(shop.waiting_today || 0)} menunggu` }),
+            el("span", { text: `${Number(shop.active_barbers_on_duty || 0)} kapster siap` }),
+          ]),
+          el("div", { className: "agenda-action" }, [
             el("a", {
-              className: "btn btn-primary",
+              className: open ? "btn btn-primary btn-sm" : "btn btn-secondary btn-sm",
               href: `/antrean/?toko=${encodeURIComponent(shop.slug)}`,
-              text: "Buka antrean",
+              text: open ? "Cek Antrean" : "Lihat Layanan",
             }),
           ]),
         ]),

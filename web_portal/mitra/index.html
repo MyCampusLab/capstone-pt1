@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kemitraan Barbershop — SmartBarber Partner</title>
+    <title>Kemitraan Barbershop | SmartBarber Partner</title>
     <meta
       name="description"
       content="Simulasi nilai toko, skema paket per kapster aktif, dan generator QR meja siap cetak untuk mitra Geges SmartBarber."
@@ -13,147 +13,178 @@
     <script src="/assets/vendor/qrcode.js" defer></script>
     <script type="module" src="/assets/js/partner.js"></script>
   </head>
-  <body class="theme-partner">
+  <body class="theme-partner page-mitra">
     <a class="skip-link" href="#main-content">Lewati ke isi utama</a>
+
     <header class="site-header">
-      <div class="container header-inner">
+      <div class="frame-inner header-bar">
         <a class="brand-link" href="/">
-          <img class="brand-logo" src="/assets/brand/logo_partner.svg" alt="" width="30" height="30" />
-          <span>SmartBarber Partner</span>
+          <img class="brand-logo" src="/assets/brand/logo_partner.svg" alt="" width="26" height="26" />
+          <span><span class="nav-desktop-only">SmartBarber </span>Partner</span>
         </a>
         <nav class="site-nav" aria-label="Navigasi utama">
-          <a href="/">Barbershop</a>
+          <a href="/">Beranda</a>
           <a href="/antrean/">Antrean</a>
           <a href="/mitra/" aria-current="page">Mitra</a>
         </nav>
       </div>
     </header>
 
-    <main class="site-main" id="main-content">
-      <div class="container">
-        <section class="page-intro">
-          <h1>Rapikan antrean toko tanpa potongan transaksi QRIS</h1>
-          <p class="lead">
-            Pelanggan bisa cek antrean dari browser lewat QR meja atau bio Instagram, sementara kasir dan pemilik mengatur giliran, verifikasi bayar, serta rekap komisi kapster dari aplikasi SmartBarber Partner.
-          </p>
-          <div class="action-row">
-            <a class="btn btn-primary hidden" id="partner-wa-link" target="_blank" rel="noopener noreferrer">
-              Jadwalkan demo WhatsApp
-            </a>
-            <a class="btn btn-secondary hidden" id="partner-apk-link" target="_blank" rel="noopener noreferrer">
-              Unduh APK Partner
-            </a>
-          </div>
-        </section>
-
-        <section class="two-col" aria-label="Alat bantu pemilik barbershop">
-          <div class="panel">
-            <h2>Simulasi nilai toko</h2>
-            <p class="muted">
-              Hitung perkiraan omzet yang terselamatkan bila sebagian tamu jam ramai tidak lagi pulang karena kursi penuh.
+    <main id="main-content">
+      <section class="partner-hero" aria-labelledby="partner-hero-heading">
+        <div class="frame-inner partner-hero-grid">
+          <div class="partner-hero-copy">
+            <h1 id="partner-hero-heading">Antrean rapi tanpa potongan QRIS</h1>
+            <p class="hero-lead-plain">
+              Kelola tamu datang langsung, booking browser, dan komisi kapster dalam satu layar.
             </p>
-            <div class="section-block">
-              <div class="field">
-                <label for="sim-chairs">Jumlah kapster aktif: <span class="mono" id="sim-chairs-val">3 kapster</span></label>
-                <input type="range" id="sim-chairs" min="1" max="8" step="1" value="3" />
-              </div>
-              <div class="field">
-                <label for="sim-price">Rata-rata tarif potong (Rupiah)</label>
-                <input type="number" id="sim-price" min="15000" max="200000" step="5000" value="40000" />
-              </div>
-              <div class="field">
-                <label for="sim-saved-weekly">Tamu terselamatkan per minggu: <span class="mono" id="sim-saved-val">5 tamu / minggu</span></label>
-                <input type="range" id="sim-saved-weekly" min="1" max="30" step="1" value="5" />
-              </div>
+            <div class="hero-actions-row">
+              <a class="btn btn-primary" href="#alat-mitra">Buat QR Meja</a>
+              <a class="btn btn-secondary hidden" id="partner-wa-link" target="_blank" rel="noopener noreferrer">
+                Jadwalkan Demo WA
+              </a>
+              <a class="plain-link hidden" id="partner-apk-link" target="_blank" rel="noopener noreferrer">
+                Unduh APK Partner
+              </a>
             </div>
-            <div class="result-grid">
-              <div class="result-box">
-                <div class="result-box-value" id="sim-out-gross">Rp0</div>
-                <div class="result-box-label">Estimasi omzet kotor terselamatkan / bln</div>
-              </div>
-              <div class="result-box">
-                <div class="result-box-value" id="sim-out-sub">Rp0</div>
-                <div class="result-box-label">Simulasi biaya langganan / bln</div>
-              </div>
-              <div class="result-box">
-                <div class="result-box-value" id="sim-out-tier">-</div>
-                <div class="result-box-label">Kategori paket ilustrasi</div>
-              </div>
-              <div class="result-box">
-                <div class="result-box-value" id="sim-out-ratio">-</div>
-                <div class="result-box-label">Rasio nilai terhadap biaya</div>
-              </div>
-            </div>
-            <p class="field-hint">
-              Angka ini bersifat ilustrasi uji pasar pilot (skema per kapster aktif masih dalam tahap validasi harga bersama mitra Tegal). Paket aktif di sistem saat ini masih mengikuti kebijakan masa uji coba.
-            </p>
           </div>
 
-          <div class="panel">
-            <h2>Generator QR meja &amp; bio IG</h2>
-            <p class="muted">
-              Pilih barbershop aktif untuk membuat tautan langsung ke papan antrean browser dan unduh PNG siap cetak.
-            </p>
-            <div class="field">
-              <label for="qr-shop-select">Pilih barbershop mitra</label>
-              <select id="qr-shop-select">
-                <option value="">Memuat daftar mitra...</option>
-              </select>
-            </div>
-            <div class="notice hidden" id="qr-gen-notice" role="status" aria-live="polite"></div>
-            <div class="qr-paper" id="qr-preview-box"></div>
-            <code class="url-preview" id="qr-url-preview">-</code>
-            <div class="action-row">
-              <button type="button" class="btn btn-primary btn-sm" id="qr-download-btn" disabled>
-                Unduh QR (PNG 960px)
-              </button>
-              <button type="button" class="btn btn-secondary btn-sm" id="qr-copy-url-btn" disabled>
-                Salin tautan
-              </button>
-            </div>
+          <div class="partner-hero-stage" aria-hidden="true">
+            <img
+              class="partner-hero-main-art"
+              src="/assets/visuals/onboarding_3d_partner_1.webp"
+              alt=""
+              width="240"
+              height="240"
+            />
+            <img
+              class="partner-hero-float-art"
+              src="/assets/visuals/onboarding_3d_partner_2.webp"
+              alt=""
+              width="120"
+              height="120"
+            />
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section class="section-block prose">
-          <h2>Skema paket hipotesis (uji pasar)</h2>
-          <div class="data-table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Paket</th>
-                  <th>Cocok untuk</th>
-                  <th>Biaya ilustrasi</th>
-                  <th>Fitur utama</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Starter</strong></td>
-                  <td>Solo barber (1 kapster aktif)</td>
-                  <td class="mono">Rp0 / bln</td>
-                  <td>Booking online, QRIS dinamis 0% MDR, antrean dasar, tautan bio IG.</td>
-                </tr>
-                <tr>
-                  <td><strong>Pro</strong></td>
-                  <td>Barbershop 2–6 kapster</td>
-                  <td class="mono">Rp25.000 / kapster / bln</td>
-                  <td>Smart Dispatch, estimasi Fuzzy Sugeno, tarif override per kapster, laporan kas &amp; rekap komisi kapster.</td>
-                </tr>
-              </tbody>
-            </table>
+      <section class="section-pad" id="alat-mitra" aria-labelledby="tools-heading">
+        <div class="frame-inner">
+          <div class="section-head-single">
+            <h2 id="tools-heading">Alat bantu pemilik toko</h2>
           </div>
-        </section>
-      </div>
+
+          <div class="two-col">
+            <div class="partner-panel">
+              <h3>Simulasi nilai toko</h3>
+              <p class="panel-hint">Perkiraan omzet yang terselamatkan saat kursi jam ramai penuh.</p>
+              <div class="section-block">
+                <div class="field">
+                  <label for="sim-chairs">Jumlah kapster aktif: <span class="tabular" id="sim-chairs-val">3 kapster</span></label>
+                  <input type="range" id="sim-chairs" min="1" max="8" step="1" value="3" />
+                </div>
+                <div class="field">
+                  <label for="sim-price">Rata-rata tarif potong (Rupiah)</label>
+                  <input type="number" id="sim-price" min="15000" max="200000" step="5000" value="40000" />
+                </div>
+                <div class="field">
+                  <label for="sim-saved-weekly">Tamu terselamatkan: <span class="tabular" id="sim-saved-val">5 tamu / minggu</span></label>
+                  <input type="range" id="sim-saved-weekly" min="1" max="30" step="1" value="5" />
+                </div>
+              </div>
+              <div class="result-grid">
+                <div class="result-box">
+                  <div class="result-box-label">Omzet terselamatkan / bln</div>
+                  <div class="result-box-value tabular" id="sim-out-gross">Rp0</div>
+                </div>
+                <div class="result-box">
+                  <div class="result-box-label">Simulasi langganan / bln</div>
+                  <div class="result-box-value tabular" id="sim-out-sub">Rp0</div>
+                </div>
+                <div class="result-box">
+                  <div class="result-box-label">Kategori paket</div>
+                  <div class="result-box-value" id="sim-out-tier">-</div>
+                </div>
+                <div class="result-box">
+                  <div class="result-box-label">Rasio nilai / biaya</div>
+                  <div class="result-box-value tabular" id="sim-out-ratio">-</div>
+                </div>
+              </div>
+              <p class="field-hint">
+                Ilustrasi uji pasar pilot. Harga per kapster masih divalidasi bersama mitra Tegal.
+              </p>
+            </div>
+
+            <div class="partner-panel">
+              <h3>Generator QR meja &amp; bio IG</h3>
+              <p class="panel-hint">Pilih toko aktif untuk membuat QR siap cetak.</p>
+              <div class="field">
+                <label for="qr-shop-select">Pilih barbershop mitra</label>
+                <select id="qr-shop-select">
+                  <option value="">Memuat daftar mitra...</option>
+                </select>
+              </div>
+              <div class="notice hidden" id="qr-gen-notice" role="status" aria-live="polite"></div>
+              <div class="qr-paper" id="qr-preview-box"></div>
+              <code class="url-preview" id="qr-url-preview">-</code>
+              <div class="action-row">
+                <button type="button" class="btn btn-primary btn-sm" id="qr-download-btn" disabled>
+                  Unduh QR (PNG 960px)
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="qr-copy-url-btn" disabled>
+                  Salin tautan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="chapter-light section-pad" aria-labelledby="pricing-heading">
+        <div class="frame-inner">
+          <div class="section-head-light">
+            <h2 id="pricing-heading">Skema paket uji pasar</h2>
+            <p class="split-caption">Masih tahap validasi harga bersama mitra Tegal.</p>
+          </div>
+          <div class="plan-grid">
+            <article class="plan-block">
+              <h3>Starter</h3>
+              <div class="plan-price tabular">Rp0 <span class="plan-price-unit">/ bln</span></div>
+              <p class="plan-sub">Solo barber, 1 kapster aktif.</p>
+              <ul class="plan-points">
+                <li>Booking browser dan link bio IG</li>
+                <li>QRIS dinamis 0% MDR</li>
+                <li>Papan antrean dasar</li>
+              </ul>
+            </article>
+
+            <article class="plan-block plan-block-pro">
+              <h3>Pro</h3>
+              <div class="plan-price tabular">Rp25.000 <span class="plan-price-unit">/ kapster / bln</span></div>
+              <p class="plan-sub">Barbershop 2 sampai 6 kapster.</p>
+              <ul class="plan-points">
+                <li>Smart Dispatch dan estimasi Fuzzy</li>
+                <li>Tarif khusus per kapster</li>
+                <li>Laporan kas dan komisi harian</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <span>SmartBarber Partner</span>
-        <nav class="footer-links" aria-label="Tautan hukum dan bantuan">
-          <a href="/privasi/">Kebijakan Privasi</a>
-          <a href="/syarat/">Syarat Layanan</a>
+    <footer class="site-footer site-footer-quiet">
+      <div class="frame-inner footer-quiet-grid">
+        <span class="footer-note">SmartBarber Partner, Tegal</span>
+        <nav class="footer-inline-links" aria-label="Tautan portal dan hukum">
+          <a href="/">Beranda</a>
+          <a href="/antrean/">Antrean</a>
+          <a href="/privasi/">Privasi</a>
+          <a href="/syarat/">Syarat</a>
           <a href="/hapus-akun/">Hapus Akun</a>
+          <a class="hidden" id="footer-wa-link" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </nav>
+        <span class="footer-note footer-year">2026</span>
       </div>
     </footer>
   </body>
