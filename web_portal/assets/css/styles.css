@@ -2306,6 +2306,10 @@ dialog.auth-dialog::backdrop {
     display: block;
   }
 
+  .faq-mobile-answer[hidden] {
+    display: none;
+  }
+
   .footer-quiet-grid {
     grid-template-columns: minmax(0, 1fr);
     text-align: left;
