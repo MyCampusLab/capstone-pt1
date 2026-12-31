@@ -1,6 +1,10 @@
 import {
+  buildGoogleOAuthUrl,
   clearSession,
+  completeOAuthCallbackFromUrl,
   createOnlineBooking,
+  createPkceChallenge,
+  fetchAuthProviders,
   fetchDirectory,
   fetchMyBookings,
   fetchPaymentAndReservation,
@@ -8,6 +12,7 @@ import {
   fetchTenantBankInfo,
   getSession,
   refreshAuthSession,
+  saveOAuthPkceState,
   signIn,
   signUp,
   uploadPaymentProof,
@@ -40,6 +45,8 @@ const state = {
   selectedBarberId: null,
   selectedSlotLabel: "",
   paymentMethod: "qris",
+  paymentMethodUserTouched: false,
+  authProviders: { loaded: false, google: false },
   authMode: "login",
   idempotencyKey: null,
   bookingFingerprint: "",
@@ -105,6 +112,9 @@ const authDialog = document.getElementById("auth-dialog");
 const authDialogClose = document.getElementById("auth-dialog-close");
 const authDialogTitle = document.getElementById("auth-dialog-title");
 const authDialogDesc = document.getElementById("auth-dialog-desc");
+const googleSigninBtn = document.getElementById("google-signin-btn");
+const googleAuthHint = document.getElementById("google-auth-hint");
+const emailAuthDetails = document.getElementById("email-auth-details");
 const logoutBtn = document.getElementById("auth-logout-btn");
 const authTabBar = document.getElementById("auth-tab-bar");
 const tabLoginBtn = document.getElementById("tab-login-btn");
@@ -226,9 +236,39 @@ function renderAuthBox() {
   renderActiveTicketBanner();
 }
 
+async function ensureAuthProvidersLoaded() {
+  if (state.authProviders.loaded) return state.authProviders;
+  if (!isConfigured()) {
+    state.authProviders = { loaded: true, google: false };
+    return state.authProviders;
+  }
+  try {
+    const providers = await fetchAuthProviders();
+    state.authProviders = { loaded: true, google: Boolean(providers.google) };
+  } catch {
+    state.authProviders = { loaded: true, google: false };
+  }
+  syncGoogleAuthHint();
+  return state.authProviders;
+}
+
+function syncGoogleAuthHint() {
+  if (!googleAuthHint) return;
+  if (state.authProviders.loaded && !state.authProviders.google) {
+    googleAuthHint.textContent =
+      "Menunggu aktivasi Google OAuth di Supabase. Gunakan email di bawah sementara.";
+  } else {
+    googleAuthHint.textContent = "Paling cepat, tidak perlu buat kata sandi baru.";
+  }
+}
+
 function openAuthModal({ forBooking = false } = {}) {
   state.pendingBookingAfterAuth = forBooking;
   setNotice(authNotice, "");
+  syncGoogleAuthHint();
+  if (emailAuthDetails) {
+    emailAuthDetails.open = state.authProviders.loaded && !state.authProviders.google;
+  }
   if (authDialogTitle) {
     authDialogTitle.textContent = forBooking ? "Masuk untuk lanjut buat tiket" : "Masuk / Tiket Saya";
   }
@@ -240,7 +280,12 @@ function openAuthModal({ forBooking = false } = {}) {
   if (authDialog && typeof authDialog.showModal === "function") {
     if (!authDialog.open) authDialog.showModal();
   }
-  authEmailInput?.focus();
+  ensureAuthProvidersLoaded().then((providers) => {
+    if (emailAuthDetails && authDialog?.open) {
+      if (!providers.google) emailAuthDetails.open = true;
+    }
+  });
+  googleSigninBtn?.focus();
 }
 
 function closeAuthModal({ clearPending = true } = {}) {
@@ -715,7 +760,10 @@ function renderAllSelection() {
 function syncPaymentMethodUi() {
   const allowPayAtShop = state.snapshot?.tenant?.allow_pay_at_shop === true;
   payCashOption?.classList.toggle("hidden", !allowPayAtShop);
-  if (!allowPayAtShop && state.paymentMethod === "cash") {
+  if (allowPayAtShop && !state.paymentMethodUserTouched) {
+    state.paymentMethod = "cash";
+    if (payCashBtn) payCashBtn.checked = true;
+  } else if (!allowPayAtShop && state.paymentMethod === "cash") {
     state.paymentMethod = "qris";
     if (payQrisBtn) payQrisBtn.checked = true;
   }
@@ -1194,16 +1242,59 @@ async function showShopPicker() {
 }
 
 payQrisBtn?.addEventListener("change", () => {
+  state.paymentMethodUserTouched = true;
   state.paymentMethod = "qris";
   syncPaymentMethodUi();
 });
 payManualBtn?.addEventListener("change", () => {
+  state.paymentMethodUserTouched = true;
   state.paymentMethod = "transfer_manual";
   syncPaymentMethodUi();
 });
 payCashBtn?.addEventListener("change", () => {
+  state.paymentMethodUserTouched = true;
   state.paymentMethod = "cash";
   syncPaymentMethodUi();
+});
+
+googleSigninBtn?.addEventListener("click", async () => {
+  setNotice(authNotice, "");
+  googleSigninBtn.disabled = true;
+  try {
+    const providers = await ensureAuthProvidersLoaded();
+    if (!providers.google) {
+      if (emailAuthDetails) emailAuthDetails.open = true;
+      setNotice(
+        authNotice,
+        "Login Google belum diaktifkan di Supabase Auth. Aktivasi Client Secret di dashboard Supabase atau gunakan email di bawah.",
+        "warn",
+      );
+      return;
+    }
+    const { verifier, challenge } = await createPkceChallenge();
+    const redirectTo = `${window.location.origin}/antrean/${slug ? `?toko=${encodeURIComponent(slug)}` : ""}`;
+    saveOAuthPkceState({
+      verifier,
+      pendingBooking: state.pendingBookingAfterAuth,
+      draft: {
+        selectedDate: state.selectedDate,
+        selectedServiceIds: [...state.selectedServiceIds],
+        isSmartDispatch: state.isSmartDispatch,
+        selectedBarberId: state.selectedBarberId,
+        selectedSlotLabel: state.selectedSlotLabel,
+        paymentMethod: state.paymentMethod,
+        paymentMethodUserTouched: state.paymentMethodUserTouched,
+        phone: phoneInput?.value || "",
+        notes: notesInput?.value || "",
+      },
+    });
+    const authUrl = buildGoogleOAuthUrl({ redirectTo, codeChallenge: challenge });
+    window.location.assign(authUrl);
+  } catch (err) {
+    setNotice(authNotice, err.message || "Gagal memulai login Google.", "danger");
+  } finally {
+    googleSigninBtn.disabled = false;
+  }
 });
 
 tabLoginBtn?.addEventListener("click", () => setAuthMode("login"));
@@ -1375,11 +1466,8 @@ submitBtn?.addEventListener("click", async () => {
 refreshQueueBtn?.addEventListener("click", () => loadSnapshot(state.selectedDate));
 
 async function init() {
-  if (isConfigured() && getSession()?.accessToken) {
-    await refreshAuthSession();
-  }
-  renderAuthBox();
   if (!isConfigured()) {
+    renderAuthBox();
     setNotice(
       pageNotice,
       "Portal belum terhubung ke server Supabase. Isi SUPABASE_URL dan SUPABASE_ANON_KEY pada environment build.",
@@ -1387,13 +1475,53 @@ async function init() {
     );
     return;
   }
+  const providersPromise = ensureAuthProvidersLoaded();
+  const oauthResult = await completeOAuthCallbackFromUrl();
+  if (oauthResult.handled) {
+    const draft = oauthResult.state?.draft;
+    if (draft && typeof draft === "object") {
+      if (draft.selectedDate) state.selectedDate = draft.selectedDate;
+      if (Array.isArray(draft.selectedServiceIds)) {
+        state.selectedServiceIds = new Set(draft.selectedServiceIds);
+      }
+      if (typeof draft.isSmartDispatch === "boolean") {
+        state.isSmartDispatch = draft.isSmartDispatch;
+      }
+      if (draft.selectedBarberId) state.selectedBarberId = draft.selectedBarberId;
+      if (typeof draft.selectedSlotLabel === "string") {
+        state.selectedSlotLabel = draft.selectedSlotLabel;
+      }
+      if (typeof draft.paymentMethod === "string") {
+        state.paymentMethod = draft.paymentMethod;
+      }
+      if (typeof draft.paymentMethodUserTouched === "boolean") {
+        state.paymentMethodUserTouched = draft.paymentMethodUserTouched;
+      }
+      if (phoneInput && typeof draft.phone === "string") phoneInput.value = draft.phone;
+      if (notesInput && typeof draft.notes === "string") notesInput.value = draft.notes;
+    }
+    if (!oauthResult.ok && oauthResult.error) {
+      setNotice(pageNotice, oauthResult.error, "danger");
+    }
+  }
+  if (getSession()?.accessToken) {
+    await refreshAuthSession();
+  }
+  renderAuthBox();
   if (!slug) {
-    await showShopPicker();
-    await loadMyBookings();
+    await Promise.all([showShopPicker(), loadMyBookings(), providersPromise]);
     return;
   }
-  await loadSnapshot(state.selectedDate);
+  await Promise.all([loadSnapshot(state.selectedDate), providersPromise]);
   await loadMyBookings();
+  if (
+    oauthResult.handled &&
+    oauthResult.ok &&
+    oauthResult.state?.pendingBooking &&
+    getSelectedServices().length > 0
+  ) {
+    await submitBooking();
+  }
   state.liveRefreshTimer = setInterval(() => {
     if (
       document.visibilityState === "visible" &&

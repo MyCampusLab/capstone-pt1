@@ -467,6 +467,34 @@ p:last-child {
   background: #991b1b;
 }
 
+.btn-google {
+  background: #ffffff;
+  color: #0c0a09;
+}
+
+.btn-google:hover:not(:disabled) {
+  background: #eae8e3;
+  color: #0c0a09;
+}
+
+.google-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.auth-google-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+.auth-fallback-details {
+  margin-top: 14px;
+}
+
 .btn-block {
   width: 100%;
 }

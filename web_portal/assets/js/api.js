@@ -1,6 +1,7 @@
 import { getConfig, isConfigured } from "./config.js";
 
 const SESSION_STORAGE_KEY = "geges_web_session_v1";
+const OAUTH_PKCE_STORAGE_KEY = "geges_oauth_pkce_v1";
 
 // Keep auth tokens strictly in module memory + tab-scoped sessionStorage (never localStorage).
 let memorySession = null;
@@ -89,6 +90,15 @@ async function parseJsonSafe(response) {
 
 export function mapAuthError(rawCode) {
   const code = String(rawCode || "").toLowerCase();
+  if (code.includes("unsupported provider") || code.includes("provider is not enabled")) {
+    return "Login Google belum diaktifkan di server Supabase. Gunakan masuk lewat email di bawah.";
+  }
+  if (code.includes("access_denied") || code.includes("cancelled")) {
+    return "Masuk dengan Google dibatalkan.";
+  }
+  if (code.includes("invalid_grant") || code.includes("pkce") || code.includes("code verifier")) {
+    return "Sesi tautan Google kedaluwarsa. Klik Lanjutkan dengan Google sekali lagi.";
+  }
   if (code.includes("invalid login credentials") || code.includes("invalid_credentials")) {
     return "Email atau kata sandi tidak cocok.";
   }
@@ -202,6 +212,204 @@ export async function fetchShopSnapshot(slug, queueDate = null, { fetchImpl = fe
     throw new Error("Gagal memuat antrean barbershop.");
   }
   return data;
+}
+
+function toBase64Url(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export async function fetchAuthProviders({ fetchImpl = fetch, config } = {}) {
+  const cfg = requireConfig(config);
+  const res = await fetchImpl(`${cfg.supabaseUrl}/auth/v1/settings`, {
+    method: "GET",
+    headers: { apikey: cfg.supabaseAnonKey },
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok || !data || typeof data !== "object") {
+    throw new Error("Gagal memeriksa metode login server.");
+  }
+  return {
+    google: Boolean(data?.external?.google),
+    email: data?.external?.email !== false,
+  };
+}
+
+export async function createPkceChallenge() {
+  const bytes = new Uint8Array(48);
+  globalThis.crypto.getRandomValues(bytes);
+  const verifier = toBase64Url(bytes);
+  const digest = await globalThis.crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(verifier),
+  );
+  const challenge = toBase64Url(new Uint8Array(digest));
+  return { verifier, challenge };
+}
+
+export function buildGoogleOAuthUrl({ redirectTo, codeChallenge, config } = {}) {
+  const cfg = requireConfig(config);
+  const url = new URL(`${cfg.supabaseUrl}/auth/v1/authorize`);
+  url.searchParams.set("provider", "google");
+  url.searchParams.set("redirect_to", redirectTo);
+  url.searchParams.set("code_challenge", codeChallenge);
+  url.searchParams.set("code_challenge_method", "s256");
+  url.searchParams.set("prompt", "select_account");
+  return url.toString();
+}
+
+export function saveOAuthPkceState(payload) {
+  try {
+    if (typeof globalThis.sessionStorage === "undefined") return;
+    globalThis.sessionStorage.setItem(
+      OAUTH_PKCE_STORAGE_KEY,
+      JSON.stringify({ ...payload, createdAt: Date.now() }),
+    );
+  } catch {
+    // Ignore storage failures in restricted browsing modes.
+  }
+}
+
+export function consumeOAuthPkceState() {
+  try {
+    if (typeof globalThis.sessionStorage === "undefined") return null;
+    const raw = globalThis.sessionStorage.getItem(OAUTH_PKCE_STORAGE_KEY);
+    globalThis.sessionStorage.removeItem(OAUTH_PKCE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    if (!parsed.createdAt || Date.now() - Number(parsed.createdAt) > 15 * 60 * 1000) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export async function exchangeOAuthPkceCode(
+  authCode,
+  codeVerifier,
+  { fetchImpl = fetch, config } = {},
+) {
+  const cfg = requireConfig(config);
+  const res = await fetchImpl(`${cfg.supabaseUrl}/auth/v1/token?grant_type=pkce`, {
+    method: "POST",
+    headers: {
+      apikey: cfg.supabaseAnonKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      auth_code: String(authCode || "").trim(),
+      code_verifier: String(codeVerifier || "").trim(),
+    }),
+  });
+  const data = await parseJsonSafe(res);
+  if (!res.ok || !data?.access_token) {
+    const msg = data?.error_description || data?.msg || data?.error || "pkce_exchange_failed";
+    const err = new Error(mapAuthError(msg));
+    err.code = data?.error_code || data?.error || "pkce_exchange_failed";
+    throw err;
+  }
+  const session = buildSession(data);
+  persistSession(session);
+  return session;
+}
+
+function cleanOAuthParamsFromUrl() {
+  if (typeof window === "undefined" || !window.history?.replaceState) return;
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete("code");
+  cleanUrl.searchParams.delete("state");
+  cleanUrl.searchParams.delete("error");
+  cleanUrl.searchParams.delete("error_code");
+  cleanUrl.searchParams.delete("error_description");
+  cleanUrl.hash = "";
+  window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search);
+}
+
+export async function completeOAuthCallbackFromUrl({ fetchImpl = fetch, config } = {}) {
+  if (typeof window === "undefined") {
+    return { handled: false, ok: false, state: null };
+  }
+  const searchParams = new URLSearchParams(window.location.search);
+  const hashRaw = window.location.hash.startsWith("#")
+    ? window.location.hash.slice(1)
+    : window.location.hash;
+  const hashParams = new URLSearchParams(hashRaw);
+
+  const errCode = searchParams.get("error") || hashParams.get("error") || "";
+  const errDesc =
+    searchParams.get("error_description") || hashParams.get("error_description") || "";
+  if (errCode || errDesc) {
+    const saved = consumeOAuthPkceState();
+    cleanOAuthParamsFromUrl();
+    return { handled: true, ok: false, error: mapAuthError(errDesc || errCode), state: saved };
+  }
+
+  const code = searchParams.get("code");
+  if (code) {
+    const saved = consumeOAuthPkceState();
+    cleanOAuthParamsFromUrl();
+    if (!saved?.verifier) {
+      return {
+        handled: true,
+        ok: false,
+        error: mapAuthError("code verifier missing"),
+        state: saved,
+      };
+    }
+    try {
+      const session = await exchangeOAuthPkceCode(code, saved.verifier, { fetchImpl, config });
+      return { handled: true, ok: true, session, state: saved };
+    } catch (err) {
+      return {
+        handled: true,
+        ok: false,
+        error: err.message || mapAuthError("invalid_grant"),
+        state: saved,
+      };
+    }
+  }
+
+  const hashAccessToken = hashParams.get("access_token");
+  if (hashAccessToken) {
+    const saved = consumeOAuthPkceState();
+    const refreshToken = hashParams.get("refresh_token") || null;
+    const expiresIn = Number(hashParams.get("expires_in") || 3600);
+    cleanOAuthParamsFromUrl();
+    try {
+      const cfg = requireConfig(config);
+      const userRes = await fetchImpl(`${cfg.supabaseUrl}/auth/v1/user`, {
+        method: "GET",
+        headers: {
+          apikey: cfg.supabaseAnonKey,
+          Authorization: `Bearer ${hashAccessToken}`,
+        },
+      });
+      const user = userRes.ok ? await parseJsonSafe(userRes) : null;
+      const session = buildSession({
+        access_token: hashAccessToken,
+        refresh_token: refreshToken,
+        expires_in: expiresIn,
+        user,
+      });
+      persistSession(session);
+      return { handled: true, ok: true, session, state: saved };
+    } catch (err) {
+      return {
+        handled: true,
+        ok: false,
+        error: err.message || "Gagal menyelesaikan sesi login Google.",
+        state: saved,
+      };
+    }
+  }
+
+  return { handled: false, ok: false, state: null };
 }
 
 export async function signIn(email, password, { fetchImpl = fetch, config } = {}) {

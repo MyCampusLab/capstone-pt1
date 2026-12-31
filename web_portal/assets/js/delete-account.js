@@ -1,4 +1,14 @@
-import { clearSession, deleteAccountPermanent, getSession, signIn } from "./api.js";
+import {
+  buildGoogleOAuthUrl,
+  clearSession,
+  completeOAuthCallbackFromUrl,
+  createPkceChallenge,
+  deleteAccountPermanent,
+  fetchAuthProviders,
+  getSession,
+  saveOAuthPkceState,
+  signIn,
+} from "./api.js";
 import { buildWhatsAppUrl, isConfigured } from "./config.js";
 import { setNotice } from "./dom.js";
 
@@ -7,6 +17,9 @@ const confirmStep = document.getElementById("delete-confirm-step");
 const doneStep = document.getElementById("delete-done-step");
 const noticeEl = document.getElementById("delete-notice");
 
+const googleBtn = document.getElementById("delete-google-btn");
+const googleHint = document.getElementById("delete-google-hint");
+const emailDetails = document.getElementById("delete-email-details");
 const loginForm = document.getElementById("delete-login-form");
 const emailInput = document.getElementById("delete-email");
 const passwordInput = document.getElementById("delete-password");
@@ -52,8 +65,63 @@ if (!isConfigured()) {
     "Formulir hapus akun web belum terhubung ke server Supabase pada build ini. Gunakan menu Hapus Akun di dalam aplikasi atau hubungi dukungan resmi.",
     "warn",
   );
-  loginBtn.disabled = true;
+  if (googleBtn) googleBtn.disabled = true;
+  if (loginBtn) loginBtn.disabled = true;
+  if (emailDetails) emailDetails.open = true;
 }
+
+let authProviders = { loaded: false, google: false };
+
+async function ensureDeleteProvidersLoaded() {
+  if (authProviders.loaded) return authProviders;
+  if (!isConfigured()) {
+    authProviders = { loaded: true, google: false };
+    return authProviders;
+  }
+  try {
+    const res = await fetchAuthProviders();
+    authProviders = { loaded: true, google: Boolean(res.google) };
+  } catch {
+    authProviders = { loaded: true, google: false };
+  }
+  if (!authProviders.google) {
+    if (emailDetails) emailDetails.open = true;
+    if (googleHint) {
+      googleHint.textContent =
+        "Menunggu aktivasi Google OAuth di Supabase. Gunakan email di bawah sementara.";
+    }
+  }
+  return authProviders;
+}
+
+googleBtn?.addEventListener("click", async () => {
+  setNotice(noticeEl, "");
+  googleBtn.disabled = true;
+  try {
+    const providers = await ensureDeleteProvidersLoaded();
+    if (!providers.google) {
+      if (emailDetails) emailDetails.open = true;
+      setNotice(
+        noticeEl,
+        "Login Google belum diaktifkan di Supabase Auth. Aktivasi Client Secret di dashboard Supabase atau gunakan email di bawah.",
+        "warn",
+      );
+      return;
+    }
+    const { verifier, challenge } = await createPkceChallenge();
+    saveOAuthPkceState({ verifier, purpose: "delete-account" });
+    window.location.assign(
+      buildGoogleOAuthUrl({
+        redirectTo: `${window.location.origin}/hapus-akun/`,
+        codeChallenge: challenge,
+      }),
+    );
+  } catch (err) {
+    setNotice(noticeEl, err.message || "Gagal memulai verifikasi Google.", "danger");
+  } finally {
+    googleBtn.disabled = false;
+  }
+});
 
 loginForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -62,7 +130,19 @@ loginForm?.addEventListener("submit", async (event) => {
   try {
     await signIn(emailInput.value.trim(), passwordInput.value);
     passwordInput.value = "";
-    syncUI();
+    async function init() {
+  if (isConfigured()) {
+    const providersPromise = ensureDeleteProvidersLoaded();
+    const oauthResult = await completeOAuthCallbackFromUrl();
+    if (oauthResult.handled && !oauthResult.ok && oauthResult.error) {
+      setNotice(noticeEl, oauthResult.error, "danger");
+    }
+    await providersPromise;
+  }
+  syncUI();
+}
+
+init();
   } catch (err) {
     setNotice(noticeEl, err.message || "Gagal masuk.", "danger");
   } finally {
@@ -75,7 +155,19 @@ logoutBtn?.addEventListener("click", () => {
   confirmInput.value = "";
   understandCheck.checked = false;
   setNotice(noticeEl, "");
+  async function init() {
+  if (isConfigured()) {
+    const providersPromise = ensureDeleteProvidersLoaded();
+    const oauthResult = await completeOAuthCallbackFromUrl();
+    if (oauthResult.handled && !oauthResult.ok && oauthResult.error) {
+      setNotice(noticeEl, oauthResult.error, "danger");
+    }
+    await providersPromise;
+  }
   syncUI();
+}
+
+init();
 });
 
 confirmInput?.addEventListener("input", syncExecuteEnabled);
@@ -85,7 +177,19 @@ confirmForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const session = getSession();
   if (!session?.accessToken) {
-    syncUI();
+    async function init() {
+  if (isConfigured()) {
+    const providersPromise = ensureDeleteProvidersLoaded();
+    const oauthResult = await completeOAuthCallbackFromUrl();
+    if (oauthResult.handled && !oauthResult.ok && oauthResult.error) {
+      setNotice(noticeEl, oauthResult.error, "danger");
+    }
+    await providersPromise;
+  }
+  syncUI();
+}
+
+init();
     return;
   }
   const confirmation = confirmInput.value.trim().toUpperCase();
@@ -107,4 +211,16 @@ confirmForm?.addEventListener("submit", async (event) => {
   }
 });
 
-syncUI();
+async function init() {
+  if (isConfigured()) {
+    const providersPromise = ensureDeleteProvidersLoaded();
+    const oauthResult = await completeOAuthCallbackFromUrl();
+    if (oauthResult.handled && !oauthResult.ok && oauthResult.error) {
+      setNotice(noticeEl, oauthResult.error, "danger");
+    }
+    await providersPromise;
+  }
+  syncUI();
+}
+
+init();

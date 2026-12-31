@@ -4,9 +4,13 @@ import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  buildGoogleOAuthUrl,
   clearSession,
   createOnlineBooking,
+  createPkceChallenge,
   deleteAccountPermanent,
+  exchangeOAuthPkceCode,
+  fetchAuthProviders,
   fetchMyBookings,
   mapAuthError,
   mapBookingError,
@@ -57,6 +61,75 @@ describe("API error mapping and request contracts", () => {
 
     assert.match(mapAuthError("Invalid login credentials"), /tidak cocok/i);
     assert.match(mapAuthError("Email not confirmed"), /belum dikonfirmasi/i);
+    assert.match(
+      mapAuthError("Unsupported provider: provider is not enabled"),
+      /Google belum diaktifkan/i,
+    );
+    assert.match(mapAuthError("access_denied"), /dibatalkan/i);
+  });
+
+  it("builds PKCE challenge, Google OAuth URL, provider lookup, and code exchange", async () => {
+    const pkce = await createPkceChallenge();
+    assert.ok(pkce.verifier.length >= 43);
+    assert.equal(pkce.challenge.length, 43);
+    assert.doesNotMatch(pkce.verifier, /[+/=]/);
+    assert.doesNotMatch(pkce.challenge, /[+/=]/);
+
+    const oauthUrl = new URL(
+      buildGoogleOAuthUrl({
+        redirectTo: "https://geges-smartbarber.pages.dev/antrean/?toko=febrian-barbershop",
+        codeChallenge: pkce.challenge,
+        config: testCfg,
+      }),
+    );
+    assert.equal(oauthUrl.origin, "https://example.supabase.co");
+    assert.equal(oauthUrl.pathname, "/auth/v1/authorize");
+    assert.equal(oauthUrl.searchParams.get("provider"), "google");
+    assert.equal(oauthUrl.searchParams.get("code_challenge_method"), "s256");
+    assert.equal(oauthUrl.searchParams.get("code_challenge"), pkce.challenge);
+    assert.equal(oauthUrl.searchParams.get("prompt"), "select_account");
+    assert.equal(
+      oauthUrl.searchParams.get("redirect_to"),
+      "https://geges-smartbarber.pages.dev/antrean/?toko=febrian-barbershop",
+    );
+
+    const providers = await fetchAuthProviders({
+      config: testCfg,
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ external: { google: true, email: true } }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+    });
+    assert.deepEqual(providers, { google: true, email: true });
+
+    let seenUrl = "";
+    let seenInit = null;
+    const session = await exchangeOAuthPkceCode("auth-code-123", pkce.verifier, {
+      config: testCfg,
+      fetchImpl: async (url, init) => {
+        seenUrl = url;
+        seenInit = init;
+        return new Response(
+          JSON.stringify({
+            access_token: "google-access-token",
+            refresh_token: "google-refresh-token",
+            expires_in: 3600,
+            user: { id: "u-google", email: "user@gmail.com" },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      },
+    });
+    assert.equal(seenUrl, "https://example.supabase.co/auth/v1/token?grant_type=pkce");
+    assert.equal(seenInit.method, "POST");
+    assert.deepEqual(JSON.parse(seenInit.body), {
+      auth_code: "auth-code-123",
+      code_verifier: pkce.verifier,
+    });
+    assert.equal(session.accessToken, "google-access-token");
+    assert.equal(session.user.email, "user@gmail.com");
+    clearSession();
   });
 
   it("sends expected headers and body for createOnlineBooking", async () => {
@@ -249,6 +322,7 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     assert.match(hapusHtml, /HAPUS/);
     assert.match(hapusHtml, /90 hari/);
     assert.match(hapusHtml, /kyc-documents/);
+    assert.match(hapusHtml, /id="delete-google-btn"/);
 
     const privasiHtml = fs.readFileSync(path.join(distDir, "privasi/index.html"), "utf8");
     assert.match(privasiHtml, /UU No\. 27 Tahun 2022/);
@@ -283,6 +357,7 @@ describe("dist build integrity, compliance, and CSP hygiene", () => {
     assert.match(antreanHtml, /pay-cash-radio/);
     assert.match(antreanHtml, /Bayar di Toko \(Mode Solo\)/);
     assert.match(antreanHtml, /id="auth-dialog"/);
+    assert.match(antreanHtml, /id="google-signin-btn"/);
     assert.match(antreanHtml, /id="my-tickets-section"/);
     assert.doesNotMatch(antreanHtml, /text-size-toggle/);
     assert.match(antreanHtml, /class="skip-link"/);
