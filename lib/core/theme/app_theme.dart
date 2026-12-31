@@ -5,13 +5,13 @@ import 'package:geges_smartbarber/core/theme/app_typography.dart';
 class AppTheme {
   const AppTheme._();
 
-  static const double microRadius = 6;
-  static const double chipRadius = 8;
-  static const double controlRadius = 10;
-  static const double tileRadius = 12;
-  static const double bannerRadius = 14;
-  static const double cardRadius = 16;
-  static const double sheetRadius = 20;
+  static const double microRadius = 4;
+  static const double chipRadius = 4;
+  static const double controlRadius = 6;
+  static const double tileRadius = 8;
+  static const double bannerRadius = 8;
+  static const double cardRadius = 10;
+  static const double sheetRadius = 14;
   static const double pillRadius = 999;
 
   static ThemeData dark({bool isPartner = false}) {
@@ -76,7 +76,6 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(cardRadius),
-          side: BorderSide(color: border),
         ),
       ),
       dialogTheme: DialogThemeData(

@@ -6,7 +6,7 @@ class AppTypography {
 
   static const String displayFamily = 'BricolageGrotesque';
   static const String bodyFamily = 'PlusJakartaSans';
-  static const String monoFamily = 'JetBrainsMono';
+  static const String monoFamily = bodyFamily;
 
   static const List<FontFeature> tabular = [FontFeature.tabularFigures()];
 

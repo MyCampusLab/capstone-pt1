@@ -19,14 +19,6 @@ class OnboardingIllustration extends StatelessWidget {
 
   final OnboardingArtVariant variant;
 
-  bool get _isPartner => switch (variant) {
-        OnboardingArtVariant.partnerQueueBoard ||
-        OnboardingArtVariant.partnerCashierQris ||
-        OnboardingArtVariant.partnerChairStopwatch =>
-          true,
-        _ => false,
-      };
-
   String get _assetPath => switch (variant) {
         OnboardingArtVariant.precisionQueue =>
           'assets/onboarding/onboarding_3d_customer_1.webp',
@@ -59,25 +51,11 @@ class OnboardingIllustration extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final glowColor = _isPartner
-        ? AppColors.success.withValues(alpha: 0.14)
-        : AppColors.primary.withValues(alpha: 0.18);
-    final edgeTint = _isPartner
-        ? AppColors.partnerSurfaceElevated.withValues(alpha: 0.35)
-        : AppColors.activeTicketBg.withValues(alpha: 0.45);
-
     return Semantics(
       image: true,
       label: _semanticLabel,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0, 0.08),
-            radius: 0.85,
-            colors: [glowColor, edgeTint, context.appSurface],
-            stops: const [0.0, 0.58, 1.0],
-          ),
-        ),
+      child: ColoredBox(
+        color: context.appSurface,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Image.asset(

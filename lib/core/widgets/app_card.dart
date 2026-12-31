@@ -28,9 +28,9 @@ class AppCard extends StatelessWidget {
         (highlighted
             ? Color.alphaBlend(AppColors.primary.withValues(alpha: 0.08), scheme.surface)
             : scheme.surface);
-    final borderColor = highlighted
-        ? AppColors.primary.withValues(alpha: 0.55)
-        : scheme.outline;
+    final side = highlighted
+        ? BorderSide(color: AppColors.primary.withValues(alpha: 0.55))
+        : BorderSide.none;
 
     final padded = Padding(
       padding: padding,
@@ -42,7 +42,7 @@ class AppCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius,
-        side: BorderSide(color: borderColor),
+        side: side,
       ),
       child: onTap == null
           ? padded

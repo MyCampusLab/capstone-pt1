@@ -193,6 +193,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Google Sign-In button must sit above email input on Customer app
+      expect(find.byKey(const Key('auth_google_button')), findsOneWidget);
+      final googleDy = tester.getTopLeft(find.byKey(const Key('auth_google_button'))).dy;
+      final emailDy = tester.getTopLeft(find.byKey(const Key('auth_email_field'))).dy;
+      expect(googleDy, lessThan(emailDy));
+
       // Switch to Daftar and verify PasswordStrengthMeter only appears when non-empty
       await tester.tap(find.byKey(const Key('auth_tab_register')));
       await tester.pumpAndSettle();

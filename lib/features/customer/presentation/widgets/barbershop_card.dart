@@ -58,7 +58,6 @@ class BarbershopCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: borderRadius,
-            border: Border.all(color: AppColors.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,7 +129,6 @@ class BarbershopCard extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: AppColors.background.withValues(alpha: 0.94),
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.border),
                               ),
                               child: const Icon(
                                 Icons.favorite_rounded,
@@ -152,7 +150,6 @@ class BarbershopCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: AppColors.background.withValues(alpha: 0.88),
                               borderRadius: BorderRadius.circular(AppTheme.microRadius),
-                              border: Border.all(color: AppColors.border),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -254,7 +251,6 @@ class BarbershopCard extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: AppColors.background,
                                 borderRadius: BorderRadius.circular(AppTheme.microRadius),
-                                border: Border.all(color: AppColors.border),
                               ),
                               child: Text(
                                 service.name,
@@ -273,9 +269,6 @@ class BarbershopCard extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: AppColors.primary.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(AppTheme.microRadius),
-                                border: Border.all(
-                                  color: AppColors.primary.withValues(alpha: 0.45),
-                                ),
                               ),
                               child: Text(
                                 '+$extraCount lainnya',
@@ -289,8 +282,6 @@ class BarbershopCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 14),
-                    const Divider(height: 1, thickness: 1, color: AppColors.border),
-                    const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
                       child: Wrap(

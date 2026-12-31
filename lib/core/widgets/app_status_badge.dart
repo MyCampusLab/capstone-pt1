@@ -26,42 +26,36 @@ class AppStatusBadge extends StatelessWidget {
   final bool compact;
   final bool showDot;
 
-  (Color fg, Color bg, Color border) _palette(BuildContext context) => switch (tone) {
+  (Color fg, Color bg) _palette(BuildContext context) => switch (tone) {
         AppBadgeTone.primary => (
             AppColors.primaryLight,
-            AppColors.primary.withValues(alpha: 0.14),
-            AppColors.primary.withValues(alpha: 0.45),
+            AppColors.primary.withValues(alpha: 0.16),
           ),
         AppBadgeTone.success => (
             AppColors.success,
-            AppColors.success.withValues(alpha: 0.14),
-            AppColors.success.withValues(alpha: 0.45),
+            AppColors.successSurface,
           ),
         AppBadgeTone.warning => (
             AppColors.warning,
-            AppColors.warning.withValues(alpha: 0.14),
-            AppColors.warning.withValues(alpha: 0.45),
+            AppColors.warningSurface,
           ),
         AppBadgeTone.danger => (
             AppColors.dangerText,
-            AppColors.danger.withValues(alpha: 0.14),
-            AppColors.danger.withValues(alpha: 0.45),
+            const Color(0xFF321010),
           ),
         AppBadgeTone.info => (
             AppColors.infoText,
-            AppColors.info.withValues(alpha: 0.14),
-            AppColors.info.withValues(alpha: 0.45),
+            const Color(0xFF10243D),
           ),
         AppBadgeTone.neutral => (
             AppColors.textSecondary,
             context.appSurfaceElevated,
-            context.appBorder,
           ),
       };
 
   @override
   Widget build(BuildContext context) {
-    final (fg, bg, border) = _palette(context);
+    final (fg, bg) = _palette(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return AnimatedContainer(
       duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 200),
@@ -72,10 +66,7 @@ class AppStatusBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(
-          compact ? AppTheme.chipRadius : AppTheme.pillRadius,
-        ),
-        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(AppTheme.chipRadius),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -87,12 +78,6 @@ class AppStatusBadge extends StatelessWidget {
               decoration: BoxDecoration(
                 color: fg,
                 shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: fg.withValues(alpha: 0.55),
-                    blurRadius: 6,
-                  ),
-                ],
               ),
             ),
             const SizedBox(width: 5),

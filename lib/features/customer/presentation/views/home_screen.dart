@@ -87,7 +87,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final loadedShopsCount = shopsAsync.valueOrNull?.length ?? 0;
     final controlButtonStyle = IconButton.styleFrom(
       backgroundColor: AppColors.surface,
-      side: const BorderSide(color: AppColors.border),
       minimumSize: const Size(48, 48),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppTheme.controlRadius),

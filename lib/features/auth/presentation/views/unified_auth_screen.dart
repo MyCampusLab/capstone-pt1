@@ -38,11 +38,6 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
 
-  final _nameFocus = FocusNode();
-  final _emailFocus = FocusNode();
-  final _passwordFocus = FocusNode();
-  final _confirmFocus = FocusNode();
-
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
   String? _localError;
@@ -54,17 +49,9 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
   void initState() {
     super.initState();
     _mode = widget.initialMode;
-    _nameFocus.addListener(_onFocusChange);
-    _emailFocus.addListener(_onFocusChange);
-    _passwordFocus.addListener(_onFocusChange);
-    _confirmFocus.addListener(_onFocusChange);
     _passwordController.addListener(_onPasswordChange);
     _termsTap = TapGestureRecognizer()..onTap = () => unawaited(context.push(AppRoutes.terms));
     _privacyTap = TapGestureRecognizer()..onTap = () => unawaited(context.push(AppRoutes.privacy));
-  }
-
-  void _onFocusChange() {
-    if (mounted) setState(() {});
   }
 
   void _onPasswordChange() {
@@ -128,18 +115,6 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
 
   @override
   void dispose() {
-    _nameFocus
-      ..removeListener(_onFocusChange)
-      ..dispose();
-    _emailFocus
-      ..removeListener(_onFocusChange)
-      ..dispose();
-    _passwordFocus
-      ..removeListener(_onFocusChange)
-      ..dispose();
-    _confirmFocus
-      ..removeListener(_onFocusChange)
-      ..dispose();
     _passwordController
       ..removeListener(_onPasswordChange)
       ..dispose();
@@ -251,13 +226,6 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              if (!isPartner) ...[
-                _ModeTabs(
-                  mode: effectiveMode,
-                  onChanged: _switchMode,
-                ),
-                const SizedBox(height: 20),
-              ],
               if (errorText != null) ...[
                 _StatusBanner(
                   message: errorText,
@@ -272,68 +240,97 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
-              if (effectiveMode == AuthMode.register) ...[
-                _FocusedField(
-                  isFocused: _nameFocus.hasFocus,
-                  child: TextField(
-                    key: const Key('auth_name_field'),
-                    controller: _nameController,
-                    focusNode: _nameFocus,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      hintText: 'Nama lengkap',
-                      prefixIcon: Icon(Icons.person_outline_rounded),
+              if (!isPartner) ...[
+                SizedBox(
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    key: const Key('auth_google_button'),
+                    onPressed: actionState.isLoading
+                        ? null
+                        : () {
+                            setState(() => _localError = null);
+                            unawaited(
+                              ref.read(authActionProvider.notifier).signInWithGoogle(),
+                            );
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: AppColors.background,
+                      disabledBackgroundColor: context.appSurfaceElevated,
+                      disabledForegroundColor: AppColors.textMuted,
+                      elevation: 0,
+                      minimumSize: const Size(double.infinity, 52),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
+                      ),
                     ),
+                    icon: const GoogleMarkIcon(),
+                    label: const Text('Lanjutkan dengan Google'),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'atau pakai email',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.helper,
+                ),
+                const SizedBox(height: 14),
+                _ModeTabs(
+                  mode: effectiveMode,
+                  onChanged: _switchMode,
+                ),
+                const SizedBox(height: 16),
+              ],
+              if (effectiveMode == AuthMode.register) ...[
+                TextField(
+                  key: const Key('auth_name_field'),
+                  controller: _nameController,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    hintText: 'Nama lengkap',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
                   ),
                 ),
                 const SizedBox(height: 12),
               ],
-              _FocusedField(
-                isFocused: _emailFocus.hasFocus,
-                child: TextField(
-                  key: const Key('auth_email_field'),
-                  controller: _emailController,
-                  focusNode: _emailFocus,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    hintText: 'Email',
-                    prefixIcon: Icon(Icons.mail_outline_rounded),
-                  ),
+              TextField(
+                key: const Key('auth_email_field'),
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  hintText: 'Email',
+                  prefixIcon: Icon(Icons.mail_outline_rounded),
                 ),
               ),
               const SizedBox(height: 12),
-              _FocusedField(
-                isFocused: _passwordFocus.hasFocus,
-                child: TextField(
-                  key: const Key('auth_password_field'),
-                  controller: _passwordController,
-                  focusNode: _passwordFocus,
-                  obscureText: _obscurePassword,
-                  autocorrect: false,
-                  enableSuggestions: false,
-                  autofillHints: effectiveMode == AuthMode.login
-                      ? const [AutofillHints.password]
-                      : const [AutofillHints.newPassword],
-                  textInputAction: effectiveMode == AuthMode.login
-                      ? TextInputAction.done
-                      : TextInputAction.next,
-                  onSubmitted: (_) {
-                    if (effectiveMode == AuthMode.login) {
-                      unawaited(_submit());
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Kata sandi',
-                    prefixIcon: const Icon(Icons.lock_outline_rounded),
-                    suffixIcon: IconButton(
-                      tooltip: _obscurePassword ? 'Tampilkan' : 'Sembunyikan',
-                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
+              TextField(
+                key: const Key('auth_password_field'),
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                autocorrect: false,
+                enableSuggestions: false,
+                autofillHints: effectiveMode == AuthMode.login
+                    ? const [AutofillHints.password]
+                    : const [AutofillHints.newPassword],
+                textInputAction: effectiveMode == AuthMode.login
+                    ? TextInputAction.done
+                    : TextInputAction.next,
+                onSubmitted: (_) {
+                  if (effectiveMode == AuthMode.login) {
+                    unawaited(_submit());
+                  }
+                },
+                decoration: InputDecoration(
+                  hintText: 'Kata sandi',
+                  prefixIcon: const Icon(Icons.lock_outline_rounded),
+                  suffixIcon: IconButton(
+                    tooltip: _obscurePassword ? 'Tampilkan' : 'Sembunyikan',
+                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
                     ),
                   ),
                 ),
@@ -341,28 +338,24 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
               if (effectiveMode == AuthMode.register) ...[
                 PasswordStrengthMeter(password: _passwordController.text),
                 const SizedBox(height: 12),
-                _FocusedField(
-                  isFocused: _confirmFocus.hasFocus,
-                  child: TextField(
-                    key: const Key('auth_confirm_field'),
-                    controller: _confirmController,
-                    focusNode: _confirmFocus,
-                    obscureText: _obscureConfirm,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => unawaited(_submit()),
-                    decoration: InputDecoration(
-                      hintText: 'Konfirmasi kata sandi',
-                      prefixIcon: const Icon(Icons.lock_reset_rounded),
-                      suffixIcon: IconButton(
-                        tooltip: _obscureConfirm ? 'Tampilkan' : 'Sembunyikan',
-                        onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                        icon: Icon(
-                          _obscureConfirm
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                        ),
+                TextField(
+                  key: const Key('auth_confirm_field'),
+                  controller: _confirmController,
+                  obscureText: _obscureConfirm,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => unawaited(_submit()),
+                  decoration: InputDecoration(
+                    hintText: 'Konfirmasi kata sandi',
+                    prefixIcon: const Icon(Icons.lock_reset_rounded),
+                    suffixIcon: IconButton(
+                      tooltip: _obscureConfirm ? 'Tampilkan' : 'Sembunyikan',
+                      onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                      icon: Icon(
+                        _obscureConfirm
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
                       ),
                     ),
                   ),
@@ -395,37 +388,6 @@ class _UnifiedAuthScreenState extends ConsumerState<UnifiedAuthScreen> {
                 ),
               ),
               if (!isPartner) ...[
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(child: Divider(color: context.appBorder)),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(
-                        'atau lanjutkan dengan',
-                        style: AppTypography.helper,
-                      ),
-                    ),
-                    Expanded(child: Divider(color: context.appBorder)),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  height: 52,
-                  child: OutlinedButton.icon(
-                    key: const Key('auth_google_button'),
-                    onPressed: actionState.isLoading
-                        ? null
-                        : () {
-                            setState(() => _localError = null);
-                            unawaited(
-                              ref.read(authActionProvider.notifier).signInWithGoogle(),
-                            );
-                          },
-                    icon: const GoogleMarkIcon(),
-                    label: const Text('Lanjutkan dengan Google'),
-                  ),
-                ),
                 const SizedBox(height: 24),
                 Text.rich(
                   TextSpan(
@@ -649,7 +611,6 @@ class _ModeTabs extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.appSurface,
         borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-        border: Border.all(color: context.appBorder),
       ),
       child: Row(
         children: [
@@ -657,37 +618,6 @@ class _ModeTabs extends StatelessWidget {
           tab('Daftar', AuthMode.register, const Key('auth_tab_register')),
         ],
       ),
-    );
-  }
-}
-
-class _FocusedField extends StatelessWidget {
-  const _FocusedField({
-    required this.isFocused,
-    required this.child,
-  });
-
-  final bool isFocused;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: AppMotion.reduceMotion(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 160),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppTheme.controlRadius),
-        boxShadow: isFocused
-            ? [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.14),
-                  blurRadius: 10,
-                ),
-              ]
-            : null,
-      ),
-      child: child,
     );
   }
 }

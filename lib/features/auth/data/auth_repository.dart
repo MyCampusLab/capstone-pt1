@@ -30,7 +30,14 @@ class SupabaseAuthRepository implements AuthRepository {
     required SupabaseClient client,
     GoogleSignIn? googleSignIn,
   })  : _client = client,
-        _googleSignIn = googleSignIn ?? GoogleSignIn(scopes: const ['email', 'profile']);
+        _googleSignIn = googleSignIn ??
+            GoogleSignIn(
+              scopes: const ['email', 'profile'],
+              serverClientId: defaultGoogleWebClientId,
+            );
+
+  static const String defaultGoogleWebClientId =
+      '51527807075-2jpi3mhgcg8nrcu9snhh1fjhbn747u4r.apps.googleusercontent.com';
 
   final SupabaseClient _client;
   final GoogleSignIn _googleSignIn;
@@ -55,6 +62,11 @@ class SupabaseAuthRepository implements AuthRepository {
 
   AuthFailure _mapAuthException(AuthException error) {
     final msg = error.message.toLowerCase();
+    if (msg.contains('unsupported provider') || msg.contains('provider is not enabled')) {
+      return AuthFailure.unknown(
+        'Login Google belum diaktifkan di server Supabase. Gunakan masuk lewat email di bawah.',
+      );
+    }
     if (msg.contains('invalid login credentials') || msg.contains('invalid email or password')) {
       return AuthFailure.invalidCredentials();
     }

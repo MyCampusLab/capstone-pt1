@@ -16,13 +16,11 @@ import 'package:go_router/go_router.dart';
 class _OnboardingSlide {
   const _OnboardingSlide({
     required this.variant,
-    required this.eyebrow,
     required this.title,
     required this.subtitle,
   });
 
   final OnboardingArtVariant variant;
-  final String eyebrow;
   final String title;
   final String subtitle;
 }
@@ -38,21 +36,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const List<_OnboardingSlide> _customerSlides = [
     _OnboardingSlide(
       variant: OnboardingArtVariant.precisionQueue,
-      eyebrow: 'Estimasi Waktu Cerdas',
       title: 'Datang pas giliranmu',
       subtitle:
           'Estimasi jam potong dihitung otomatis sesuai layanan, jadi kamu tak perlu antre lama di tempat.',
     ),
     _OnboardingSlide(
       variant: OnboardingArtVariant.partnerNetwork,
-      eyebrow: 'Barbershop Tegal',
       title: 'Pilih barbershop favorit',
       subtitle:
           'Pesan kursi di Febrian Barbershop, RR Barber Studio, dan mitra pilihan lainnya di Tegal.',
     ),
     _OnboardingSlide(
       variant: OnboardingArtVariant.smartDispatch,
-      eyebrow: 'QRIS & Check-In Cepat',
       title: 'Bayar praktis, langsung duduk',
       subtitle:
           'Bayar lewat QRIS, tunjukkan QR tiket 10 menit sebelum jadwal, dan kapster siap melayanimu.',
@@ -62,21 +57,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   static const List<_OnboardingSlide> _partnerSlides = [
     _OnboardingSlide(
       variant: OnboardingArtVariant.partnerQueueBoard,
-      eyebrow: 'Kendali Antrean Live',
       title: 'Antrean kursi selalu teratur',
       subtitle:
           'Pantau booking online dan tamu walk-in dalam satu layar tanpa tumpuk antrean.',
     ),
     _OnboardingSlide(
       variant: OnboardingArtVariant.partnerCashierQris,
-      eyebrow: 'Verifikasi QRIS & Kasir',
       title: 'Pembayaran tercatat otomatis',
       subtitle:
           'Cek bukti transfer, validasi QRIS, dan rekap omzet harian langsung dari meja kasir.',
     ),
     _OnboardingSlide(
       variant: OnboardingArtVariant.partnerChairStopwatch,
-      eyebrow: 'Konsol Kapster & Smart Dispatch',
       title: 'Bagi giliran kapster lebih adil',
       subtitle:
           'Stopwatch durasi potong di tiap kursi membantu bagi beban kerja tim secara seimbang.',
@@ -135,8 +127,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final reduceMotion = AppMotion.reduceMotion(context);
     final accentRuleColor =
         isPartner ? AppColors.success : AppColors.primary;
-    final eyebrowColor =
-        isPartner ? AppColors.success : AppColors.primaryLight;
 
     return Scaffold(
       backgroundColor: context.appBackground,
@@ -149,15 +139,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               child: Row(
                 children: [
                   BrandLogoMark(isPartner: isPartner, size: 34),
-                  const SizedBox(width: 10),
-                  Text(
-                    '0${_index + 1} / 0${slides.length}',
-                    style: AppTypography.monoMetric.copyWith(
-                      fontSize: 12,
-                      color: AppColors.textMuted,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
                   const Spacer(),
                   TextButton(
                     onPressed:
@@ -225,9 +206,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                           borderRadius: BorderRadius.circular(
                                             AppTheme.cardRadius,
                                           ),
-                                          border: Border.all(
-                                            color: context.appBorder,
-                                          ),
                                         ),
                                         clipBehavior: Clip.antiAlias,
                                         child: isCurrent && !reduceMotion
@@ -253,29 +231,6 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Row(
-                                        children: [
-                                          Container(
-                                            width: 24,
-                                            height: 2,
-                                            color: accentRuleColor,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Flexible(
-                                            child: Text(
-                                              slide.eyebrow,
-                                              style: AppTypography.microBadge
-                                                  .copyWith(
-                                                color: eyebrowColor,
-                                                letterSpacing: 0.8,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 12),
                                       Text(
                                         slide.title,
                                         style: isPartner
@@ -335,7 +290,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                               color: active
                                   ? accentRuleColor
                                   : context.appBorder,
-                              borderRadius: BorderRadius.circular(AppTheme.pillRadius),
+                              borderRadius: BorderRadius.circular(2),
                             ),
                           );
                         }),
