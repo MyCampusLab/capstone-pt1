@@ -192,4 +192,40 @@ describe("generateBookingTimeSlots and formatting", () => {
       ["Cut Only", "Full Service"],
     );
   });
+
+  it("places primary haircut items ahead of quick add-ons and recognizes Pangkas groups", () => {
+    const febrian = groupServicesPrioritizingHaircut([
+      { id: "f1", service_group: "Haircut", name: "Trim & Shav", sort_order: 1 },
+      { id: "f2", service_group: "Haircut", name: "Wash & Styling", sort_order: 2 },
+      { id: "f3", service_group: "Haircut", name: "Cut Only", sort_order: 3 },
+      { id: "f4", service_group: "Haircut", name: "Full Service", sort_order: 4 },
+    ]);
+    assert.deepEqual(
+      febrian[0].items.map((s) => s.name),
+      ["Cut Only", "Full Service", "Trim & Shav", "Wash & Styling"],
+    );
+
+    const stupidCulture = groupServicesPrioritizingHaircut([
+      { id: "s0", service_group: "Perawatan & Semir", name: "Perawatan Rambut Kusut", sort_order: 6 },
+      { id: "s3", service_group: "Anak & Pangkas", name: "Hanya Keramas", sort_order: 3 },
+      { id: "s4", service_group: "Anak & Pangkas", name: "Trim Kumis/Jenggot", sort_order: 4 },
+      { id: "s1", service_group: "Anak & Pangkas", name: "Hanya Cukur Anak", sort_order: 1 },
+      { id: "s2", service_group: "Anak & Pangkas", name: "Hanya Cukur Dewasa", sort_order: 2 },
+      { id: "s5", service_group: "Anak & Pangkas", name: "Cukur + Keramas", sort_order: 5 },
+    ]);
+    assert.deepEqual(
+      stupidCulture.map((g) => g.group),
+      ["Anak & Pangkas", "Perawatan & Semir"],
+    );
+    assert.deepEqual(
+      stupidCulture[0].items.map((s) => s.name),
+      [
+        "Hanya Cukur Anak",
+        "Hanya Cukur Dewasa",
+        "Cukur + Keramas",
+        "Hanya Keramas",
+        "Trim Kumis/Jenggot",
+      ],
+    );
+  });
 });

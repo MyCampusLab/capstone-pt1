@@ -306,7 +306,12 @@ async function openStoredTicket(booking) {
       unique_code: booking.unique_code ?? 0,
       expires_at: booking.payment_expires_at || booking.expires_at,
     };
-    if (state.activePayment?.payment_method === "transfer_manual" && booking.tenant_id) {
+    state.bankInfo = null;
+    if (
+      booking.tenant_id &&
+      (state.activePayment?.payment_method === "transfer_manual" ||
+        (state.activePayment?.payment_method === "qris" && !state.activeTicket.qris_dynamic_payload))
+    ) {
       state.bankInfo = await fetchTenantBankInfo(booking.tenant_id, session.accessToken);
     }
     myTicketsSection?.classList.add("hidden");
@@ -331,6 +336,7 @@ async function renderMyTicketsView() {
   pickerSection?.classList.add("hidden");
   activeTicketBanner?.classList.add("hidden");
   myTicketsSection.classList.remove("hidden");
+  window.scrollTo(0, 0);
   clear(myTicketsSection);
 
   const header = el("div", { className: "shop-header-bar" }, [
@@ -372,7 +378,7 @@ async function renderMyTicketsView() {
     const card = el("article", { className: isActive ? "ticket-list-card is-active" : "ticket-list-card" }, [
       el("div", { className: "ticket-list-main" }, [
         el("div", { className: "ticket-list-title" }, [
-          el("strong", { className: "mono", text: `Tiket ${booking.ticket_number || "-"}` }),
+          el("strong", { className: "tabular", text: `Tiket ${booking.ticket_number || "-"}` }),
           el("span", { className: `badge ${meta.cls}`, text: meta.label }),
         ]),
         el("p", {
@@ -564,7 +570,7 @@ function renderBarbers() {
     const rowDesc = eligible
       ? `${Number(barber.active_queue_count || 0)} antrean aktif`
       : breakLabel
-        ? `Sedang jeda (${breakLabel}) — kembali sebentar lagi`
+        ? `Sedang jeda (${breakLabel}), kembali sebentar lagi`
         : "Libur atau sedang tidak bertugas pada tanggal ini";
     const badgeText = eligible
       ? fee > 0
@@ -782,6 +788,7 @@ function renderTicketView() {
 
   workspaceSection.classList.add("hidden");
   ticketSection.classList.remove("hidden");
+  window.scrollTo(0, 0);
   clear(ticketSection);
 
   const payStatus = String(payment?.status || ticket.payment_status || "pending");
@@ -804,7 +811,7 @@ function renderTicketView() {
             ? { cls: "badge-info", label: "Menunggu verifikasi kasir" }
             : { cls: "badge-warn", label: "Menunggu pembayaran" };
 
-  const countdownEl = el("span", { className: "mono", text: "--:--" });
+  const countdownEl = el("span", { className: "tabular", text: "--:--" });
   const feedbackEl = el("div", { className: "notice hidden", role: "status", "aria-live": "polite" });
 
   const headerPanel = el("div", { className: "panel panel-accent" }, [
@@ -822,11 +829,11 @@ function renderTicketView() {
     ]),
     el("div", { className: "summary-line" }, [
       el("span", { text: "Perkiraan mulai" }),
-      el("span", { className: "mono", text: formatWibTime(ticket.estimated_start_time) }),
+      el("span", { className: "tabular", text: formatWibTime(ticket.estimated_start_time) }),
     ]),
     el("div", { className: "summary-line" }, [
       el("span", { text: "Perkiraan lama cukur" }),
-      el("span", { className: "mono", text: `~${ticket.estimated_duration || 30} mnt` }),
+      el("span", { className: "tabular", text: `~${ticket.estimated_duration || 30} mnt` }),
     ]),
   ]);
 
@@ -897,6 +904,17 @@ function renderTicketView() {
       ]),
     ]);
 
+    const b = state.bankInfo?.bank_account_info;
+    const bankText = b
+      ? [
+          b.bank_name || b.bank || "",
+          b.account_number || b.number || "",
+          b.account_holder || b.holder_name || b.name || "",
+        ]
+          .filter(Boolean)
+          .join(" | ")
+      : "";
+
     if (payMethod === "qris" && qrisPayload) {
       const qrBox = el("div", { className: "qr-paper" });
       qrBox.appendChild(createQrSvgElement(qrisPayload, { label: `QRIS Tiket ${ticket.ticket_number}` }));
@@ -917,19 +935,26 @@ function renderTicketView() {
           }),
         ]),
       );
-    } else if (state.bankInfo?.bank_account_info) {
-      const b = state.bankInfo.bank_account_info;
-      const bankText = [
-        b.bank_name || b.bank || "",
-        b.account_number || b.number || "",
-        b.account_holder || b.holder_name || b.name || "",
-      ]
-        .filter(Boolean)
-        .join(" | ");
+    } else if (payMethod === "qris") {
+      payPanel.appendChild(
+        el("div", {
+          className: "notice notice-warn",
+          text: "QRIS dinamis toko ini belum diatur pemilik di SmartBarber Partner. Tunjukkan nomor tiket dan nominal di atas ke kasir, atau unggah bukti bayar di bawah.",
+        }),
+      );
+      if (bankText) {
+        payPanel.appendChild(
+          el("div", { className: "notice" }, [
+            el("strong", { text: "Rekening tujuan: " }),
+            document.createTextNode(bankText),
+          ]),
+        );
+      }
+    } else {
       payPanel.appendChild(
         el("div", { className: "notice" }, [
           el("strong", { text: "Rekening tujuan: " }),
-          document.createTextNode(bankText || "Hubungi kasir toko untuk detail rekening."),
+          document.createTextNode(bankText || "Konfirmasi nomor rekening langsung ke kasir barbershop."),
         ]),
       );
     }
@@ -1274,7 +1299,11 @@ async function submitBooking() {
       qris_dynamic_payload: result.qris_dynamic_payload,
       expires_at: result.expires_at,
     };
-    if (state.paymentMethod === "transfer_manual") {
+    state.bankInfo = null;
+    if (
+      state.paymentMethod === "transfer_manual" ||
+      (state.paymentMethod === "qris" && !result.qris_dynamic_payload)
+    ) {
       state.bankInfo = await fetchTenantBankInfo(state.snapshot.tenant.id, session.accessToken);
     }
     await loadMyBookings();

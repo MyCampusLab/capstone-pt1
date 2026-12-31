@@ -1554,6 +1554,11 @@ textarea {
   font-size: var(--step-body);
 }
 
+select option {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
 textarea {
   min-height: 84px;
   resize: vertical;

@@ -427,15 +427,27 @@ export function groupServicesPrioritizingHaircut(services) {
     }
     buckets.get(key).items.push(svc);
   }
+  const isHaircut = (name) => /hair\s*cut|cukur|pangkas/i.test(String(name || ""));
+  const isPrimaryHaircutItem = (name) => {
+    const text = String(name || "").trim();
+    if (/^(trim|wash|keramas|hanya\s+keramas|shav)/i.test(text)) return false;
+    return /hair\s*cut|\bcut\b|cukur|pangkas|full\s*service|complete|ch\s*\+/i.test(text);
+  };
   const ordered = [...buckets.values()];
   for (const bucket of ordered) {
-    bucket.items.sort(
-      (a, b) =>
+    const prioritizePrimary = isHaircut(bucket.group);
+    bucket.items.sort((a, b) => {
+      if (prioritizePrimary) {
+        const rankA = isPrimaryHaircutItem(a?.name) ? 0 : 1;
+        const rankB = isPrimaryHaircutItem(b?.name) ? 0 : 1;
+        if (rankA !== rankB) return rankA - rankB;
+      }
+      return (
         Number(a?.sort_order ?? 0) - Number(b?.sort_order ?? 0) ||
-        String(a?.name || "").localeCompare(String(b?.name || ""), "id"),
-    );
+        String(a?.name || "").localeCompare(String(b?.name || ""), "id")
+      );
+    });
   }
-  const isHaircut = (name) => /hair\s*cut|cukur/i.test(String(name || ""));
   return [
     ...ordered.filter((b) => isHaircut(b.group)),
     ...ordered.filter((b) => !isHaircut(b.group)),
